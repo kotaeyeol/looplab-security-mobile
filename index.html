@@ -134,6 +134,75 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
   .grid .btn i{width:32px;height:32px}.grid .btn i img{width:36px;height:36px}
   .foot{display:none}
 }
+
+/* ===== 앱을 열면: 터치 한 번으로 소리·전체 화면·가로 고정 ===== */
+#gate{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 40%,rgba(60,44,120,.55),rgba(12,10,28,.96) 70%),#0c0a1c;transition:opacity .45s}
+#gate.off{opacity:0;pointer-events:none}
+#gate .gk{font:700 11px var(--body);letter-spacing:.22em;color:#9fdcff;opacity:.8}
+#gate h2{margin:0;font:400 clamp(30px,6vw,46px)/1.1 var(--display);text-align:center;text-shadow:0 3px 0 #05040c,0 0 30px rgba(124,92,255,.6)}
+#gate h2 b{font-weight:400;color:#ffcf7a}
+#gate .tap{margin-top:8px;display:flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;font:400 17px var(--display);color:#fff;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.24);animation:gp 1.6s ease-in-out infinite}
+#gate .tap i{width:10px;height:10px;border-radius:50%;background:#5fffe0;box-shadow:0 0 12px #5fffe0}
+@keyframes gp{0%,100%{box-shadow:0 0 0 0 rgba(95,255,224,.35)}50%{box-shadow:0 0 0 12px rgba(95,255,224,0)}}
+#gate small{font:500 11.5px var(--body);color:rgba(232,226,248,.55)}
+
+/* ===== 새로 시작 → 인트로 (가로 화면용 7컷) ===== */
+#intro{position:fixed;inset:0;z-index:44;background:#05040c;overflow:hidden;display:none;user-select:none;-webkit-user-select:none}
+#intro.on{display:block}
+#ibg{position:absolute;inset:-4%;background:#000 center/cover no-repeat;opacity:0;transition:opacity .7s;animation:kb 18s linear infinite alternate}
+#ibg.on{opacity:1}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1%)}}
+#idim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,6,20,.25),rgba(8,6,20,.15) 40%,rgba(8,6,20,.8));transition:background .5s}
+#idim.dark{background:linear-gradient(180deg,rgba(8,6,20,.55),rgba(8,6,20,.45) 40%,rgba(8,6,20,.88))}
+#idim.red{background:linear-gradient(180deg,rgba(120,10,10,.45),rgba(60,6,10,.4) 40%,rgba(20,4,8,.88))}
+#iflash{position:absolute;inset:0;background:rgba(255,40,30,.0);pointer-events:none}
+#iflash.on{animation:fl 1.1s ease-in-out infinite}
+@keyframes fl{0%,100%{background:rgba(255,40,30,0)}50%{background:rgba(255,40,30,.22)}}
+#iprog{position:absolute;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#5fffe0,#9b7bff);transition:width .3s;z-index:3}
+#ichip{position:absolute;z-index:3;top:calc(var(--sat) + 14px);left:calc(var(--sal) + 16px);display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;
+  font:700 12px var(--body);color:#fff;background:rgba(14,12,30,.7);border:1px solid rgba(255,255,255,.2);opacity:0;transform:translateY(-8px);transition:.4s}
+#ichip.on{opacity:1;transform:none}#ichip i{width:8px;height:8px;border-radius:50%;background:#ff5a4a;box-shadow:0 0 10px #ff5a4a}
+#iskip{position:absolute;z-index:4;top:calc(var(--sat) + 12px);right:calc(var(--sar) + 14px);padding:8px 14px;border-radius:999px;font:700 12.5px var(--body);color:#fff;
+  background:rgba(14,12,30,.6);border:1px solid rgba(255,255,255,.25);cursor:pointer}
+#iwarn{position:absolute;z-index:3;left:50%;top:calc(var(--sat) + 16%);transform:translate(-50%,-10px);opacity:0;transition:.35s;padding:10px 22px;border-radius:14px;
+  font:400 20px var(--display);color:#fff;background:linear-gradient(180deg,#e2413a,#a8221d);border:2px solid #ffb0a6;box-shadow:0 0 40px rgba(255,60,40,.6);white-space:nowrap;letter-spacing:.02em}
+#iwarn.on{opacity:1;transform:translate(-50%,0);animation:shake .5s 2}
+@keyframes shake{0%,100%{margin-left:0}25%{margin-left:-6px}75%{margin-left:6px}}
+/* 두 사람 얼굴: 왼쪽 홍 팀장, 오른쪽 서 대리 */
+.ic{position:absolute;z-index:2;bottom:calc(var(--sab) + 30vh);width:min(24vh,190px);aspect-ratio:374/450;object-fit:cover;border-radius:20px;border:4px solid #fffdf9;
+  box-shadow:0 10px 0 rgba(0,0,0,.35);opacity:0;transform:translateY(24px);transition:.4s}
+#icL{left:calc(var(--sal) + 6vw)}#icR{right:calc(var(--sar) + 6vw)}
+.ic.on{opacity:.45;transform:none;filter:saturate(.6)}
+.ic.talk{opacity:1;transform:translateY(-6px) scale(1.04);filter:none}
+/* 자막 상자 */
+#icap{position:absolute;z-index:3;left:50%;bottom:calc(var(--sab) + 14px);transform:translate(-50%,14px);width:min(720px,calc(100vw - var(--sal) - var(--sar) - 40px));
+  min-height:24vh;padding:12px 20px 14px;border-radius:18px;background:rgba(255,253,249,.96);color:#2c2733;box-shadow:0 12px 30px rgba(0,0,0,.45);opacity:0;transition:.35s}
+#icap.on{opacity:1;transform:translate(-50%,0)}
+#icap.sys{background:rgba(16,14,34,.9);color:#f1edff;border:1px solid rgba(255,255,255,.18)}
+#inm{font:400 17px var(--display);color:#5b3fd9;margin-bottom:4px}#inm small{font:500 11.5px var(--body);color:#8a8199;margin-left:8px}
+#inm:empty{display:none}
+#itx{font:500 clamp(14px,2.2vw,17px)/1.6 var(--body);white-space:pre-line}
+#inext{position:absolute;right:16px;bottom:10px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #f26a5a;opacity:0}
+#inext.on{opacity:1;animation:nb .8s ease-in-out infinite}
+@keyframes nb{50%{transform:translateY(4px)}}
+/* 해커 메시지 */
+#iterm{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,80vw);min-height:46vh;padding:18px 22px;border-radius:12px;
+  background:rgba(2,8,6,.92);border:1px solid rgba(80,255,170,.35);box-shadow:0 0 40px rgba(40,255,140,.2);font:600 clamp(13px,2.1vw,16px)/1.65 ui-monospace,Menlo,Consolas,monospace;
+  color:#6dffb0;white-space:pre-line;opacity:0;transition:.3s}
+#iterm.on{opacity:1}
+#iterm.glitch{animation:gl .35s steps(2) 3}
+@keyframes gl{0%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 4px),-50%) skewX(4deg);filter:hue-rotate(80deg)}50%{transform:translate(calc(-50% + 3px),calc(-50% + 2px))}75%{transform:translate(-50%,-50%) skewX(-3deg);filter:hue-rotate(-60deg)}}
+#iterm .cur{display:inline-block;width:9px;height:1.1em;vertical-align:-3px;background:#6dffb0;animation:bl .8s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+/* 제목 */
+#ititle{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .6s}
+#ititle.on{opacity:1}
+#ititle span{font:700 12px var(--body);letter-spacing:.2em;color:#ffd9a6}
+#ititle h2{margin:0;font:400 clamp(34px,7vw,58px)/1.08 var(--display);text-align:center;text-shadow:0 4px 0 #05040c,0 0 36px rgba(242,106,90,.6);transform:scale(.9);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+#ititle.on h2{transform:none}#ititle h2 b{font-weight:400;color:#ffcf7a}
+#ititle em{margin-top:14px;font:400 16px var(--display);font-style:normal;color:#fff;padding:9px 20px;border-radius:999px;background:linear-gradient(180deg,#ff6a55,#d9412f);box-shadow:0 6px 18px rgba(242,80,60,.45);animation:gp 1.6s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -153,7 +222,7 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
       <button class="btn" id="bCredit" type="button" style="--tint:#ff7eb3" disabled><i><img src="assets/menu/ic_credit_lock.webp" alt=""></i>엔딩 크레딧</button>
     </div>
   </nav>
-  <div class="foot">모바일 작업판 · 새로 시작만 연결돼 있어요</div>
+  <div class="foot">새로 시작을 누르면 이야기가 시작돼요</div>
 </main>
 <button id="fsBtn" type="button" aria-label="전체 화면으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체 화면</button>
 <div id="ios" role="dialog" aria-labelledby="iosT"><div class="sheet">
@@ -162,6 +231,21 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
   <ol><li><b>1. 공유 버튼</b>주소창 근처의 네모와 위 화살표 모양</li><li><b>2. 홈 화면에 추가</b>목록을 내려서 찾아요</li><li><b>3. 아이콘으로 실행</b>홈 화면의 서보안 얼굴</li></ol>
   <div class="row"><button type="button" id="iosNo">이대로 할게요</button><button type="button" class="go" id="iosOk">알겠어요</button></div>
 </div></div>
+<div id="gate" role="button" aria-label="화면을 눌러 시작">
+  <span class="gk">LOOPLAB SECURITY TEAM</span>
+  <h2>루프랩 보안팀,<br><b>7일의 방어</b></h2>
+  <div class="tap"><i></i>화면을 눌러 출근하기</div>
+  <small>소리를 켜고 들으면 더 재밌어요</small>
+</div>
+<div id="intro" aria-live="polite">
+  <div id="ibg"></div><div id="idim"></div><div id="iflash"></div><div id="iprog"></div>
+  <div id="ichip"></div><button id="iskip" type="button">건너뛰기</button>
+  <div id="iwarn">비인가 접근 탐지</div>
+  <img class="ic" id="icL" alt="홍 팀장"><img class="ic" id="icR" alt="서 대리">
+  <div id="iterm"></div>
+  <div id="ititle"><span>DAY 0 · 비상 대응 시작</span><h2>루프랩 보안팀,<br><b>7일의 방어</b></h2><em>화면을 눌러 시작</em></div>
+  <div id="icap"><div id="inm"></div><div id="itx"></div><div id="inext"></div></div>
+</div>
 <div id="rotate" aria-live="polite"><div class="ph" aria-hidden="true"></div><b>휴대폰을 가로로 돌려 주세요</b>이 게임은 가로 화면에 맞춰져 있어요.</div>
 <div id="toast" role="status"></div>
 <script>
@@ -185,14 +269,68 @@ document.addEventListener('fullscreenchange',syncFs);document.addEventListener('
 document.getElementById('fsBtn').addEventListener('click',e=>{e.stopPropagation();goFull();});
 /* 처음 한 번 누르면 전체 화면 시도(안드로이드). 아이폰 사파리는 홈 화면 추가 안내 */
 let asked=false;try{asked=sessionStorage.getItem('ll_ios_hint')==='1';}catch(_){}
-addEventListener('pointerup',()=>{if(canFs)goFull();},{once:true,capture:true});
-if(isIPhone&&!standalone&&!asked)setTimeout(()=>document.getElementById('ios').classList.add('on'),700);
+
+/* 앱을 열면 '화면을 눌러 출근하기' → 전체 화면·가로 고정·소리 (아이폰은 이어서 홈 화면 추가 안내) */
+document.getElementById('gate').addEventListener('click',()=>{goFull();document.getElementById('gate').classList.add('off');if(window.menuMusic)window.menuMusic();
+  if(isIPhone&&!standalone&&!asked)setTimeout(()=>document.getElementById('ios').classList.add('on'),500);});
 const closeIos=()=>{document.getElementById('ios').classList.remove('on');try{sessionStorage.setItem('ll_ios_hint','1');}catch(_){}};
 document.getElementById('iosOk').onclick=closeIos;document.getElementById('iosNo').onclick=closeIos;
+function goPlay(){const sa=/[?&]sa=[\d,]+/.exec(location.search);location.href='play.html'+(sa?'?'+sa[0].slice(1):'');}
+window.goPlay=goPlay;
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600);};
 document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(12);
-  if(b.id==='bNew'){goFull();const sa=/[?&]sa=[\d,]+/.exec(location.search);location.href='play.html'+(sa?'?'+sa[0].slice(1):'');return;}
+  if(b.id==='bNew'){goFull();if(window.playIntro)window.playIntro();else goPlay();return;}
   toast(b.textContent.trim().split(/\s+/)[0]+' — 곧 연결할게요');}));
+</script>
+<script type="module">
+import { sound, bgm, face, CAST } from './js/common.js';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* 휴대폰은 손을 뗀 순간에만 소리를 허락 → 그때 깨우고 무음 한 조각으로 잠금 해제 */
+function wake(){const a=sound.ctx();if(!a)return;if(a.state!=='running'){try{a.resume();}catch(e){}try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}}
+['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,{capture:true,passive:true}));
+window.menuMusic=()=>{wake();bgm.mode('menu');};
+/* 인트로 7컷: 아침 → 대화 → 경보 → 해커 메시지 → 지시 → 지하 → 제목 */
+const OPEN=[
+ {bg:'office',mus:'office',chip:'11월 2일 (월) · 오전 9:12 · 루프랩 1층',text:'판교의 작은 AI 스타트업, 루프랩.\n오늘도 여느 때처럼 조용한 아침이었어요.'},
+ {bg:'office',dim:1,show:1,who:'boan',expr:'happy',text:'팀장님, 오늘은 보안 교육 자료만 만들면 끝이죠? 칼퇴 각이에요!'},
+ {bg:'office',dim:1,show:1,who:'chaerin',expr:'happy',text:'응. 오늘은 제발 조용히 지나가면 좋겠다.'},
+ {bg:'office',red:1,warn:1,mus:'prep',sfx:'alarm',text:'관제 시스템: 1층 서버와 출입 시스템에서 비인가 접근이 탐지되었습니다.'},
+ {bg:'black',term:'> 보낸 사람: 알 수 없음\n> 메시지 수신 중…\n\n안녕, 루프랩.\n너희 서버와 출입문은 이제 내 거야.\n\n— T.로이'},
+ {bg:'office',red:1,show:1,who:'boan',expr:'panicked',text:'T.로이…? 누, 누구예요? 출입문까지요?!'},
+ {bg:'office',red:1,show:1,who:'chaerin',expr:'focused',text:'비상 차단 규정 발동. 60초 뒤면 1층은 완전히 잠겨.\n방마다 필요한 보안 장비만 챙겨서 지하로 내려가자.'},
+ {bg:'bunker',mus:'bunker',chip:'지하 비상 관제실',text:'회사 망과 분리된 지하 비상 관제실.\n두 사람은 이곳에서 T.로이의 공격을 7일 동안 막아 내야 해요.'},
+ {bg:'bunker',dim:1,title:1,mus:'prep'},
+];
+const BG={office:'assets/bg_office.jpg',bunker:'assets/bg_bunker.jpg'};
+let i=0,typing=null,finishType=null,ended=false;
+function type(el,text,tick,done){clearInterval(typing);let k=0;el.textContent='';$('inext').classList.remove('on');
+  finishType=()=>{clearInterval(typing);typing=null;finishType=null;el.textContent=text;done&&done();};
+  typing=setInterval(()=>{k++;el.textContent=text.slice(0,k);if(tick&&k%2===0&&text[k-1]!==' ')sound.play('count');if(k>=text.length)finishType();},30);}
+function show(){const st=OPEN[i],bg=$('ibg');$('iprog').style.width=(i/(OPEN.length-1)*100)+'%';
+  const url=st.bg==='black'?'':BG[st.bg];if(bg.dataset.u!==url){bg.classList.remove('on');void bg.offsetWidth;bg.style.backgroundImage=url?`url(${url})`:'none';bg.dataset.u=url;if(url)bg.classList.add('on');}
+  $('idim').className=st.red?'red':(st.dim||st.show)?'dark':'';$('iflash').classList.toggle('on',!!st.red);
+  if(st.mus)bgm.mode(st.mus);
+  $('iwarn').classList.toggle('on',!!st.warn);
+  const chip=$('ichip');if(st.chip){chip.innerHTML='<i></i>'+esc(st.chip);chip.classList.add('on');}else chip.classList.remove('on');
+  [['icL','chaerin'],['icR','boan']].forEach(([id,key])=>{const el=$(id);el.classList.toggle('on',!!st.show);el.classList.toggle('talk',st.who===key);if(st.show)el.src=face(key,st.who===key?st.expr:'neutral');});
+  const term=$('iterm');term.classList.toggle('on',!!st.term);
+  $('ititle').classList.toggle('on',!!st.title);
+  if(st.sfx==='alarm'){sound.play('alert');setTimeout(()=>sound.play('intercom'),500);if(navigator.vibrate)navigator.vibrate([200,100,200,100,300]);}
+  if(st.term){term.classList.remove('glitch');type(term,st.term,true,()=>{term.innerHTML=esc(st.term).replace(/\n/g,'<br>')+'<span class="cur"></span>';term.classList.add('glitch');sound.play('alert');if(navigator.vibrate)navigator.vibrate(120);});}
+  if(st.title){sound.play('door');setTimeout(()=>sound.play('go'),250);setTimeout(()=>sound.play('go'),950);}
+  const cap=$('icap');cap.classList.toggle('on',!!st.text);
+  if(st.text){const sys=!st.who;cap.classList.toggle('sys',sys);$('inm').innerHTML=sys?'':`${esc(CAST[st.who].call)}<small>${esc(CAST[st.who].job)}</small>`;
+    type($('itx'),st.text,!sys,()=>$('inext').classList.add('on'));}}
+function next(){if(ended)return;if(finishType){finishType();return;}i++;if(i>=OPEN.length)return end();sound.play('page');show();}
+function end(){if(ended)return;ended=true;clearInterval(typing);sound.play('click');try{localStorage.setItem('looplab.mobile.introSeen','1');}catch(e){}
+  $('intro').style.transition='opacity .4s';$('intro').style.opacity='0';setTimeout(()=>window.goPlay(),380);}
+window.playIntro=()=>{wake();i=0;ended=false;$('intro').classList.add('on');show();};
+$('intro').addEventListener('click',e=>{if(e.target.id==='iskip')return;next();});
+$('iskip').addEventListener('click',e=>{e.stopPropagation();end();});
+addEventListener('keydown',e=>{if(!$('intro').classList.contains('on'))return;if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowRight'){e.preventDefault();next();}if(e.code==='Escape')end();});
+/* 다른 휴대폰 사진 미리 받기 */
+[...Object.values(BG),...['happy','focused','neutral'].map(e=>face('chaerin',e)),...['happy','panicked','neutral'].map(e=>face('boan',e))].forEach(u=>{const im=new Image();im.src=u;});
 </script>
 </body>
 </html>
