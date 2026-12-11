@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#120f26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="루프랩 보안팀">
+<title>루프랩 보안팀, 7일의 방어 · 모바일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --display:'Jua','Noto Sans KR',sans-serif;--body:'Noto Sans KR',system-ui,sans-serif;
+  --teal:#1fbfa9;--violet:#7c5cff;--amber:#ffb347;--coral:#f26a5a;--ink:#2c2733;
+  /* 휴대폰 안전 영역(노치·홈 막대). 미리보기 틀에서는 주소 뒤 ?sa=위,오른쪽,아래,왼쪽 으로 흉내 냄 */
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#120f26;color:#fff;font-family:var(--body);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+
+/* 배경 그림: 세로 화면에서는 두 주인공과 고양이가 위쪽에 오도록 */
+#bg{position:fixed;inset:0;overflow:hidden}
+#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:76% 30%;animation:bgIn 1.2s ease-out both}
+#bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(14,11,32,.45) 0%,rgba(14,11,32,0) 14%,rgba(14,11,32,0) 40%,rgba(14,11,32,.8) 58%,rgba(14,11,32,.97) 100%)}
+@keyframes bgIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+
+.wrap{position:relative;height:100%;display:flex;flex-direction:column;
+  padding:calc(var(--sat) + 18px) calc(var(--sar) + 18px) calc(var(--sab) + 18px) calc(var(--sal) + 18px)}
+.top{display:flex;flex-direction:column;align-items:flex-start;gap:8px;order:2;margin-bottom:16px}
+.spacer{order:1}.menu{order:3}.foot{order:4}
+.kick{font:700 11.5px var(--body);letter-spacing:.06em;color:#ffd9a6;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,217,166,.55);background:rgba(20,16,44,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+h1{margin:0;font:400 clamp(30px,9vw,40px)/1.08 var(--display);text-shadow:0 3px 0 #0d0b18,0 0 24px rgba(124,92,255,.5)}
+h1 b{font-weight:400;color:#ffcf7a;display:block}
+
+.spacer{flex:1}
+
+.menu{display:flex;flex-direction:column;gap:10px}
+.btn{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:6px 16px 6px 6px;border-radius:20px;
+  font:400 18px var(--display);color:#fff;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 24px rgba(6,4,20,.4);transition:transform .12s,background .2s}
+.btn:active{transform:scale(.97);background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.1))}
+.btn i{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--tint) 40%,transparent),transparent 70%)}
+.btn i img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.35))}
+.btn small{display:block;font:500 12px var(--body);color:rgba(232,226,248,.72);margin-top:2px}
+.btn.go{min-height:70px;color:#3a1f18;background:linear-gradient(180deg,#fffdf8,#ffe8d8);border:1px solid #fff;
+  box-shadow:inset 0 -3px 0 rgba(242,106,90,.18),0 12px 30px rgba(6,4,20,.5),0 0 30px rgba(242,106,90,.45)}
+.btn.go span{font-size:21px}.btn.go small{color:#9a5c4c}
+.btn.go i img{width:58px;height:58px}
+.btn:disabled{cursor:default;color:rgba(236,230,246,.55);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);box-shadow:none}
+.btn:disabled i{background:none}.btn:disabled i img{filter:grayscale(.85) brightness(.75);opacity:.8}
+
+/* 아래쪽 작은 버튼 넷: 엄지가 닿는 곳에 2×2 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .btn{flex-direction:column;justify-content:center;gap:4px;min-height:86px;padding:8px;text-align:center;font-size:15px}
+.grid .btn i{width:42px;height:42px}.grid .btn i img{width:46px;height:46px}
+
+.foot{margin-top:12px;text-align:center;font:500 11px var(--body);color:rgba(232,226,248,.5)}
+
+/* 세로로 들고 있으면: 가로로 돌려 달라는 안내 */
+#rotate{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;background:#120f26;font:500 15px/1.6 var(--body);color:#e8e2f8}
+#rotate b{font:400 22px var(--display);color:#fff}
+#rotate .ph{width:46px;height:80px;border:3px solid #5fffe0;border-radius:10px;position:relative;animation:rot 2.2s ease-in-out infinite;box-shadow:0 0 18px rgba(95,255,224,.4)}
+#rotate .ph::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;margin-left:-7px;border-radius:2px;background:#5fffe0}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait){#rotate{display:flex}}
+
+/* 전체 화면 버튼(주소창이 보일 때만) */
+#fsBtn{position:fixed;z-index:20;top:calc(var(--sat) + 10px);right:calc(var(--sar) + 12px);display:none;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;
+  font:700 12.5px var(--body);color:#fff;background:rgba(20,16,44,.6);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer}
+#fsBtn svg{width:15px;height:15px}
+#fsBtn.on{display:inline-flex}
+
+/* 아이폰: 홈 화면에 추가 안내 */
+#ios{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(10,8,22,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#ios.on{display:flex}
+#ios .sheet{width:min(560px,86vw);padding:20px 22px 16px;border-radius:24px;color:#2c2733;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,248,240,.92));
+  box-shadow:-24px 20px 60px -24px rgba(31,191,169,.6),24px -16px 60px -24px rgba(124,92,255,.6),0 24px 60px rgba(0,0,0,.5)}
+#ios h2{margin:0 0 4px;font:400 21px var(--display)}
+#ios p{margin:0 0 12px;font:500 13px/1.6 var(--body);color:#6f6680}
+#ios ol{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#ios li{padding:10px;border-radius:14px;background:rgba(124,92,255,.07);border:1px solid rgba(124,92,255,.15);font:500 12.5px/1.5 var(--body)}
+#ios li b{display:block;font:400 15px var(--display);color:#5b3fd9;margin-bottom:2px}
+#ios .row{display:flex;gap:8px;justify-content:flex-end}
+#ios button{font:400 15px var(--display);padding:9px 18px;border-radius:14px;border:1px solid rgba(44,39,51,.15);background:#fff;color:#2c2733;cursor:pointer}
+#ios button.go{color:#fff;border-color:transparent;background:linear-gradient(180deg,#f26a5a,#d43a2d)}
+
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 24px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  padding:10px 18px;border-radius:14px;background:rgba(24,28,48,.92);border:1px solid rgba(255,255,255,.16);font:500 13.5px var(--body);transition:.25s;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 가로로 눕혔을 때: 메뉴는 왼쪽, 그림은 오른쪽 */
+@media (orientation:landscape){
+  #bg img{object-position:80% 25%}
+  #bg::after{background:linear-gradient(90deg,rgba(14,11,32,.92) 0%,rgba(14,11,32,.6) 38%,rgba(14,11,32,0) 60%)}
+  .wrap{width:min(46vw,380px);justify-content:center;padding-top:calc(var(--sat) + 12px);padding-bottom:calc(var(--sab) + 12px)}
+  .top{order:0;margin-bottom:0}.spacer{order:1;flex:0;height:12px}
+  h1{font-size:clamp(24px,4.4vw,32px)}
+  .menu{gap:7px}.btn{min-height:46px;font-size:15px}.btn.go{min-height:52px}.btn.go span{font-size:17px}
+  .btn i{width:36px;height:36px}.btn i img{width:40px;height:40px}.btn.go i img{width:44px;height:44px}
+  .btn small{display:none}
+  .grid{gap:7px}.grid .btn{min-height:46px;flex-direction:row;justify-content:flex-start;text-align:left;padding:5px 8px 5px 5px;font-size:13px;white-space:nowrap;gap:6px}
+  .grid .btn i{width:32px;height:32px}.grid .btn i img{width:36px;height:36px}
+  .foot{display:none}
+}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"><img src="assets/menu/bg.webp" alt=""></div>
+<main class="wrap">
+  <div class="top">
+    <span class="kick">AI 윤리 · 리터러시 · 보안</span>
+    <h1>루프랩 보안팀,<b>7일의 방어</b></h1>
+  </div>
+  <div class="spacer"></div>
+  <nav class="menu" aria-label="메인 메뉴">
+    <button class="btn go" id="bNew" type="button" style="--tint:#f26a5a"><i><img src="assets/menu/ic_new.webp" alt=""></i><span>새로 시작<small>60초 안에 장비를 챙겨요</small></span></button>
+    <div class="grid">
+      <button class="btn" id="bCont" type="button" style="--tint:#1fbfa9" disabled><i><img src="assets/menu/ic_cont.webp" alt=""></i>이어하기</button>
+      <button class="btn" id="bEnd" type="button" style="--tint:#ffb347"><i><img src="assets/menu/ic_end.webp" alt=""></i>엔딩 도감</button>
+      <button class="btn" id="bSet" type="button" style="--tint:#9b7bff"><i><img src="assets/menu/ic_teach.webp" alt=""></i>설정</button>
+      <button class="btn" id="bCredit" type="button" style="--tint:#ff7eb3" disabled><i><img src="assets/menu/ic_credit_lock.webp" alt=""></i>엔딩 크레딧</button>
+    </div>
+  </nav>
+  <div class="foot">모바일 작업판 · 새로 시작만 연결돼 있어요</div>
+</main>
+<button id="fsBtn" type="button" aria-label="전체 화면으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체 화면</button>
+<div id="ios" role="dialog" aria-labelledby="iosT"><div class="sheet">
+  <h2 id="iosT">앱처럼 꽉 찬 화면으로 하려면</h2>
+  <p>아이폰 사파리는 주소창을 숨길 수 없어요. 홈 화면에 추가하면 주소창 없이 앱처럼 열려요.</p>
+  <ol><li><b>1. 공유 버튼</b>주소창 근처의 네모와 위 화살표 모양</li><li><b>2. 홈 화면에 추가</b>목록을 내려서 찾아요</li><li><b>3. 아이콘으로 실행</b>홈 화면의 서보안 얼굴</li></ol>
+  <div class="row"><button type="button" id="iosNo">이대로 할게요</button><button type="button" class="go" id="iosOk">알겠어요</button></div>
+</div></div>
+<div id="rotate" aria-live="polite"><div class="ph" aria-hidden="true"></div><b>휴대폰을 가로로 돌려 주세요</b>이 게임은 가로 화면에 맞춰져 있어요.</div>
+<div id="toast" role="status"></div>
+<script>
+/* 미리보기 틀이 넘겨 주는 안전 영역(?sa=위,오른쪽,아래,왼쪽)을 적용 */
+(function(){const m=/[?&]sa=([\d,]+)/.exec(location.search);if(!m)return;const v=m[1].split(',').map(n=>n+'px');const r=document.documentElement.style;
+  r.setProperty('--sat',v[0]||'0px');r.setProperty('--sar',v[1]||'0px');r.setProperty('--sab',v[2]||'0px');r.setProperty('--sal',v[3]||'0px');})();
+/* 앱처럼 열렸는지(홈 화면에서 실행) · 기기 판별 */
+const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+const isIPhone=/iPhone|iPod/.test(navigator.userAgent);
+const root=document.documentElement,canFs=!!(root.requestFullscreen||root.webkitRequestFullscreen)&&!isIPhone;
+const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+async function goFull(){
+  if(standalone||isFs())return true;
+  if(!canFs)return false;
+  try{await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen());}catch(_){return false;}
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(_){}
+  return true;
+}
+function syncFs(){document.getElementById('fsBtn').classList.toggle('on',canFs&&!standalone&&!isFs());}
+document.addEventListener('fullscreenchange',syncFs);document.addEventListener('webkitfullscreenchange',syncFs);syncFs();
+document.getElementById('fsBtn').addEventListener('click',e=>{e.stopPropagation();goFull();});
+/* 처음 한 번 누르면 전체 화면 시도(안드로이드). 아이폰 사파리는 홈 화면 추가 안내 */
+let asked=false;try{asked=sessionStorage.getItem('ll_ios_hint')==='1';}catch(_){}
+addEventListener('pointerup',()=>{if(canFs)goFull();},{once:true,capture:true});
+if(isIPhone&&!standalone&&!asked)setTimeout(()=>document.getElementById('ios').classList.add('on'),700);
+const closeIos=()=>{document.getElementById('ios').classList.remove('on');try{sessionStorage.setItem('ll_ios_hint','1');}catch(_){}};
+document.getElementById('iosOk').onclick=closeIos;document.getElementById('iosNo').onclick=closeIos;
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600);};
+document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(12);
+  if(b.id==='bNew'){goFull();const sa=/[?&]sa=[\d,]+/.exec(location.search);location.href='play.html'+(sa?'?'+sa[0].slice(1):'');return;}
+  toast(b.textContent.trim().split(/\s+/)[0]+' — 곧 연결할게요');}));
+</script>
+</body>
+</html>

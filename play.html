@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#120f26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<title>메인 로비 · 루프랩 보안팀 모바일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--display:'Jua','Noto Sans KR',sans-serif;--body:'Noto Sans KR',system-ui,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#120f26;color:#fff;font-family:var(--body);touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+/* ---------- 화면 위 정보: 작게, 가장자리에 ---------- */
+.chip{position:fixed;z-index:5;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font:700 12.5px var(--body);
+  background:rgba(18,15,38,.62);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#room{top:calc(var(--sat) + 10px);left:calc(var(--sal) + 12px)}
+#room i{width:8px;height:8px;border-radius:50%;background:#5fffe0;box-shadow:0 0 8px #5fffe0}
+#quest{top:calc(var(--sat) + 44px);left:calc(var(--sal) + 12px);font-weight:500;font-size:11.5px;color:#e8e2f8;max-width:42vw}
+#quest b{color:#ffcf7a;font-weight:700}
+
+#timer{top:calc(var(--sat) + 12px);right:calc(var(--sar) + 112px);font:400 18px var(--display);padding:4px 16px;opacity:.55;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#timer.on{opacity:1;border-color:rgba(95,255,224,.45);box-shadow:0 0 14px rgba(95,255,224,.25)}
+#timer.low{background:rgba(201,55,43,.85);border-color:#ff8a7a;box-shadow:0 0 18px rgba(242,80,60,.6)}
+/* 오른쪽 위: 작은 둥근 버튼(가방 · 일시정지) */
+.tr{position:fixed;z-index:5;top:calc(var(--sat) + 10px);right:calc(var(--sar) + 12px);display:flex;gap:8px}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;
+  background:rgba(18,15,38,.62);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib:active{transform:scale(.92)}
+.ib .n{position:absolute;margin:-26px -26px 0 0;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ffb347;color:#3a2a00;font:700 10px/16px var(--body)}
+
+/* ---------- 오른쪽 아래: 행동 버튼 + 캐릭터 바꾸기 ---------- */
+.br{position:fixed;z-index:5;right:calc(var(--sar) + 18px);bottom:calc(var(--sab) + 16px);display:flex;align-items:flex-end;gap:12px}
+#act{width:72px;height:72px;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font:400 14px var(--display);color:#fff;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.22),rgba(255,255,255,.06) 60%),rgba(124,92,255,.55);
+  border:2px solid rgba(255,255,255,.45);box-shadow:0 0 0 4px rgba(124,92,255,.18),0 10px 24px rgba(0,0,0,.4);transition:transform .1s,background .2s,box-shadow .2s}
+#act svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#act.hot{background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.3),rgba(255,255,255,.08) 60%),rgba(31,191,169,.75);box-shadow:0 0 0 5px rgba(95,255,224,.25),0 0 26px rgba(95,255,224,.55),0 10px 24px rgba(0,0,0,.4)}
+#act:active{transform:scale(.93)}
+#swap{width:48px;height:48px;border-radius:50%;padding:0;cursor:pointer;position:relative;border:2px solid rgba(255,255,255,.55);background:#221f33;box-shadow:0 8px 18px rgba(0,0,0,.4);margin-bottom:4px}
+#swap img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#swap::after{content:"";position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;
+  background:#2c2733 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235fffe0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h13l-3-3M20 15H7l3 3'/%3E%3C/svg%3E") center/13px no-repeat;border:1.5px solid rgba(255,255,255,.6)}
+#swap:active{transform:scale(.92)}
+
+/* ---------- 소환 조이스틱: 왼쪽 절반 아무 데나 누르면 그 자리에 ---------- */
+#joyZone{position:fixed;left:0;top:0;bottom:0;width:50%;z-index:3}
+#joy{position:fixed;z-index:4;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.03) 70%);border:2px solid rgba(255,255,255,.28)}
+#joy.on{opacity:1}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.9),rgba(200,190,255,.6));box-shadow:0 0 16px rgba(124,92,255,.6)}
+#joyHint{position:fixed;z-index:4;left:calc(var(--sal) + 26px);bottom:calc(var(--sab) + 22px);display:flex;align-items:center;gap:8px;font:500 11.5px var(--body);color:rgba(232,226,248,.75);pointer-events:none;transition:opacity .4s}
+#joyHint i{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
+
+#fade{position:fixed;inset:0;z-index:8;background:#0b0a18;opacity:0;pointer-events:none;transition:opacity .24s ease}#fade.on{opacity:1}
+#toast{position:fixed;z-index:9;left:50%;top:calc(var(--sat) + 12px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;white-space:nowrap;
+  padding:8px 16px;border-radius:12px;background:rgba(24,28,48,.92);border:1px solid rgba(255,255,255,.16);font:500 13px var(--body);transition:.25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#load{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#120f26;font:400 20px var(--display);transition:opacity .4s}
+#load.off{opacity:0;pointer-events:none}
+#load .bar{width:220px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#load .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fffe0,#9b7bff);transition:width .2s}
+#load small{font:500 12px var(--body);color:#bdb6d6}
+#rotate{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#120f26;font:400 20px var(--display)}
+@media (orientation:portrait){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="chip" id="room"><i></i><span id="roomName">메인 로비</span></div>
+<div class="chip" id="quest"><b>할 일</b> 60초 안에 장비를 챙겨요</div>
+<div class="chip" id="timer">60.0</div>
+<div class="tr">
+  <button class="ib" id="bBag" type="button" aria-label="가방"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4 12h16"/></svg><span class="n">0</span></button>
+  <button class="ib" id="bPause" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+</div>
+<div id="joyZone"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="joyHint"><i></i>왼쪽 화면을 누르고 끌어서 이동</div>
+<div class="br">
+  <button id="swap" type="button" aria-label="캐릭터 바꾸기"><img id="swapImg" src="assets/face/chaerin.webp" alt=""></button>
+  <button id="act" type="button"><svg id="actIc" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/></svg><span id="actTx">조사</span></button>
+</div>
+<div id="toast" role="status"></div>
+<div id="fade"></div>
+<div id="load"><div>루프랩 사무실로 출근 중…</div><div class="bar"><i id="loadBar"></i></div><small>처음 한 번은 캐릭터를 내려받느라 조금 걸려요</small></div>
+<div id="rotate">휴대폰을 가로로 돌려 주세요</div>
+
+<script type="module" src="js/mobile-play.js"></script>
+</body>
+</html>
