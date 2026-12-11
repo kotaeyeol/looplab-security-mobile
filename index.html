@@ -36,7 +36,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "루프랩 보안팀, 7일의 방어 (모바일판)", "alternateName": "LoopLab Security Team: 7 Days of Defense — Mobile", "url": "https://kotaeyeol.github.io/looplab-security-mobile/", "description": "휴대폰 가로 화면으로 즐기는 교육용 3D 웹 게임. 60초 동안 보안 장비를 챙기고 7일간의 해킹 공격을 막으며 암호화·사용자 인증·접근 제어와 AI 윤리·리터러시를 배워요.", "image": "https://kotaeyeol.github.io/looplab-security-mobile/assets/icons/og-image.jpg", "inLanguage": "ko", "genre": ["Educational", "Simulation"], "gamePlatform": ["Mobile web browser", "Android", "iOS"], "playMode": "SinglePlayer", "applicationCategory": "Game", "operatingSystem": "Android, iOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "educationalUse": "정보보안·AI 윤리 수업", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "author": {"@type": "Person", "name": "고태열", "alternateName": "공학하는 기술쌤"}, "sameAs": ["https://kotaeyeol.github.io/looplab-security/"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Orbit&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --display:'Jua','Noto Sans KR',sans-serif;--body:'Noto Sans KR',system-ui,sans-serif;
@@ -169,41 +169,54 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 #gate.open #drL{transform:translateX(-102%)}#gate.open #drR{transform:translateX(102%)}
 #gate.open{background:transparent;pointer-events:none}
 #gsBadge{z-index:2}
-#gsBadge .panel{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px clamp(22px,5vw,44px) 16px;border-radius:26px;background:rgba(12,12,28,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.45);transition:background .6s,border-color .6s,box-shadow .6s}
-#gate.ok #gsBadge .panel{border-color:rgba(77,255,138,.45);box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 40px rgba(77,255,138,.2)}
-#gsBadge .row{display:flex;align-items:center;gap:clamp(24px,7vw,70px)}
-#gsBadge h3{margin:0;font:400 19px var(--display);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
-#gsBadge .hint{font:500 12px var(--body);color:rgba(232,226,248,.7);display:flex;align-items:center;gap:8px}
-#gsBadge .hint i{width:8px;height:8px;border-radius:50%;background:#5fffe0;box-shadow:0 0 10px #5fffe0;animation:hp 1.2s ease-in-out infinite}
-@keyframes hp{50%{opacity:.25}}
-/* 사원증 */
-.card{position:relative;z-index:2;width:clamp(210px,34vw,270px);aspect-ratio:1.58;border-radius:16px;overflow:hidden;color:#2c2733;
-  background:linear-gradient(150deg,#fffdf8,#efeaff);box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.6) inset;
-  transform:rotate(-6deg);animation:float 2.6s ease-in-out infinite;transition:transform .7s cubic-bezier(.5,0,.2,1)}
-@keyframes float{50%{transform:rotate(-6deg) translateY(-6px)}}
-.card .band{height:22%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(90deg,#1fbfa9,#7c5cff);color:#fff;font:400 14px var(--display);letter-spacing:.06em}
-.card .band small{font:700 9px var(--body);letter-spacing:.14em;opacity:.9}
-.card img{position:absolute;left:10px;top:28%;width:29%;aspect-ratio:374/450;object-fit:cover;border-radius:9px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2)}
-.card .info{position:absolute;left:calc(29% + 22px);top:30%;right:10px}
-.card .info b{display:block;font:400 clamp(17px,3vw,21px) var(--display)}
-.card .info span{display:block;font:500 10.5px var(--body);color:#6f6680;margin-top:2px}
-.card .lv{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font:700 10px var(--body);color:#fff;background:#3d7fe0}
-.card .chip{position:absolute;right:12px;top:31%;width:28px;height:22px;border-radius:5px;background:linear-gradient(135deg,#f3d27a,#c99a3a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.card .bar{position:absolute;left:calc(29% + 22px);right:12px;bottom:10px;height:16px;background:repeating-linear-gradient(90deg,#2c2733 0 2px,transparent 2px 4px,#2c2733 4px 5px,transparent 5px 8px)}
-/* 출입 단말기 */
-.reader{position:relative;width:clamp(96px,15vw,120px);aspect-ratio:.62;border-radius:18px;background:linear-gradient(180deg,#3a3d55,#22243a);
-  box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+/* 위쪽 안내판: 출입 보안 단말 느낌의 글꼴(Orbit) */
+#gsBadge .sign{position:absolute;z-index:4;top:calc(var(--sat) + 7%);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 22px 10px;border-radius:14px;
+  background:rgba(8,12,26,.72);border:1px solid rgba(95,255,224,.35);box-shadow:0 0 24px rgba(95,255,224,.15),inset 0 0 18px rgba(95,255,224,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+#gsBadge .sign small{font:400 10px 'Orbit',var(--body);letter-spacing:.3em;color:#5fffe0;opacity:.8}
+#gsBadge .sign b{font:400 clamp(17px,3vw,22px) 'Orbit',var(--body);font-weight:400;letter-spacing:.06em;color:#eafffb;text-shadow:0 0 10px rgba(95,255,224,.65)}
+#gate.ok #gsBadge .sign{border-color:rgba(77,255,138,.6);box-shadow:0 0 28px rgba(77,255,138,.3)}
+#gate.ok #gsBadge .sign b{color:#eaffef;text-shadow:0 0 12px rgba(77,255,138,.8)}
+/* 목걸이 줄 (SVG, 사원증 위치를 따라감) */
+#strap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+/* 줄 달린 세로 사원증 · 입체 */
+#badgeWrap{position:absolute;z-index:2;left:var(--bx,17%);top:var(--by,30%);width:clamp(112px,16vw,138px);aspect-ratio:.68;perspective:700px;transition:left .75s cubic-bezier(.5,0,.2,1),top .75s cubic-bezier(.5,0,.2,1),transform .75s}
+#badge3d{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% -8%;animation:sway 4.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateY(-22deg) rotateZ(2.5deg)}50%{transform:rotateY(22deg) rotateZ(-2.5deg)}}
+#gate.scan #badge3d,#gate.ok #badge3d{animation:none;transform:rotateY(-8deg) rotateZ(0) scale(.94);transition:transform .5s}
+.bl{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
+.bl.edge{background:#b9b1d6}
+.bl.e1{transform:translateZ(-1px)}.bl.e2{transform:translateZ(-2px)}.bl.e3{transform:translateZ(-3px)}.bl.e4{transform:translateZ(-4px);background:#9a90bf}
+.bl.back{transform:translateZ(-5px) rotateY(180deg);background:linear-gradient(160deg,#2b2850,#1c1a36);display:grid;place-items:center;font:400 12px 'Orbit',sans-serif;letter-spacing:.2em;color:#5fffe0;backface-visibility:hidden}
+.bl.face{overflow:hidden;background:linear-gradient(165deg,#ffffff,#efeaff 70%,#e4ddfb);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);display:flex;flex-direction:column;align-items:center}
+.face .slot{margin-top:7px;width:26%;height:5px;border-radius:3px;background:#cfc8e6;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.face .band{margin-top:6px;width:100%;padding:4px 0;text-align:center;background:linear-gradient(90deg,#1fbfa9,#7c5cff);color:#fff;font:400 12px 'Orbit',sans-serif;letter-spacing:.2em}
+.face img{margin-top:8px;width:52%;aspect-ratio:374/450;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.face b{margin-top:5px;font:400 17px var(--display);color:#2c2733;line-height:1}
+.face span{margin-top:2px;font:500 9px var(--body);color:#6f6680}
+.face em{margin-top:4px;padding:1px 8px;border-radius:999px;font:700 9px var(--body);font-style:normal;color:#fff;background:#3d7fe0}
+.face .bar{margin-top:auto;margin-bottom:8px;width:76%;height:12px;background:repeating-linear-gradient(90deg,#2c2733 0 2px,transparent 2px 4px,#2c2733 4px 5px,transparent 5px 8px)}
+.face .sheen{position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);animation:sheen 4.2s ease-in-out infinite;mix-blend-mode:soft-light;pointer-events:none}
+@keyframes sheen{0%,100%{transform:translateX(-30%)}50%{transform:translateX(30%)}}
+/* 집게(줄과 카드 잇는 금속) */
+#clip{position:absolute;left:50%;top:-14px;width:18px;height:20px;margin-left:-9px;border-radius:5px 5px 3px 3px;background:linear-gradient(90deg,#8d93a3,#e6e9f0 45%,#8d93a3);box-shadow:0 2px 3px rgba(0,0,0,.4);z-index:3}
+#clip::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:9px;margin-left:-4px;border:2px solid #c9cdd6;border-top:0;border-radius:0 0 5px 5px}
+#badgeShadow{position:absolute;z-index:1;left:var(--bx,17%);top:calc(var(--by,30%) + 6px);width:clamp(112px,16vw,138px);aspect-ratio:.68;border-radius:14px;background:rgba(0,0,0,.45);filter:blur(14px);transform:translate(10px,10px);transition:left .75s cubic-bezier(.5,0,.2,1),top .75s cubic-bezier(.5,0,.2,1)}
+/* 벽에 붙은 출입 단말기 */
+.reader{position:absolute;z-index:1;left:64%;top:36%;width:clamp(92px,13vw,112px);aspect-ratio:.62;border-radius:18px;background:linear-gradient(180deg,#3a3d55,#22243a);
+  box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15),inset 0 -3px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .reader .led{width:42%;height:6px;border-radius:3px;background:#38e0cc;box-shadow:0 0 12px #38e0cc;animation:hp 1.2s ease-in-out infinite}
 .reader svg{width:46%;opacity:.85}
-.reader .scr{font:700 9px var(--body);letter-spacing:.14em;color:#9fdcff}
+.reader .scr{font:400 9px 'Orbit',sans-serif;letter-spacing:.16em;color:#9fdcff}
 #gate.scan .reader .led{background:#5fa8ff;box-shadow:0 0 14px #5fa8ff;animation:hp .25s linear infinite}
 #gate.ok .reader .led{background:#4dff8a;box-shadow:0 0 18px #4dff8a;animation:none}
 #gate.ok .reader{box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 40px rgba(77,255,138,.45)}
-#gate.scan .card,#gate.ok .card{animation:none;transform:translate(var(--tx,140px),-4px) rotate(-3deg) scale(.9)}
-#gsBadge .done{position:absolute;bottom:7%;left:50%;transform:translate(-50%,8px);opacity:0;transition:.35s;padding:9px 18px;border-radius:999px;
-  font:700 13px var(--body);color:#0d2a1a;background:#4dff8a;box-shadow:0 0 24px rgba(77,255,138,.55);white-space:nowrap}
+#gsBadge .hint{position:absolute;left:50%;bottom:calc(var(--sab) + 6%);transform:translateX(-50%);font:500 12px var(--body);color:rgba(232,226,248,.75);display:flex;align-items:center;gap:8px;white-space:nowrap;transition:opacity .2s}
+#gsBadge .hint i{width:8px;height:8px;border-radius:50%;background:#5fffe0;box-shadow:0 0 10px #5fffe0;animation:hp 1.2s ease-in-out infinite}
+@keyframes hp{50%{opacity:.25}}
+#gate.scan #gsBadge .hint,#gate.ok #gsBadge .hint{opacity:0}
+#gsBadge .done{position:absolute;bottom:calc(var(--sab) + 6%);left:50%;transform:translate(-50%,8px);opacity:0;transition:.35s;padding:9px 18px;border-radius:999px;
+  font:400 13px 'Orbit',var(--body);letter-spacing:.04em;color:#0d2a1a;background:#4dff8a;box-shadow:0 0 24px rgba(77,255,138,.55);white-space:nowrap}
 #gate.ok #gsBadge .done{opacity:1;transform:translate(-50%,0)}
-#gate.ok #gsBadge h3,#gate.ok #gsBadge .hint,#gate.scan #gsBadge .hint{opacity:0;transition:opacity .2s}
 #gskip{position:absolute;z-index:3;right:calc(var(--sar) + 14px);bottom:calc(var(--sab) + 12px);font:500 11px var(--body);color:rgba(232,226,248,.4)}
 /* ===== 새로 시작 → 인트로 (가로 화면용 7컷) ===== */
 #intro{position:fixed;inset:0;z-index:44;background:#05040c;overflow:hidden;display:none;user-select:none;-webkit-user-select:none}
@@ -294,15 +307,19 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
     <svg viewBox="0 0 64 64" fill="none" stroke="#5fffe0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="spin"><circle cx="32" cy="32" r="11"/><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/></g><circle cx="32" cy="32" r="3.5" fill="#5fffe0"/></svg>
     <div><b>공학하는 기술쌤</b><small>TECH ENGINEER AI</small></div></div><p>PRESENTS</p></div>
   <div class="gs" id="gsGame"><span>LOOPLAB SECURITY TEAM</span><h2>루프랩 보안팀,<br><b>7일의 방어</b></h2></div>
-  <div class="gs" id="gsBadge"><div class="panel">
-    <h3>사원증을 찍어 출근하세요</h3>
-    <div class="row">
-      <div class="card" id="gCard"><div class="band">LOOPLAB<small>STAFF ID</small></div><img src="assets/npc/boan_neutral.jpg" alt=""><div class="chip"></div>
-        <div class="info"><b>서보안</b><span>보안팀 대리 · STAFF</span><em class="lv">LV.1</em></div><div class="bar"></div></div>
-      <div class="reader" id="gReader"><div class="led"></div><svg viewBox="0 0 48 48" fill="none" stroke="#9fdcff" stroke-width="3" stroke-linecap="round"><path d="M16 14a14 14 0 0 1 0 20M23 9a21 21 0 0 1 0 30M30 4a28 28 0 0 1 0 40"/></svg><div class="scr">TAP ID</div></div>
-    </div>
-    <div class="hint"><i></i>화면 아무 데나 눌러도 돼요</div>
-  </div><div class="done" id="gDone">인증 완료 · 서보안 대리 출근</div></div>
+  <div class="gs" id="gsBadge">
+    <div class="sign"><small id="gSignK">SECURITY CHECK-IN</small><b id="gSign">사원증을 찍어 출근하세요</b></div>
+    <svg id="strap" aria-hidden="true"><defs><linearGradient id="stg" x1="0" x2="1"><stop offset="0" stop-color="#17a99a"/><stop offset=".5" stop-color="#3fe0cc"/><stop offset="1" stop-color="#17a99a"/></linearGradient></defs>
+      <path id="stL" fill="none" stroke="url(#stg)" stroke-width="9" stroke-linecap="round"/><path id="stR" fill="none" stroke="url(#stg)" stroke-width="9" stroke-linecap="round"/>
+      <path id="stL2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="6 5"/><path id="stR2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="6 5"/></svg>
+    <div id="badgeShadow"></div>
+    <div id="badgeWrap"><div id="clip"></div><div id="badge3d">
+      <div class="bl edge e1"></div><div class="bl edge e2"></div><div class="bl edge e3"></div><div class="bl edge e4"></div><div class="bl back">LOOPLAB</div>
+      <div class="bl face"><div class="slot"></div><div class="band">LOOPLAB</div><img src="assets/npc/boan_neutral.jpg" alt=""><b>서보안</b><span>보안팀 대리 · STAFF</span><em>LV.1</em><div class="bar"></div><div class="sheen"></div></div>
+    </div></div>
+    <div class="reader" id="gReader"><div class="led"></div><svg viewBox="0 0 48 48" fill="none" stroke="#9fdcff" stroke-width="3" stroke-linecap="round"><path d="M16 14a14 14 0 0 1 0 20M23 9a21 21 0 0 1 0 30M30 4a28 28 0 0 1 0 40"/></svg><div class="scr">TAP ID</div></div>
+    <div class="hint"><i></i>화면 아무 데나 누르면 찍혀요</div>
+  </div>
   <div id="gskip">화면을 누르면 넘어가요</div>
 </div>
 <div id="intro" aria-live="polite">
@@ -363,7 +380,12 @@ window.menuMusic=()=>{wake();bgm.mode('menu');};
  function toBadge(){if(stage>=3)return;stage=3;T.forEach(clearTimeout);on('gsBadge');$('doors').classList.add('on');$('gskip').style.display='none';
    try{sessionStorage.setItem('ll_logo','1');}catch(e){}
    /* 사원증이 단말기까지 갈 거리 */
-   requestAnimationFrame(()=>{const c=$('gCard').getBoundingClientRect(),r=$('gReader').getBoundingClientRect();G.style.setProperty('--tx',(r.left+r.width*.45-c.right)+'px');});}
+   strapLoop();}
+ /* 목걸이 줄: 화면 위 두 점에서 사원증 집게까지, 매 프레임 따라감 */
+ let AX=null;addEventListener('resize',()=>{AX=null;});
+ function strapLoop(){if(G.classList.contains('gone'))return;const c=$('clip').getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+4;if(AX===null&&!G.classList.contains('scan')&&!G.classList.contains('ok')&&c.width)AX=cx;const ax=AX??cx;
+   const L=`M${ax-26},-10 Q${ax-22},${cy*0.55} ${cx-4},${cy}`,Rr=`M${ax+26},-10 Q${ax+22},${cy*0.55} ${cx+4},${cy}`;
+   $('stL').setAttribute('d',L);$('stR').setAttribute('d',Rr);$('stL2').setAttribute('d',L);$('stR2').setAttribute('d',Rr);requestAnimationFrame(strapLoop);}
  if(seen){toBadge();}
  else{stage=1;later(()=>on('gsMaker'),250);later(()=>{on(null);},2300);later(()=>{stage=2;on('gsGame');},2900);later(()=>{on(null);},5000);later(toBadge,5400);}
  function beep(f,d,t0=0){sound.tone(f,d,'square',0.09,t0);}
@@ -372,9 +394,12 @@ window.menuMusic=()=>{wake();bgm.mode('menu');};
    if(stage!==3)return;stage=4;
    /* 이 터치 하나로: 전체 화면 + 가로 고정 + 소리 켜기 */
    if(typeof goFull==='function')goFull();wake();
+   /* 사원증을 단말기 앞으로 들어 올림 */
+   const rd=$('gReader').getBoundingClientRect(),bw=$('badgeWrap').getBoundingClientRect();
+   G.style.setProperty('--bx',(rd.left+rd.width*0.02-bw.width/2)+'px');G.style.setProperty('--by',(rd.top+rd.height*0.58-bw.height/2)+'px');
    G.classList.add('scan');if(navigator.vibrate)navigator.vibrate(15);
    setTimeout(()=>{G.classList.remove('scan');G.classList.add('ok');beep(1760,.09);beep(2350,.14,.1);if(navigator.vibrate)navigator.vibrate([30,40,60]);
-     const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');$('gDone').textContent='인증 완료 · 서보안 대리 출근 '+hh+':'+mm;},800);
+     const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');$('gSignK').textContent='ACCESS GRANTED · '+hh+':'+mm;$('gSign').textContent='인증 완료 · 서보안 대리 출근';},800);
    setTimeout(()=>{on(null);G.classList.add('open');sound.play('door');bgm.mode('menu');},1900);
    setTimeout(()=>{G.classList.add('gone');
      if(typeof isIPhone!=='undefined'&&isIPhone&&!standalone&&!asked)document.getElementById('ios').classList.add('on');},3000);});}
