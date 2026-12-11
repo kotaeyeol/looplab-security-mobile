@@ -150,7 +150,8 @@ export const GEAR_ORDER = ['otp', 'bio', 'enc', 'bak', 'acl', 'log'];
 
 /* ---------------- save (browser storage, per device) ---------------- */
 export const SAVE_VERSION = 2;
-const SAVE_KEY = 'looplab.bunker.save.v1', SET_KEY = 'looplab.bunker.settings.v1', SEEN_KEY = 'looplab.bunker.endings.v1';
+/* 모바일판은 PC판과 같은 주소(kotaeyeol.github.io)를 쓰므로 저장 칸을 따로 둠 */
+const SAVE_KEY = 'looplab.mobile.save.v1', SET_KEY = 'looplab.mobile.settings.v1', SEEN_KEY = 'looplab.mobile.endings.v1';
 function lsGet(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { } }

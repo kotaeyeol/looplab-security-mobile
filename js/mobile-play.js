@@ -457,14 +457,17 @@ const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Spac
 /* ================= 소리 (PC판 효과음·배경음 그대로) =================
    휴대폰은 화면을 한 번 만져야 소리를 켤 수 있어서 첫 터치 때 깨움 */
 let audioOn=false;
-function wakeAudio(){if(audioOn)return;const a=sound.ctx();if(!a)return;const ok=()=>{audioOn=true;};if(a.state==='running')ok();else a.resume().then(ok).catch(()=>{});}
-['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,wakeAudio,{capture:true,passive:true}));
+/* 휴대폰 브라우저는 '손을 뗀 순간(touchend·click)'에만 소리를 허락함 → 그때 재생 장치를 깨우고 무음 한 조각을 재생해 잠금을 풂 */
+function wakeAudio(){const a=sound.ctx();if(!a)return;
+  if(a.state!=='running'){try{a.resume();}catch(e){}try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}
+  if(a.state==='running')audioOn=true;else a.onstatechange=()=>{if(a.state==='running')audioOn=true;};}
+['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,wakeAudio,{capture:true,passive:true}));
 function musicNow(){return running&&left>0?'prep':cur&&cur.id==='vault'?'bunker':'office';}
 let lastMus=null;
 /* ================= 상태 ================= */
 const chars={};let player=null,partner=null,cur=null,fading=false,near=null,nearGear=null;
-const BAG=[];let left=60,running=false;const tEl=$('timer');
-function startTimer(){if(running)return;running=true;tEl.classList.add('on');sound.play('alert');setTimeout(()=>sound.play('go'),300);}
+const BAG=[];let left=60,running=false,started=false;const tEl=$('timer');
+function startTimer(){if(running)return;running=true;tEl.classList.add('on');}
 function remaining(id){return ROOMS[id]?ROOMS[id].gear.filter(g=>!g.taken).length:0;}
 function refreshBadges(){for(const r of Object.values(ROOMS))for(const d of r.doors)if(d.badge)d.badge.userData.set(d.to?remaining(d.to):d.gear||0);}
 function showRoom(id){for(const r of Object.values(ROOMS))r.g.visible=r.id===id;cur=ROOMS[id];
@@ -477,9 +480,9 @@ function fadeDo(fn,after){fading=true;$('fade').classList.add('on');setTimeout((
 function go(id){const from=player.room;sound.play('door');fadeDo(()=>{placeAt(player,id,from);showRoom(id);},()=>toast(cur.name+' · '+cur.quest));}
 
 /* ================= 버튼 ================= */
-$('act').onclick=()=>{if(!player||fading||player.busy>0)return;if(navigator.vibrate)navigator.vibrate(10);
+$('act').onclick=()=>{if(!player||fading||player.busy>0||!started)return;if(navigator.vibrate)navigator.vibrate(10);
   if(nearGear){const g=nearGear;sound.play('get');startReach(player,g,()=>{g.taken=true;sound.play('store');g.g.visible=false;BAG.push(g.id);$('bBag').querySelector('.n').textContent=BAG.length;refreshBadges();
-      toast(g.name+' 챙김 · '+g.desc);});startTimer();return;}
+      toast(g.name+' 챙김 · '+g.desc);});return;}
   if(!near)return toast('주변에 조사할 것이 없어요');
   if(near.lock&&!player.info.admin){sound.play('page');return toast('서버실은 관리자만 들어갈 수 있어요. 홍 팀장으로 바꿔 보세요');}
   if(near.to)return go(near.to);
@@ -494,8 +497,8 @@ $('bPause').onclick=()=>toast('일시정지 · 곧 연결할게요');
 /* ================= 이동 ================= */
 function step(dt){const p=player.root.position;if(player.busy>0){player.moving=0;return;}
   let ix=joy.dx,iz=joy.dy;if(keys.KeyA||keys.ArrowLeft)ix=-1;if(keys.KeyD||keys.ArrowRight)ix=1;if(keys.KeyW||keys.ArrowUp)iz=-1;if(keys.KeyS||keys.ArrowDown)iz=1;
-  if(fading)ix=iz=0;const mag=Math.min(1,Math.hypot(ix,iz));let moved=0;
-  if(mag>0.15){startTimer();player.gait=mag>0.7?'run':'walk';
+  if(fading||!started)ix=iz=0;const mag=Math.min(1,Math.hypot(ix,iz));let moved=0;
+  if(mag>0.15){player.gait=mag>0.7?'run':'walk';
     const sp=(player.gait==='run'?player.info.speed:player.info.walkSpeed)*dt,dx=ix/Math.hypot(ix,iz),dz=iz/Math.hypot(ix,iz);
     const nx=p.x+dx*sp,nz=p.z+dz*sp;if(!blocked(nx,p.z,player)){p.x=nx;moved++;}if(!blocked(p.x,nz,player)){p.z=nz;moved++;}
     const want=Math.atan2(dx,dz);let diff=((want-player.heading+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;player.heading+=diff*Math.min(1,dt*12);}
@@ -544,6 +547,13 @@ player=chars.juho;partner=chars.harin;
 placeAt(player,'lobby');partner.room='lobby';{const s=ROOMS.lobby.partner;partner.root.position.set(s[0],0,s[1]);partner.heading=s[2];partner.root.rotation.y=s[2];}
 partner.ring.visible=false;$('swapImg').src='assets/face/chaerin.webp';
 showRoom('lobby');refreshBadges();
-$('load').classList.add('off');setTimeout(()=>toast('왼쪽 화면을 누르면 조이스틱이 나타나요'),500);
+$('load').classList.add('off');$('ready').classList.remove('off');
+/* 준비 완료 → 3·2·1 → 시작! → 60초 */
+$('readyGo').onclick=()=>{wakeAudio();sound.play('click');$('ready').classList.add('off');
+  const el=$('count');const show=(t,go)=>{el.innerHTML='<span'+(go?' class="go"':'')+'>'+t+'</span>';};
+  [3,2,1].forEach((n,i)=>setTimeout(()=>{show(n);sound.play('tick');if(navigator.vibrate)navigator.vibrate(20);},i*900));
+  setTimeout(()=>{show('시작!',true);sound.play('alert');setTimeout(()=>sound.play('go'),200);if(navigator.vibrate)navigator.vibrate([40,40,80]);
+    started=true;startTimer();toast('왼쪽 화면을 누르면 조이스틱이 나타나요');},2700);
+  setTimeout(()=>{el.innerHTML='';},3600);};
 window.__dbg={get player(){return player},ROOMS,go};
 requestAnimationFrame(loop);

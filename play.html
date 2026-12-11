@@ -67,9 +67,23 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #joyHint i{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
 
 #fade{position:fixed;inset:0;z-index:8;background:#0b0a18;opacity:0;pointer-events:none;transition:opacity .24s ease}#fade.on{opacity:1}
-#toast{position:fixed;z-index:9;left:50%;top:calc(var(--sat) + 12px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;white-space:nowrap;
+#toast{position:fixed;z-index:9;left:50%;top:calc(var(--sat) + 96px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;max-width:min(78vw,620px);text-align:center;line-height:1.45;
   padding:8px 16px;border-radius:12px;background:rgba(24,28,48,.92);border:1px solid rgba(255,255,255,.16);font:500 13px var(--body);transition:.25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#ready{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(10,8,24,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .3s}
+#ready.off{opacity:0;pointer-events:none}
+#ready .card{width:min(440px,80vw);padding:18px 20px 16px;border-radius:22px;background:linear-gradient(160deg,rgba(40,34,72,.94),rgba(22,20,44,.94));border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,90,70,.12) inset;text-align:center}
+#ready h2{margin:0 0 10px;font:400 22px var(--display);color:#fff}#ready h2 b{color:#ff8a7a;font-weight:400}
+#ready ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;text-align:left}
+#ready li{display:flex;gap:10px;align-items:center;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.06);font:500 13px var(--body);color:#e8e4f7}
+#ready li i{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:700 12px var(--body);font-style:normal;color:#1b1530;background:#ffcf6a}
+#ready li b{color:#ffcf6a}
+#readyGo{border:0;cursor:pointer;width:100%;padding:12px;border-radius:14px;font:400 18px var(--display);color:#fff;background:linear-gradient(180deg,#ff6a55,#d9412f);box-shadow:0 6px 18px rgba(242,80,60,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+#readyGo:active{transform:translateY(1px)}
+#count{position:fixed;inset:0;z-index:31;display:grid;place-items:center;pointer-events:none}
+#count span{font:400 120px var(--display);color:#fff;text-shadow:0 0 30px rgba(255,90,70,.8),0 6px 0 rgba(0,0,0,.35);animation:cpop .9s ease-out forwards}
+#count span.go{font-size:72px;color:#ffcf6a;text-shadow:0 0 30px rgba(255,190,80,.9),0 6px 0 rgba(0,0,0,.35)}
+@keyframes cpop{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.85);opacity:0}}
 #load{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#120f26;font:400 20px var(--display);transition:opacity .4s}
 #load.off{opacity:0;pointer-events:none}
 #load .bar{width:220px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#load .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fffe0,#9b7bff);transition:width .2s}
@@ -96,6 +110,16 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div>
 <div id="toast" role="status"></div>
 <div id="fade"></div>
+<div id="ready" class="off"><div class="card">
+  <h2><b>비상 경보!</b> 60초 안에 챙기세요</h2>
+  <ul>
+    <li><i>1</i><span><b>60초 뒤</b> 1층이 완전히 잠겨요</span></li>
+    <li><i>2</i><span>방을 돌며 장비를 챙겨 <b>지하 벙커</b>로 내려가요</span></li>
+    <li><i>3</i><span>문 간판의 <b>노란 숫자</b>는 그 방에 남은 장비 수예요</span></li>
+  </ul>
+  <button id="readyGo" type="button">준비 완료 · 60초 시작</button>
+</div></div>
+<div id="count"></div>
 <div id="load"><div>루프랩 사무실로 출근 중…</div><div class="bar"><i id="loadBar"></i></div><small>처음 한 번은 캐릭터를 내려받느라 조금 걸려요</small></div>
 <div id="rotate">휴대폰을 가로로 돌려 주세요</div>
 
