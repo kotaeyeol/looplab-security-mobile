@@ -5,39 +5,39 @@
 
 const CSS = `
 #mg{position:fixed;inset:0;z-index:36;display:flex;flex-direction:column;color:#fff;font-family:var(--body);opacity:0;transition:opacity .35s;
-  background:radial-gradient(ellipse at 50% -10%,#352c6e,#15122b 58%,#0c0a1a);padding:calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px)}
+  background:#141226;padding:calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px)}
 #mg.on{opacity:1}
 #mg::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(179,156,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(179,156,255,.05) 1px,transparent 1px);background-size:30px 30px}
 .mgTop{position:relative;display:flex;align-items:center;gap:10px;height:40px;flex:none}
-.mgTop .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:linear-gradient(160deg,#7c5cff,#4b33c9);box-shadow:0 0 14px rgba(124,92,255,.5)}
+.mgTop .rn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:400 18px/1 var(--display);color:var(--ac);border:1.5px solid var(--ac);background:rgba(255,255,255,.03)}.mgTop .rn small{font:700 9px var(--body);opacity:.6;margin-top:-6px}
 .mgTop .tt{display:flex;flex-direction:column;line-height:1.1}
-.mgTop .tt small{font:700 9.5px var(--body);color:#b9adf0;letter-spacing:.08em}
+.mgTop .tt small{font:700 10px var(--body);color:#8f88aa;letter-spacing:.04em}
 .mgTop .tt b{font:400 17px var(--display);white-space:nowrap;font-weight:400}
-.mgTop .cnt{padding:4px 11px;border-radius:999px;font:700 12px var(--body);color:#ffe9a8;background:rgba(255,207,106,.12);border:1px solid rgba(255,207,106,.35);white-space:nowrap;display:none}
+.mgTop .cnt{padding:4px 11px;border-radius:8px;font:700 12px var(--body);color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);white-space:nowrap;display:none}
 .mgTop .cnt.on{display:block}
 .mgTop .tbar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;min-width:60px;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
-.mgTop .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#38e0cc,#5ef2b0);border-radius:5px;transform-origin:0 50%;box-shadow:0 0 10px rgba(94,242,176,.6)}
-.mgTop .tbar.low i{background:linear-gradient(90deg,#ff6a5a,#ffb347);box-shadow:0 0 10px rgba(255,106,90,.6)}
+.mgTop .tbar i{display:block;height:100%;width:100%;background:var(--ac);border-radius:5px;transform-origin:0 50%}
+.mgTop .tbar.low i{background:#ff6a5a}
 .mgTop .tnum{font:400 18px var(--display);min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
 .mgTop .lives{display:flex;gap:2px}
 .mgTop .lives svg{width:21px;height:21px;transition:.3s}
 .mgTop .lives svg.gone{opacity:.18;filter:grayscale(1);transform:scale(.8)}
 .mgTop button{border:0;cursor:pointer;height:34px;min-width:34px;border-radius:11px;padding:0 10px;font:700 12px var(--body);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
-.mgTop button.hint{color:#3a2a00;background:linear-gradient(180deg,#ffe08a,#ffc24a);border-color:#ffcf6a;box-shadow:0 0 12px rgba(255,207,106,.4)}
+.mgTop button.hint{color:#2a2000;background:#ffd66e;border-color:#ffd66e}
 .mgTop button.hint:disabled{opacity:.3;box-shadow:none}
 .mgBody{position:relative;flex:1;min-height:0;margin-top:7px}
-.mgFlash{position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:16px;box-shadow:inset 0 0 0 4px #ff6a5a,inset 0 0 70px rgba(255,80,60,.5);opacity:0}
+.mgFlash{position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:16px;box-shadow:inset 0 0 0 3px #ff6a5a,inset 0 0 40px rgba(255,80,60,.35);opacity:0}
 .mgFlash.on{animation:mgf .45s}@keyframes mgf{30%{opacity:1}}
 .mgTip{position:absolute;z-index:21;left:50%;bottom:10px;transform:translate(-50%,-6px);padding:6px 15px;border-radius:999px;font:700 12px var(--body);background:rgba(20,16,40,.94);border:1px solid rgba(255,255,255,.18);white-space:nowrap;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .mgTip.on{opacity:1;transform:translate(-50%,0)}
 .mgTip{transform:translate(-50%,6px)}.mgTip.bad{border-color:#ff6a5a;color:#ffd0c8}.mgTip.good{border-color:#5ef2b0;color:#c9ffe9}
 .mgCard{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.05fr;gap:16px;align-items:center}
-.mgArt{position:relative;height:100%;max-height:300px;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#2a2356,#191536);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px}
-.mgArt .big{position:absolute;right:-10px;top:-14px;font-size:120px;opacity:.9;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
-.mgArt small{font:700 11px var(--body);color:#b9adf0;letter-spacing:.1em}
+.mgArt{position:relative;height:100%;max-height:300px;border-radius:16px;overflow:hidden;background:#1d1a33;border:1px solid rgba(255,255,255,.08);border-top:3px solid var(--ac);display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px}
+.mgArt .ill{position:absolute;right:16px;top:16px;width:150px;height:126px}
+.mgArt small{font:700 11px var(--body);color:var(--ac);letter-spacing:.08em}
 .mgArt h2{margin:2px 0 6px;font:400 28px var(--display)}
 .mgArt p{margin:0;font:500 12.5px/1.65 var(--body);color:#ddd6f3;word-break:keep-all;text-wrap:pretty}
-.mgArt p b{color:#ffe08a}
+.mgArt p b{color:#fff;box-shadow:inset 0 -6px 0 color-mix(in srgb,var(--ac) 38%,transparent)}
 .mgSide h3{margin:0 0 7px;font:400 16px var(--display)}.mgSide h3 small{font:600 11px var(--body);color:#bdb6d6;margin-left:6px}
 .mgGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mgGrid button{position:relative;display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:13px;cursor:pointer;text-align:left;color:#fff;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);transition:.15s}
@@ -45,11 +45,11 @@ const CSS = `
 .mgGrid button b{display:block;font:700 11px/1.25 var(--body);word-break:keep-all}
 .mgGrid button span{display:block;font:700 10.5px var(--body);color:#5ef2b0}
 .mgGrid button em{position:absolute;top:-8px;right:-4px;padding:1px 7px;border-radius:999px;font:700 9.5px var(--body);font-style:normal;color:#3a2a00;background:#ffcf6a}
-.mgGrid button.sel{border-color:#5ef2b0;background:rgba(94,242,176,.15);box-shadow:0 0 16px rgba(94,242,176,.3);transform:translateY(-2px)}
+.mgGrid button.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
 .mgNone{padding:14px;border-radius:13px;background:rgba(255,255,255,.05);font:500 12.5px/1.6 var(--body);color:#bdb6d6;word-break:keep-all}
-.mgGo{margin-top:10px;width:100%;border:0;cursor:pointer;padding:12px;border-radius:15px;font:400 19px var(--display);color:#fff;background:linear-gradient(180deg,#8a6cff,#5c40dc);box-shadow:0 8px 22px rgba(124,92,255,.45),inset 0 1px 0 rgba(255,255,255,.3)}
-.mgGo:active{transform:scale(.98)}
-.mgRes .badge{flex:none;width:96px;height:96px;border-radius:30px;display:grid;place-items:center;font:400 50px var(--display);color:#16131f;background:var(--g);box-shadow:0 0 40px var(--g);animation:gin .6s cubic-bezier(.3,1.5,.5,1)}
+.mgGo{margin-top:10px;width:100%;border:0;cursor:pointer;padding:12px;border-radius:12px;font:400 19px var(--display);color:#fff;background:#6b52e8;box-shadow:0 4px 0 #4a36b0}
+.mgGo:active{transform:translateY(3px);box-shadow:0 1px 0 #4a36b0}
+.mgRes .badge{flex:none;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--g);color:var(--g);animation:gin .5s cubic-bezier(.3,1.5,.5,1)}.mgRes .badge svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 @keyframes gin{from{transform:scale(.3) rotate(-20deg);opacity:0}}
 .mgRes .row{display:flex;gap:14px;align-items:center}
 .mgStat{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mgStat i{font:700 11px var(--body);font-style:normal;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
@@ -138,6 +138,8 @@ const CSS = `
 .whyList span i{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:800 10px var(--body);font-style:normal;background:#ff6a5a}
 .seg.bad{animation:shake .35s;background:#ffe3e0}
 .seg.okk{box-shadow:0 0 0 2px #2fbf8f}
+.seg.nudge{animation:nudge 1.2s ease-in-out infinite}@keyframes nudge{50%{background:rgba(255,106,90,.3);box-shadow:0 0 0 2px rgba(255,106,90,.5)}}
+.realBtn.nudge{animation:nudgeG 1.2s ease-in-out infinite}@keyframes nudgeG{50%{box-shadow:0 0 0 4px rgba(47,199,163,.35)}}
 @keyframes cin{from{opacity:0;transform:translateY(-4px)}}
 .mbar{display:flex;align-items:center;gap:8px;padding:8px 0 10px;border-top:1px solid #eceaf2;margin-top:4px}
 .mbar span{font:700 11.5px var(--body);color:#9d96b8;padding:6px 10px;border-radius:9px;background:#f3f1f9}
@@ -150,8 +152,13 @@ const CSS = `
 .lap2 .scr .logo{font:400 15px var(--display);color:#5c40dc}
 .lap2 .scr small{font:700 11px var(--body);color:#6f6680}
 .lap2 .scr .num{font:400 46px/1 var(--display);color:#5c40dc;letter-spacing:.06em;text-shadow:0 0 18px rgba(124,92,255,.35)}
-.lap2 .scr .num.idle{font:700 13px var(--body);color:#9d96b8;letter-spacing:0;text-shadow:none}
+.lap2 .scr .num.idle{color:#c3bfd3;text-shadow:none}
 .lap2 .scr .st{font:600 11.5px/1.45 var(--body);color:#6f6680;word-break:keep-all}
+.lap2 .lbar{width:58%;height:5px;border-radius:3px;background:#d5d9ea;overflow:hidden;visibility:hidden}.lap2 .lbar i{display:block;height:100%;background:#5c40dc;transform-origin:0 50%}
+.lap2 .scr.wait{background:linear-gradient(160deg,#f1eefe,#e4ddfb)}.lap2 .scr.wait .lbar{visibility:visible}
+.lap2 .scr.okk{background:linear-gradient(160deg,#e3f8ef,#cdf1e1)}.lap2 .scr.okk .num{color:#1fa98f}
+.lap2 .scr.bad{background:linear-gradient(160deg,#fde9e6,#f9d6d1)}.lap2 .scr.bad .num{color:#d9472f}
+.ph2 .stack .nt.real{}
 .lap2 .base{width:112%;height:14px;margin-top:-2px;border-radius:0 0 14px 14px;background:linear-gradient(#c9ccd6,#9aa0ad);box-shadow:0 8px 14px rgba(0,0,0,.4)}
 .lap2 .rule{margin-top:10px;padding:6px 12px;border-radius:999px;font:700 11.5px var(--body);color:#ffe08a;background:rgba(255,207,106,.1);border:1px solid rgba(255,207,106,.35);text-align:center;word-break:keep-all}
 .ph2{position:relative;justify-self:center;height:100%;max-height:330px;aspect-ratio:9/16;max-width:100%;border-radius:30px;background:#0b0a14;border:4px solid #3a3752;box-shadow:0 14px 30px rgba(0,0,0,.5);overflow:hidden}
@@ -172,7 +179,7 @@ const CSS = `
 .nt .life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffb347;transform-origin:0 50%}
 .nt.out{animation:nout .3s forwards}@keyframes nout{to{opacity:0;transform:translateX(40px)}}
 .nt.okk{background:#d6f5e8}.nt.bad{background:#ffd9d4}
-@media (max-height:430px){.mgArt h2{font-size:23px}.mgArt .big{font-size:96px}.mgRes .badge{width:80px;height:80px;font-size:40px}.mapp{grid-template-columns:40px 140px 1fr}.mview2{padding:9px 13px 0}.msub{font-size:14.5px;margin:6px 0 4px}.mbd{font-size:12.5px;line-height:1.7}.lap2 .scr .num{font-size:38px}}
+@media (max-height:430px){.mgArt h2{font-size:23px}.mgArt .ill{width:120px;height:100px}.mapp{grid-template-columns:40px 140px 1fr}.mview2{padding:9px 13px 0}.msub{font-size:14.5px;margin:6px 0 4px}.mbd{font-size:12.5px;line-height:1.7}.lap2 .scr .num{font-size:38px}}
 `;
 
 const SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#5ef2b0" stroke="#1e8f6a" stroke-width="1.5"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#0f4d39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -183,13 +190,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 export const ROUNDS = [
-  { icon: '📝', name: '포스트잇 수색', match: 'enc', time: 24,
+  { ac: '#ffd66e', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="14" y="26" width="46" height="46" rx="3" fill="#ffb0c8" transform="rotate(-9 37 49)"/><g transform="rotate(6 72 40)"><rect x="50" y="12" width="48" height="48" rx="3" fill="#ffe36e"/><path d="M58 28h30M58 37h22M58 46h27" stroke="#9a8636" stroke-width="3" stroke-linecap="round"/></g><g transform="rotate(-3 58 72)"><rect x="36" y="50" width="44" height="42" rx="3" fill="#a8f0d4"/><text x="58" y="78" text-anchor="middle" font-family="Jua,sans-serif" font-size="15" fill="#2a5a4a">****</text></g></svg>`, name: '포스트잇 수색', match: 'enc', time: 24,
     rule: '사무실 책상에서 <b>비밀번호가 적힌 메모</b>만 찾아 떼어 내요. 키보드·달력·책 같은 물건은 <b>눌러서 들춰 볼 수 있어요.</b> 다른 메모를 떼면 기회가 줄어요.',
     lesson: '비밀번호는 적어 두지 말고 비밀번호 관리 앱에 보관해요. 모니터, 키보드 밑, 달력 뒤는 가장 먼저 들키는 곳이에요.' },
-  { icon: '✉️', name: '가짜 메일 찾기', match: 'enc', time: 28,
+  { ac: '#ff8a7a', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="10" y="34" width="80" height="54" rx="6" fill="#f3f1f9"/><path d="M10 40l40 27 40-27" fill="none" stroke="#c9c2dc" stroke-width="4" stroke-linejoin="round"/><path d="M104 4v36a11 11 0 0 1-22 0v-5" fill="none" stroke="#ff8a7a" stroke-width="5" stroke-linecap="round"/><path d="M82 35l-5 6" stroke="#ff8a7a" stroke-width="5" stroke-linecap="round"/></svg>`, name: '가짜 메일 찾기', match: 'enc', time: 32,
     rule: '메일에서 <b>수상한 곳을 눌러</b> 찾아요. 보낸 주소, 연결 주소, 재촉하는 말투를 살펴봐요. <b>진짜 메일</b>이면 아래 초록 버튼을 눌러요.',
     lesson: '메일은 보낸 주소와 연결 주소부터 확인해요. 겁을 주며 서두르게 하거나 비밀번호를 묻는 메일은 의심해요.' },
-  { icon: '📲', name: '승인 요청 폭탄', match: 'otp', time: 24,
+  { ac: '#5fe0c8', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="2" y="16" width="58" height="38" rx="4" fill="#2a2742" stroke="#8f88aa" stroke-width="2.5"/><rect x="-4" y="54" width="70" height="6" rx="3" fill="#8f88aa"/><text x="31" y="44" text-anchor="middle" font-family="Jua,sans-serif" font-size="20" fill="#5fe0c8">37</text><rect x="74" y="6" width="40" height="80" rx="9" fill="#232036" stroke="#5fe0c8" stroke-width="2.5"/><rect x="79" y="22" width="30" height="14" rx="4" fill="#5fe0c8"/><text x="94" y="33" text-anchor="middle" font-family="Jua,sans-serif" font-size="10" fill="#10302a">37</text><rect x="79" y="40" width="30" height="14" rx="4" fill="#3a3555"/><rect x="79" y="58" width="30" height="14" rx="4" fill="#3a3555"/></svg>`, name: '승인 요청 폭탄', match: 'otp', time: 30,
     rule: '노트북 화면에 뜬 <b>번호와 같고, 경기 화성에서 온</b> 요청만 승인해요. 번호가 다르거나, 없거나, 낯선 곳에서 온 요청은 모두 거절해요.',
     lesson: '내가 하지 않은 로그인 요청은 절대 승인하지 않아요. 번호 맞추기 방식이면 번호를 모르는 공격자는 통과하지 못해요.' },
 ];
@@ -198,8 +205,8 @@ export function runRound(idx, o) {
   const { bag, flags, diff, isPaused, onPause, sound, GEAR, gearIcon } = o;
   const R = ROUNDS[idx];
   if (!document.getElementById('mgCss')) { const st = document.createElement('style'); st.id = 'mgCss'; st.textContent = CSS; document.head.appendChild(st); }
-  const root = document.createElement('div'); root.id = 'mg'; document.body.appendChild(root);
-  root.innerHTML = `<div class="mgTop"><span class="ic">${R.icon}</span><span class="tt"><small>계정 지키기 훈련 · ${idx + 1}/3</small><b>${R.name}</b></span><span class="cnt" id="mgCnt"></span>
+  const root = document.createElement('div'); root.id = 'mg'; root.style.setProperty('--ac', R.ac); document.body.appendChild(root);
+  root.innerHTML = `<div class="mgTop"><span class="rn">${idx + 1}</span><span class="tt"><small>계정 지키기 훈련 · ${idx + 1}/3</small><b>${R.name}</b></span><span class="cnt" id="mgCnt"></span>
     <div class="tbar" id="mgTb"><i></i></div><span class="tnum" id="mgTn"></span><div class="lives" id="mgLv"></div>
     <button type="button" class="hint" id="mgHint" style="display:none">힌트</button><button type="button" id="mgPause" aria-label="일시정지">Ⅱ</button></div>
     <div class="mgBody" id="mgB"></div>`;
@@ -235,7 +242,7 @@ export function runRound(idx, o) {
   function prep() {
     return new Promise(res => {
       let sel = null; const ids = [...new Set(bag)];
-      B.innerHTML = `<div class="mgCard"><div class="mgArt"><span class="big">${R.icon}</span><small>ROUND ${idx + 1} / 3</small><h2>${R.name}</h2><p>${R.rule}</p></div>
+      B.innerHTML = `<div class="mgCard"><div class="mgArt">${R.ill}<small>ROUND ${idx + 1} / 3</small><h2>${R.name}</h2><p>${R.rule}</p></div>
         <div class="mgSide"><h3>보안 장비 꺼내기<small>1개까지 · 쓰면 가방에서 사라져요</small></h3>
         ${ids.length ? `<div class="mgGrid">${ids.map(id => { const m = R.match === id; const e = EFFECT[id]; return `<button type="button" data-id="${id}"><img src="${gearIcon(id)}" alt=""><div><b>${GEAR[id].name}</b><span>${m ? e[0].replace(/\d+/, n => n * 2) : e[0]}</span></div>${m ? '<em>딱 맞아요 ×2</em>' : ''}</button>`; }).join('')}</div>`
           : '<div class="mgNone">가방에 보안 장비가 없어요. 장비 없이 도전해요.</div>'}
@@ -309,7 +316,7 @@ export function runRound(idx, o) {
   };
   function playMail() {
     return new Promise(res => {
-      const order = ['fake1', Math.random() < 0.5 ? 'real' : 'fake2']; let idxM = 0, done = false, ok = 0;
+      const order = ['fake1', Math.random() < 0.5 ? 'real' : 'fake2']; let idxM = 0, done = false, ok = 0, showId = 0;
       const tm = timer(R.time + extraT + T0, () => finish(false));
       function show() {
         const k = order[idxM], M = MAILS[k], segs = [];
@@ -321,10 +328,15 @@ export function runRound(idx, o) {
           <div class="msub">${M.tag ? `<span class="tag">${M.tag}</span>` : ''}${seg(M.sub)}</div>
           <div class="mbd">${M.body.map(([h, why]) => `<div>${seg(h, why)}</div>`).join('')}</div>
           <div class="whyList"></div><div class="mbar"><span>↩ 답장</span><span>↪ 전달</span><button type="button" class="realBtn">✓ 수상한 곳 없음 · 진짜 메일</button></div></div></div>`;
-        const need = segs.filter(s => s.why).length; let got = 0; cnt(`✉️ 메일 ${idxM + 1} / 2${need ? ` · 수상한 곳 0/${need}` : ''}`);
+        const need = segs.filter(s => s.why).length; let got = 0, lastHit = clock.t, my = ++showId;
+        /* 7초 동안 못 찾으면 남은 곳 하나가 옅은 빨강으로 깜빡여요 (진짜 메일이면 초록 버튼) */
+        (function nudge() { if (done || my !== showId || !root.isConnected) return;
+          if (clock.t - lastHit > 7) { lastHit = clock.t; const v = B.querySelector('.mview2'); if (v) { const t = k === 'real' ? v.querySelector('.realBtn') : [...v.querySelectorAll('.seg')].find(el => segs[+el.dataset.i].why && !el.classList.contains('found'));
+            if (t) { t.classList.remove('nudge'); void t.offsetWidth; t.classList.add('nudge'); } } }
+          requestAnimationFrame(nudge); })(); cnt(`✉️ 메일 ${idxM + 1} / 2${need ? ` · 수상한 곳 0/${need}` : ''}`);
         const view = B.querySelector('.mview2');
         view.onclick = e => { if (done) return; const el = e.target.closest('.seg'); if (!el || el.classList.contains('found')) return; const s = segs[+el.dataset.i];
-          if (s.why) { el.classList.add('found'); got++; sound.play('store'); el.insertAdjacentHTML('beforeend', `<span class="num">${got}</span>`); view.querySelector('.whyList').insertAdjacentHTML('beforeend', `<span><i>${got}</i>${s.why}</span>`);
+          if (s.why) { el.classList.add('found'); el.classList.remove('nudge'); got++; lastHit = clock.t; sound.play('store'); el.insertAdjacentHTML('beforeend', `<span class="num">${got}</span>`); view.querySelector('.whyList').insertAdjacentHTML('beforeend', `<span><i>${got}</i>${s.why}</span>`);
             cnt(`✉️ 메일 ${idxM + 1} / 2 · 수상한 곳 ${got}/${need}`); if (got >= need) { ok++; tip('수상한 곳을 모두 찾았어요', 'good'); next(); } }
           else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); hurt(k === 'real' ? '이 부분은 정상이에요' : '여기는 수상한 곳이 아니에요'); if (lives <= 0) finish(false); } };
         view.querySelector('.realBtn').onclick = e => { e.stopPropagation(); if (done) return;
@@ -334,7 +346,7 @@ export function runRound(idx, o) {
           const tgt = k === 'real' ? view.querySelector('.realBtn') : [...view.querySelectorAll('.seg')].find(el => segs[+el.dataset.i].why && !el.classList.contains('found'));
           if (tgt) { tgt.classList.remove('glow'); void tgt.offsetWidth; tgt.classList.add('glow'); } };
       }
-      function next() { idxM++; if (idxM >= order.length) return after(1.1, () => finish(true)); after(1.3, () => { if (!done) show(); }); }
+      function next() { idxM++; showId++; if (idxM >= order.length) { tm.stop(); return after(1.1, () => finish(true)); } after(1.3, () => { if (!done) show(); }); }
       function finish(okk) { if (done) return; done = true; tm.stop(); res({ ok: okk, stat: `해결한 메일 ${ok}/2` }); }
       show();
     });
@@ -343,7 +355,7 @@ export function runRound(idx, o) {
   /* ---------- 3라운드: 승인 요청 폭탄 ---------- */
   function playMfa() {
     return new Promise(res => {
-      B.innerHTML = `<div class="mfa2"><div class="lap2"><div class="lid"><div class="scr"><span class="logo">LOOPLAB 로그인</span><small>홍 팀장 노트북</small><div class="num idle" id="mgNum">로그인 대기 중</div><div class="st" id="mgSt">지금은 로그인하지 않았어요</div></div></div><div class="base"></div>
+      B.innerHTML = `<div class="mfa2"><div class="lap2"><div class="lid"><div class="scr"><span class="logo">LOOPLAB 로그인</span><small>홍 팀장 노트북</small><div class="num idle" id="mgNum">—</div><div class="st" id="mgSt">지금은 로그인하지 않았어요.<br>지금 오는 요청은 내 것이 아니에요.</div><div class="lbar" id="mgLb"><i></i></div></div></div><div class="base"></div>
         <div class="rule">노트북 번호와 같고 · 경기 화성에서 온 요청만 승인</div></div>
         <div class="ph2"><div class="wall"></div><div class="notch"></div><div class="clock">03:12</div><div class="stack" id="mgPh"></div></div></div>`;
       const ph = $('mgPh'), dur = R.time + extraT + T0, fast = flags.approve ? 0.8 : 1;
@@ -352,7 +364,7 @@ export function runRound(idx, o) {
       const FAR = ['러시아 모스크바', '브라질 상파울루', '미국 오하이오', '베트남 하노이'], NEAR = ['경기 화성', '서울 강남'];
       const rnd2 = () => String(10 + Math.floor(Math.random() * 90));
       cnt('✅ 진짜 로그인 0 / 3');
-      function spawn(real) {
+      function spawn(real, onRes) {
         if (done || !ph.isConnected) return;
         let num, place, kind = 'num';
         if (real) { num = curNum; place = '경기 화성'; }
@@ -365,19 +377,24 @@ export function runRound(idx, o) {
           <div class="bt"><button type="button" class="no">거절</button><button type="button" class="yes">승인</button></div><i class="life"></i>`;
         if (otpBoost && kind === 'num' && num === curNum && place === '경기 화성') el.querySelector('u').classList.add('hit');
         ph.prepend(el); while (ph.children.length > 4) ph.lastElementChild.remove();
-        let handled = false; const life = 3.8, born = clock.t, lf = el.querySelector('.life');
+        let handled = false; const life = 5.2, born = clock.t, lf = el.querySelector('.life');
         (function an() { if (handled || !el.isConnected) return; const k = 1 - (clock.t - born) / life; lf.style.transform = `scaleX(${Math.max(0, k)})`;
-          if (k <= 0) { handled = true; if (real) tip('진짜 로그인을 놓쳤어요', 'bad'); el.classList.add('out'); setTimeout(() => el.remove(), 300); return; } requestAnimationFrame(an); })();
+          if (real) $('mgLb').firstElementChild.style.transform = `scaleX(${Math.max(0, k)})`;
+          if (k <= 0) { handled = true; if (real) { tip('진짜 로그인을 놓쳤어요', 'bad'); onRes(false); } el.classList.add('out'); setTimeout(() => el.remove(), 300); return; } requestAnimationFrame(an); })();
         const close = () => setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 300);
         el.querySelector('.yes').onclick = () => { if (handled || done) return; handled = true;
-          if (real) { okReal++; el.classList.add('okk'); sound.play('done'); cnt(`✅ 진짜 로그인 ${okReal} / 3`); } else { wrong++; el.classList.add('bad'); hurt('공격자 요청을 승인했어요!'); if (lives <= 0) finish(); } close(); };
+          if (real) { okReal++; el.classList.add('okk'); sound.play('done'); cnt(`✅ 진짜 로그인 ${okReal} / 3`); onRes(true); } else { wrong++; el.classList.add('bad'); hurt('공격자 요청을 승인했어요!'); if (lives <= 0) finish(); } close(); };
         el.querySelector('.no').onclick = () => { if (handled || done) return; handled = true;
-          if (real) { tip('내 로그인이었어요. 번호가 같았어요', 'bad'); sound.play('page'); } else { sound.play('click'); el.classList.add('okk'); } close(); };
+          if (real) { tip('내 로그인이었어요. 번호가 같았어요', 'bad'); sound.play('page'); onRes(false); } else { sound.play('click'); el.classList.add('okk'); } close(); };
       }
-      (function loopFake() { if (done) return; spawn(false); const k = 1 - Math.max(0, tm.left) / dur; after(Math.max(0.7, (1.45 - k * 0.65) * fast), loopFake); })();
-      [0.16, 0.48, 0.78].forEach(f => after(f * dur, () => { if (done) return; curNum = rnd2();
-        $('mgNum').textContent = curNum; $('mgNum').classList.remove('idle'); $('mgSt').textContent = '로그인 중… 휴대폰에서 이 번호를 확인하세요'; sound.play('notify');
-        after(0.5, () => spawn(true)); after(4.2, () => { if (done) return; curNum = null; $('mgNum').textContent = '로그인 대기 중'; $('mgNum').classList.add('idle'); $('mgSt').textContent = '지금은 로그인하지 않았어요'; }); }));
+      after(1.2, function loopFake() { if (done) return; spawn(false); const k = 1 - Math.max(0, tm.left) / dur; after(Math.max(1.35, (2.4 - k * 0.9) * fast), loopFake); });
+      const scr = B.querySelector('.lap2 .scr'), setLap = (st, num, txt) => { scr.className = 'scr ' + st; $('mgNum').textContent = num; $('mgNum').classList.toggle('idle', st === 'idle'); $('mgSt').innerHTML = txt; };
+      const IDLE = () => setLap('idle', '—', '지금은 로그인하지 않았어요.<br>지금 오는 요청은 내 것이 아니에요.');
+      [0.14, 0.46, 0.76].forEach(f => after(f * dur, () => { if (done) return; curNum = rnd2();
+        setLap('wait', curNum, '로그인 중… 휴대폰에서 <b>이 번호</b>를 승인하세요'); sound.play('notify');
+        after(0.6, () => spawn(true, ok => { curNum = null;
+          setLap(ok ? 'okk' : 'bad', ok ? '✓' : '✗', ok ? '로그인 성공! 내 요청을 잘 골랐어요.' : '로그인 실패. 내 요청을 놓쳤어요.');
+          after(1.6, () => { if (!done && !curNum) IDLE(); }); })); }));
       function finish() { if (done) return; done = true; tm.stop(); res({ ok: lives > 0 && wrong === 0 && okReal >= 2, stat: `진짜 로그인 승인 ${okReal}/3 · 잘못 승인 ${wrong}` }); }
     });
   }
@@ -392,8 +409,8 @@ export function runRound(idx, o) {
     const ok = r.ok, G = ok ? '#5ef2b0' : '#ff8a7a';
     sound.play(ok ? 'done' : 'page');
     await new Promise(res => {
-      B.innerHTML = `<div class="mgCard mgRes"><div class="mgArt"><span class="big">${R.icon}</span><small>ROUND ${idx + 1} / 3 · 결과</small>
-          <div class="row"><div class="badge" style="--g:${G}">${ok ? '✓' : '✗'}</div><div><h2 style="margin:0">${ok ? '성공!' : lives <= 0 ? '기회를 다 썼어요' : '시간 초과'}</h2>
+      B.innerHTML = `<div class="mgCard mgRes"><div class="mgArt">${R.ill}<small>ROUND ${idx + 1} / 3 · 결과</small>
+          <div class="row"><div class="badge" style="--g:${G}">${ok ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</div><div><h2 style="margin:0">${ok ? '성공!' : lives <= 0 ? '기회를 다 썼어요' : '시간 초과'}</h2>
           <div class="mgStat"><i>${r.stat}</i><i>잃은 기회 ${lost}</i>${retried ? '<i>백업으로 다시 함</i>' : ''}${used.length ? `<i>쓴 장비 · ${GEAR[used[0]].name}</i>` : ''}</div></div></div></div>
         <div class="mgSide"><h3>기억할 것</h3><div class="mgLesson" style="--g:${G}">${R.lesson}</div>
           <p style="margin:10px 0 0;font:600 12px/1.6 var(--body);color:#ffe08a;word-break:keep-all">${ok ? '잘 막을수록 오늘 밤 공격 피해가 줄어요.' : '놓친 만큼 오늘 밤 공격이 더 아플 수 있어요.'}</p>
