@@ -125,6 +125,12 @@ const CSS = `
 .msub{margin:8px 0 6px;font:700 16px var(--body);color:#26222f}
 .msub .tag{display:inline-block;padding:1px 7px;margin-right:6px;border-radius:6px;font:700 11px var(--body);color:#fff;background:#e05a4a;vertical-align:2px}
 .mbd{flex:1;font:500 13px/1.8 var(--body);word-break:keep-all;overflow:hidden}
+.lcard{display:inline-flex;align-items:center;gap:10px;margin:4px 0 2px;padding:8px 14px 8px 8px;border-radius:12px;background:#f5f3fc;border:1px solid #dcd6ec;max-width:100%}
+.lcard i{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#3d7fe0}
+.lcard i svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.lcard b{display:block;font:700 13px/1.3 var(--body);color:#26222f}
+.lcard small{display:block;font:600 11px/1.4 var(--body);color:#8a8199}
+.lcard small u{text-decoration:none;color:#3d6fd0}
 .cta{display:inline-block;margin:3px 0 1px;padding:7px 16px;border-radius:9px;background:#3d7fe0;color:#fff;font:700 12.5px var(--body);box-shadow:0 3px 8px rgba(61,127,224,.3)}
 .link{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:7px;background:#f1eef8;font:600 11px var(--body);color:#6f6680}
 .att{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:9px;background:#f1eef8;border:1px solid #e2ddef;font:600 12px var(--body)}
@@ -307,7 +313,7 @@ export function runRound(idx, o) {
   const MAILS = {
     fake1: { av: '인', avc: '#e05a4a', name: '인사팀', addr: 'hr@1ooplab.co.kr', addrWhy: '보낸 주소에 숫자 1이 섞였어요 (looplab → 1ooplab)', time: '오전 9:41', tag: '긴급', sub: '12월 급여 명세서 확인',
       body: [['안녕하세요, 인사팀입니다.'], ['12월 급여 명세서가 발송되었습니다.'], ['오늘 18시까지 확인하지 않으면 급여 지급이 보류됩니다.', '겁을 주며 서두르게 만들어요'],
-        ['<span class="cta">급여 명세서 보기</span><br><span class="link">🔗 looplab-pay.xyz/login</span>', '회사 주소가 아닌 곳으로 연결돼요'], ['인사팀 강차단 드림']] },
+        ['<span class="lcard"><i><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></i><span><b>급여 명세서 보기</b><small>누르면 이동해요 · <u>looplab-pay.xyz/login</u></small></span></span>', '회사 주소가 아닌 곳으로 연결돼요'], ['인사팀 강차단 드림']] },
     fake2: { av: 'IT', avc: '#3d7fe0', name: 'IT 지원팀', addr: 'it-help@looplab-support.com', addrWhy: '회사 주소(looplab.co.kr)가 아니에요', time: '오전 10:05', sub: '계정 보안 점검 안내',
       body: [['안녕하세요, IT 지원팀입니다.'], ['보안 점검을 위해 현재 비밀번호를 적어 회신해 주세요.', '비밀번호를 묻는 회사 메일은 없어요'],
         ['<span class="att"><i>EXE</i>점검양식.pdf.exe</span>', '문서처럼 보이는 실행 파일이에요'], ['IT 지원팀 드림']] },
