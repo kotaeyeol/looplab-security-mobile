@@ -197,7 +197,7 @@ export const ROUNDS = [
     rule: '메일에서 <b>수상한 곳을 눌러</b> 찾아요. 보낸 주소, 연결 주소, 재촉하는 말투를 살펴봐요. <b>진짜 메일</b>이면 아래 초록 버튼을 눌러요.',
     lesson: '메일은 보낸 주소와 연결 주소부터 확인해요. 겁을 주며 서두르게 하거나 비밀번호를 묻는 메일은 의심해요.' },
   { ac: '#5fe0c8', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="2" y="16" width="58" height="38" rx="4" fill="#2a2742" stroke="#8f88aa" stroke-width="2.5"/><rect x="-4" y="54" width="70" height="6" rx="3" fill="#8f88aa"/><text x="31" y="44" text-anchor="middle" font-family="Jua,sans-serif" font-size="20" fill="#5fe0c8">37</text><rect x="74" y="6" width="40" height="80" rx="9" fill="#232036" stroke="#5fe0c8" stroke-width="2.5"/><rect x="79" y="22" width="30" height="14" rx="4" fill="#5fe0c8"/><text x="94" y="33" text-anchor="middle" font-family="Jua,sans-serif" font-size="10" fill="#10302a">37</text><rect x="79" y="40" width="30" height="14" rx="4" fill="#3a3555"/><rect x="79" y="58" width="30" height="14" rx="4" fill="#3a3555"/></svg>`, name: '승인 요청 폭탄', match: 'otp', time: 30,
-    rule: '노트북 화면에 뜬 <b>번호와 같고, 경기 화성에서 온</b> 요청만 승인해요. 번호가 다르거나, 없거나, 낯선 곳에서 온 요청은 모두 거절해요.',
+    rule: '노트북 화면에 뜬 <b>번호와 같고, 한국 서울 지점에서 온</b> 요청만 승인해요. 번호가 다르거나, 없거나, 낯선 곳에서 온 요청은 모두 거절해요.',
     lesson: '내가 하지 않은 로그인 요청은 절대 승인하지 않아요. 번호 맞추기 방식이면 번호를 모르는 공격자는 통과하지 못해요.' },
 ];
 
@@ -355,19 +355,19 @@ export function runRound(idx, o) {
   /* ---------- 3라운드: 승인 요청 폭탄 ---------- */
   function playMfa() {
     return new Promise(res => {
-      B.innerHTML = `<div class="mfa2"><div class="lap2"><div class="lid"><div class="scr"><span class="logo">LOOPLAB 로그인</span><small>홍 팀장 노트북</small><div class="num idle" id="mgNum">—</div><div class="st" id="mgSt">지금은 로그인하지 않았어요.<br>지금 오는 요청은 내 것이 아니에요.</div><div class="lbar" id="mgLb"><i></i></div></div></div><div class="base"></div>
-        <div class="rule">노트북 번호와 같고 · 경기 화성에서 온 요청만 승인</div></div>
+      B.innerHTML = `<div class="mfa2"><div class="lap2"><div class="lid"><div class="scr"><span class="logo">LOOPLAB 로그인</span><small>홍 팀장 노트북 · 한국 서울 지점</small><div class="num idle" id="mgNum">—</div><div class="st" id="mgSt">지금은 로그인하지 않았어요.<br>지금 오는 요청은 내 것이 아니에요.</div><div class="lbar" id="mgLb"><i></i></div></div></div><div class="base"></div>
+        <div class="rule">노트북 번호와 같고 · 한국 서울 지점에서 온 요청만 승인</div></div>
         <div class="ph2"><div class="wall"></div><div class="notch"></div><div class="clock">03:12</div><div class="stack" id="mgPh"></div></div></div>`;
       const ph = $('mgPh'), dur = R.time + extraT + T0, fast = flags.approve ? 0.8 : 1;
       let curNum = null, done = false, okReal = 0, wrong = 0;
       const tm = timer(dur, () => finish());
-      const FAR = ['러시아 모스크바', '브라질 상파울루', '미국 오하이오', '베트남 하노이'], NEAR = ['경기 화성', '서울 강남'];
+      const FAR = ['러시아 모스크바', '브라질 상파울루', '미국 오하이오', '베트남 하노이'], NEAR = ['한국 서울 지점', '미국 실리콘밸리 지점'];
       const rnd2 = () => String(10 + Math.floor(Math.random() * 90));
       cnt('✅ 진짜 로그인 0 / 3');
       function spawn(real, onRes) {
         if (done || !ph.isConnected) return;
         let num, place, kind = 'num';
-        if (real) { num = curNum; place = '경기 화성'; }
+        if (real) { num = curNum; place = '한국 서울 지점'; }
         else { const r = Math.random();
           if (r < 0.35) { num = curNum && Math.random() < 0.35 ? curNum : rnd2(); place = pick(FAR); }
           else if (r < 0.72) { do num = rnd2(); while (num === curNum); place = pick(NEAR); }
@@ -375,7 +375,7 @@ export function runRound(idx, o) {
         const el = document.createElement('div'); el.className = 'nt' + (otpBoost ? ' otp' : '');
         el.innerHTML = `<div class="h"><i>🔐</i>루프랩 · 지금</div><div class="b">${kind === 'none' ? '로그인을 승인할까요? <u>번호 없음</u>' : `번호 <u>${num}</u> · ${place}`}</div>
           <div class="bt"><button type="button" class="no">거절</button><button type="button" class="yes">승인</button></div><i class="life"></i>`;
-        if (otpBoost && kind === 'num' && num === curNum && place === '경기 화성') el.querySelector('u').classList.add('hit');
+        if (otpBoost && kind === 'num' && num === curNum && place === '한국 서울 지점') el.querySelector('u').classList.add('hit');
         ph.prepend(el); while (ph.children.length > 4) ph.lastElementChild.remove();
         let handled = false; const life = 5.2, born = clock.t, lf = el.querySelector('.life');
         (function an() { if (handled || !el.isConnected) return; const k = 1 - (clock.t - born) / life; lf.style.transform = `scaleX(${Math.max(0, k)})`;

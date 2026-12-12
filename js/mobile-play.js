@@ -684,7 +684,7 @@ function shell(W,D,col,o={}){floorRect(-W-.2,W+.2,-D-.2,D+.2,o.floor);
  bunk(6.8,3.4);
  box(2.0,0.42,0.8,0x6a4a8a,4.6,0,4.9,{solid:true,round:0.08,r:0.55});box(2.0,0.5,0.25,0x6a4a8a,4.6,0.42,5.2,{round:0.1,r:0.55});
  box(1.0,0.9,0.6,0xd9d2c4,7.4,0,4.9,{solid:true,round:0.02});box(0.3,0.38,0.28,0x23262f,7.3,0.9,4.9,{round:0.03});
- signSprite('휴게실','교대로 쉬어요','#e7a868',5.4,2.0,3.2,0.75);
+ signSprite('휴게실','교대로 쉬어요','#e7a868',6.5,2.0,3.2,0.75);
  [-6.0,-2.0,2.0,6.0].forEach(x=>pool(x,D-0.25,0.7,0xffb04d,0.35));
  stripe(-2.5,2.5,2.2);
  siren(-2.6,2.73,-D-0.05);siren(2.6,2.73,-D-0.05);
@@ -794,6 +794,7 @@ function go(id){const from=player.room;sound.play('door');fadeDo(()=>{placeAt(pl
 
 /* ================= 버튼 ================= */
 $('act').onclick=()=>{if(!player||fading||player.busy>0||!started)return;if(navigator.vibrate)navigator.vibrate(10);
+  if(phase==='day'&&nearRest&&!nearNPC){return doRest(nearRest);}
   if(phase==='day'&&nearNPC){const n=nearNPC,ev=D.events.find(e=>e.npc===n.key&&!e.auto&&evReady(e));
     if(ev)return runEvent(ev);
     if(n.key==='patch'){sound.play('store');if(!patted){patted=true;return patCat(n);}return toast('패치: '+pick(n.lines));}
@@ -848,7 +849,10 @@ function syncPauseBtns(){const st=store.settings(),v=Math.round((st.vol??0.8)*10
   [['pSnd',sound.on],['pMus',bgm.on]].forEach(([id,on])=>{const b=$(id);b.innerHTML=on?SPK_ON:SPK_OFF;b.classList.toggle('off',!on);b.closest('.vrow').classList.toggle('muted',!on);b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');});}
 $('bPause').onclick=()=>setPause(true);
 $('pResume').onclick=()=>setPause(false);
-/* 운영자용 (나중에 지울 것): 60초 건너뛰기 · 다음 날로 */
+/* 운영자용 (나중에 지울 것): 60초 건너뛰기 · 다음 날로 · 미니게임 다시 하기 */
+document.querySelectorAll('[data-opmg]').forEach(b=>b.onclick=async()=>{setPause(false);const was=started;started=false;
+  await runRound(+b.dataset.opmg,{bag:BAG.filter(id=>GEAR[id].kind==='gear'),flags:FL,diff:store.settings().diff||'normal',isPaused:()=>paused,onPause:()=>setPause(true),sound,GEAR,gearIcon});
+  $('bBag').querySelector('.n').textContent=BAG.length;started=was;});
 $('opSkip').onclick=()=>{if(phase!=='prep'){toast('60초 준비 때만 쓸 수 있어요');return;}setPause(false);$('ready').classList.add('off');if(!running){started=true;startTimer();}left=0.1;};
 $('opNext').onclick=()=>{const n=(phase==='prep'?0:DAYN)+1;if(!DAYS[n]){toast(n+'일차는 아직 없어요');return;}setPause(false);
   if(phase==='prep'){$('ready').classList.add('off');left=0.1;if(!running){started=true;startTimer();}return;}
@@ -1047,6 +1051,15 @@ function checkAuto(t){if(phase!=='day'||!started||talking||fading)return;
       n.root.visible=true;n.root.position.set(ev.auto.from[0],0,ev.auto.from[1]);const p=player.root.position,dx=n.root.position.x-p.x,dz=n.root.position.z-p.z,d=Math.hypot(dx,dz)||1;
       focus={x:(p.x+n.root.position.x)/2,z:(p.z+n.root.position.z)/2+0.9,k:0.8};sound.play('notify');
       walkTo(n,[[p.x+dx/d*1.15,p.z+dz/d*1.15]]).then(()=>{ev.walking=false;runEvent(ev);});return;}}}
+/* ---- 휴게실에서 쉬기 (하루에 자리마다 한 번) ---- */
+const REST=[{id:'bunk',x:5.25,z:3.4,label:'눕기',fx:{E:12},ok:['침상에 누워 잠깐 눈을 붙였어요.','이층 침대 아래 칸에서 20분 쪽잠을 잤어요.']},
+  {id:'sofa',x:4.6,z:4.15,label:'앉아 쉬기',fx:{E:6},ok:['소파에 기대 숨을 골랐어요.','소파에 앉아 스트레칭을 했어요.']},
+  {id:'coffee',x:7.35,z:4.2,label:'커피 내리기',fx:{E:5},ok:['커피 머신에서 따뜻한 커피를 내려 마셨어요.','진한 커피 한 잔으로 정신을 깨웠어요.']}];
+let RESTED={},nearRest=null;
+function doRest(r){if(RESTED[r.id]){sound.play('page');return toast('오늘은 이미 여기서 쉬었어요');}
+  if(ST.E>=100){sound.play('page');return toast('지금은 기운이 넘쳐요');}
+  RESTED[r.id]=true;started=false;player.moving=0;sound.play('page');
+  fadeDo(()=>{},()=>{applyFx(r.fx);sound.play('done');toast(pick(r.ok)+' 체력 +'+r.fx.E);started=true;});}
 /* ---- 패치: 그날 처음 쓰다듬으면 대화창으로 ---- */
 async function patCat(n){started=false;player.moving=0;lookAtTalk(n);focus.k=0.5;talkOpen('patch');
   await say([{who:'patch',ex:'happy',t:['냐아~ (손에 머리를 비비며 골골골)','야옹! (꼬리를 바짝 세우고 다가와요)','…냥. (배를 보여 주며 데굴데굴)','(눈을 천천히 깜빡이며) 냐.']},
@@ -1055,7 +1068,7 @@ async function patCat(n){started=false;player.moving=0;lookAtTalk(n);focus.k=0.5
 /* ---- 하루 시작 ---- */
 const rigP={};
 function preloadDay2(){if(!rigP.intern)rigP.intern=loadRig('intern','lobby',[-1.75,0.55]).catch(()=>null);if(!rigP.hr)rigP.hr=loadRig('hr','lobby',[0,4.4],{hidden:true}).catch(()=>null);}
-function dayReset(n){DAYN=n;D=DAYS[n];phase='day';started=false;patted=false;alarm=false;
+function dayReset(n){DAYN=n;D=DAYS[n];phase='day';started=false;patted=false;alarm=false;RESTED={};
   for(const ev of D.events){ev.done=false;ev.running=false;ev.walking=false;}
   tEl.style.display='none';$('stats').classList.add('on');renderStats();$('night').classList.remove('on');renderer.toneMappingExposure=1.2;}
 async function startDay(n){dayReset(n);
@@ -1188,9 +1201,10 @@ function loop(){const dt=paused?(clock.getDelta(),0):Math.min(clock.getDelta(),0
   checkAuto(t);if(phase==='day'&&!talking){let bn=99;for(const k in NPCS){const n=NPCS[k];if(n.room!==cur.id||!n.root.visible)continue;const s=npcSpot(n),d=Math.hypot(s.x-p.x,s.z-p.z),lim=k==='fix'?1.9:k==='patch'?1.1:1.5;if(d<lim&&d<bn){bn=d;nearNPC=n;}}}
   /* 문 */
   near=null;for(const d of cur.doors){const dd=Math.hypot(p.x-d.px,p.z-d.pz);const hot=dd<1.2;if(hot)near=d;d.lit.material.opacity=0.16+0.06*Math.sin(t*3)+(hot?0.22:0);d.pool.material.opacity=hot?0.7:0.35;}
-  if(nearGear||nearNPC)near=null;
-  $('act').classList.toggle('hot',!!(near||nearGear||nearNPC));
-  $('actTx').textContent=nearNPC?(nearNPC.key==='patch'?'쓰다듬기':D&&D.events.some(e=>e.npc===nearNPC.key&&!e.auto&&evReady(e))?'대화':'말 걸기'):nearGear?'챙기기':near?((near.lock&&!player.info.admin)||(phase!=='prep'&&near.to==='lobby'&&!needLobby())||(phase!=='prep'&&cur.id==='lobby'&&near.to!=='bunker')||(phase==='prep'&&near.to==='bunker')?'잠김':near.face==='s'?'나가기':'들어가기'):'조사';
+  nearRest=null;if(phase==='day'&&cur.id==='bunker'&&!nearNPC&&!nearGear){let bd=0.95;for(const r of REST){const d=Math.hypot(r.x-p.x,r.z-p.z);if(d<bd){bd=d;nearRest=r;}}}
+  if(nearGear||nearNPC||nearRest)near=null;
+  $('act').classList.toggle('hot',!!(near||nearGear||nearNPC||nearRest));
+  $('actTx').textContent=nearRest?nearRest.label:nearNPC?(nearNPC.key==='patch'?'쓰다듬기':D&&D.events.some(e=>e.npc===nearNPC.key&&!e.auto&&evReady(e))?'대화':'말 걸기'):nearGear?'챙기기':near?((near.lock&&!player.info.admin)||(phase!=='prep'&&near.to==='lobby'&&!needLobby())||(phase!=='prep'&&cur.id==='lobby'&&near.to!=='bunker')||(phase==='prep'&&near.to==='bunker')?'잠김':near.face==='s'?'나가기':'들어가기'):'조사';
   /* 동료가 가까우면 바라봄 */
   if(partner.room===player.room&&partner.busy<=0){const pp=partner.root.position;if(p.distanceTo(pp)<3.2){const want=Math.atan2(p.x-pp.x,p.z-pp.z);let df=((want-partner.heading+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;partner.heading+=df*Math.min(1,dt*3);partner.root.rotation.y=partner.heading;}}
   {const mu=musicNow();if(mu!==lastMus&&audioOn){lastMus=mu;bgm.mode(mu);}}
