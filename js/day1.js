@@ -16,6 +16,7 @@ export const pick = v => Array.isArray(v) ? v[Math.floor(Math.random() * v.lengt
 export const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 export const DAY1 = {
+  n: 1,
   title: '1일차 · 지하 관제실 가동',
   arrive: [
     { who: 'facility', ex: 'happy', t: ['어서 와요. 여기가 지하 비상 관제실이에요.', '생각보다 빨리 내려왔네요. 여기가 지하 관제실이에요.', '다들 무사히 내려왔네요. 여기가 비상 관제실이에요.'] },
@@ -67,6 +68,7 @@ export const DAY1 = {
   ],
   night: {
     title: '1일차 밤 · 포트 스캔과 원격 접속 시도',
+    keys: (FL) => [FL.wifi ? 'wifi' : FL.onepc ? 'onepc' : 'airgap', FL.deny ? 'deny' : FL.open ? 'open' : 'fixdecide'],
     alarm: { who: 'fix', ex: 'surprised', t: ['삐빅! 바깥에서 문을 하나하나 두드려 보고 있어요!', '경보! 누군가 열린 문을 찾고 있어요!'] },
     /* 그날 고른 선택으로 결과가 정해져요. 장비가 대신 막아 주지 않아요. */
     rows: {
