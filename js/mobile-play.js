@@ -1023,7 +1023,7 @@ async function dusk(){if(phase!=='day')return;started=false;
   applyFx(tot);const worst=rows.some(r=>r.v==='bad')?'bad':rows.some(r=>r.v==='weak')?'weak':'good';sound.play(worst==='good'?'done':'page');
   await card('result',`<div class="vtop"><span class="vb" style="--v:${VERDICT[worst].color}">밤 공격 결과</span><span class="vc">그날 고른 선택으로 결과가 정해져요</span></div>
     <h3><small>1일차 밤</small>포트 스캔과 원격 접속 시도</h3>
-    <div class="nrow">${rows.map(r=>`<div style="--v:${VERDICT[r.v].color}"><b>${r.h}<em>${VERDICT[r.v].label}</em></b>${r.why.map(w=>`<span style="display:block;font:500 12.5px/1.65 var(--body);color:#e8e4f5;word-break:keep-all">${w}</span>`).join('')}</div>`).join('')}</div>
+    <div class="nrow${rows.length>2?' two':''}">${rows.map(r=>`<div style="--v:${VERDICT[r.v].color}"><b>${r.h}<em>${VERDICT[r.v].label}</em></b>${r.why.map(w=>`<span style="display:block;font:500 12.5px/1.65 var(--body);color:#e8e4f5;word-break:keep-all">${w}</span>`).join('')}</div>`).join('')}</div>
     ${chipsHTML(tot)}<p class="next">밤을 새우느라 체력이 조금 줄었어요.</p>`,VERDICT[worst].color,['아침까지 버티기']);
   alarm=false;$('night').classList.remove('on');renderer.toneMappingExposure=1.2;report();}
 function report(){phase='end';

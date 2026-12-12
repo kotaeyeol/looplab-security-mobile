@@ -309,6 +309,26 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 .emeta{display:flex;align-items:center;gap:10px;margin-bottom:10px;font:600 12px var(--body);color:#bdb6d6}
 .emeta i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.emeta i u{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff7eb3)}
 @media (max-height:420px){.egrid{gap:6px}.ecard{aspect-ratio:.92}}
+
+/* 팝업은 스크롤 없이 한 화면에: 설정은 가로 두 칸, 낮은 화면은 촘촘하게 */
+#pBody{scrollbar-width:none}#pBody::-webkit-scrollbar{display:none}
+.sgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:10px;align-items:start}
+.sgrid .setp{margin:0;gap:7px}
+.sgrid .setp .row2{grid-template-columns:78px 1fr 40px;padding:8px 11px;font-size:13.5px}
+.sgrid .setp .diff{padding:8px 11px}
+.sgrid .setp .diff .hd{font-size:13.5px;margin-bottom:6px}
+.sgrid .setp .seg button{padding:6px 0;font-size:13.5px}
+.sgrid .setp .note{display:none}
+.sgrid .side{display:grid;gap:7px}
+.sgrid .tg{margin:0}.sgrid .wipe{margin:0}
+@media (max-height:430px){
+  .pcard header{padding:9px 12px 6px 16px}.pcard header h2{font-size:19px}
+  #pBody{padding:2px 14px 12px}
+  .egrid{gap:6px}.ecard{aspect-ratio:1}
+  .ecard .cap{padding:12px 7px 6px}.ecard .cap b{font-size:12.5px}.ecard.lock .cap span{font-size:9px}
+  .emeta{margin-bottom:7px}
+  .edet{grid-template-columns:110px 1fr}.edet h3{font-size:19px;margin:2px 0 6px}.edet p{font-size:13px;line-height:1.65}
+}
 </style>
 </head>
 <body>
@@ -410,11 +430,11 @@ const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 const P=$('panel'),pOpen=(t,sub)=>{$('pTitle').textContent=t;$('pSub').textContent=sub||'';$('pBody').scrollTop=0;P.classList.add('on');sound.play('page');};
 const pClose=()=>{P.classList.remove('on');sound.play('click');};
 $('pX').onclick=pClose;P.addEventListener('click',e=>{if(e.target===P)pClose();});
-function openSettings(){const b=$('pBody');b.innerHTML='<div id="setBox"></div><div class="tg"><button type="button" id="tSnd"></button><button type="button" id="tMus"></button></div><button type="button" class="wipe" id="wipe">기록 지우기 (엔딩 도감 · 인트로 본 기록)</button>';
-  mountSettings($('setBox'));const dv=$('setBox').querySelector('[data-v]');if(dv)dv.closest('.diff').remove();
+function openSettings(){const b=$('pBody');b.innerHTML='<div class="sgrid"><div id="setBox"></div><div class="side"><div id="diffBox"></div><div class="tg"><button type="button" id="tSnd"></button><button type="button" id="tMus"></button></div><button type="button" class="wipe" id="wipe">기록 지우기</button></div></div>';
+  mountSettings($('setBox'));const dv=$('setBox').querySelector('[data-v]');if(dv)dv.closest('.diff').remove();{const df=$('setBox').querySelector('[data-diff]');if(df){const box=df.closest('.diff');const w=document.createElement('div');w.className='setp';w.appendChild(box);$('diffBox').appendChild(w);}}
   const sync=()=>{$('tSnd').textContent='효과음 '+(sound.on?'켜짐':'꺼짐');$('tSnd').classList.toggle('off',!sound.on);$('tMus').textContent='배경음악 '+(bgm.on?'켜짐':'꺼짐');$('tMus').classList.toggle('off',!bgm.on);};
   $('tSnd').onclick=()=>{sound.set(!sound.on);if(sound.on)sound.play('click');sync();};$('tMus').onclick=()=>{bgm.set(!bgm.on);if(bgm.on)bgm.mode('menu');sound.play('click');sync();};sync();
-  $('wipe').onclick=()=>{const w=$('wipe');if(!w.dataset.sure){w.dataset.sure='1';w.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{delete w.dataset.sure;w.textContent='기록 지우기 (엔딩 도감 · 인트로 본 기록)';},2500);return;}
+  $('wipe').onclick=()=>{const w=$('wipe');if(!w.dataset.sure){w.dataset.sure='1';w.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{delete w.dataset.sure;w.textContent='기록 지우기';},2500);return;}
     try{localStorage.removeItem('looplab.mobile.endings.v1');localStorage.removeItem('looplab.mobile.introSeen');}catch(e){}w.textContent='지웠어요';sound.play('done');};
   pOpen('설정','소리 · 난이도');}
 function openEndings(){const seen=new Set(store.endings()),n=ENDINGS.filter(e=>seen.has(e.id)).length;
