@@ -207,7 +207,7 @@ const CSS = `
 .nt .h{display:flex;align-items:center;gap:6px;font:700 10px var(--body);color:#6f6680}
 .nt .h i{width:16px;height:16px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:9px;background:#5c40dc;color:#fff}
 .nt .b{margin:2px 0 5px;font:700 11px/1.35 var(--body);word-break:keep-all}
-.nt .b u{text-decoration:none;padding:0 4px;border-radius:5px;background:#ece6ff}
+.nt .b u{text-decoration:none;padding:0 4px;border-radius:5px;background:#ece6ff;white-space:nowrap}
 .nt.otp .b u.hit{background:#1fa98f;color:#fff}
 .nt .bt{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .nt .bt button{border:0;cursor:pointer;padding:6px 0;border-radius:9px;font:700 12px var(--body);color:#fff}
@@ -446,7 +446,7 @@ export function runRound(idx, o) {
     await prep();
     B.innerHTML = '';
     let r = await PLAY[idx](), retried = false;
-    if (!r.ok && bak > 0) { bak--; retried = true; sound.play('notify'); await wait(900); lives = Math.max(lives, 3); lost = 0; drawLives(); cnt(''); B.innerHTML = ''; tip('분리 백업으로 처음부터 다시!', 'good'); r = await PLAY[idx](); }
+    if (!r.ok && bak > 0) { bak--; retried = true; sound.play('notify'); await wait(900); lives = Math.max(lives, 3 + (diff === 'easy' ? 1 : 0)); lost = 0; drawLives(); cnt(''); B.innerHTML = ''; tip('분리 백업으로 처음부터 다시!', 'good'); r = await PLAY[idx](); }
     hideHud(true); cnt(''); $('mgHint').style.display = 'none';
     const ok = r.ok, G = ok ? '#5ef2b0' : '#ff8a7a';
     sound.play(ok ? 'done' : 'page');

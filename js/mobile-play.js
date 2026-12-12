@@ -822,8 +822,9 @@ $('bBag').onclick=()=>{sound.play('page');bagOpen(!$('bag').classList.contains('
 
 /* ===== 60초 끝 → 챙긴 장비 확인 창 → 지하 벙커 ===== */
 let reviewed=false;
-function showReview(){if(reviewed)return;reviewed=true;started=false;bagOpen(false);openStairs();for(const r of Object.values(ROOMS))r.gear.forEach(g=>{if(!g.taken){g.taken=true;g.g.visible=false;}});refreshBadges&&refreshBadges();
+function showReview(){if(reviewed)return;reviewed=true;started=false;bagOpen(false);openStairs();
   const all=Object.values(ROOMS).flatMap(r=>r.gear),miss=all.filter(g=>!g.taken);
+  for(const g of miss){g.taken=true;g.g.visible=false;}refreshBadges();
   const cnt={};BAG.forEach(id=>{const c=GEAR[id].concept;cnt[c]=(cnt[c]||0)+1;});
   $('rSum').innerHTML=`<i style="--c:#ffffff">챙김 ${BAG.length} · 두고 옴 ${miss.length}</i>`+Object.keys(CONCEPT).filter(k=>cnt[k]).map(k=>`<i style="--c:${CONCEPT[k].color}">${CONCEPT[k].label} ${cnt[k]}</i>`).join('');
   const tile=id=>`<button type="button" data-id="${id}" style="--c:${CONCEPT[GEAR[id].concept].color}" aria-label="${GEAR[id].name}"><img src="${gearIcon(id)}" alt=""></button>`;
@@ -841,7 +842,7 @@ function showDet(id,missed){const g=GEAR[id],c=CONCEPT[g.concept];
 $('rGo').onclick=()=>{sound.play('click');$('review').classList.remove('on');
   fadeDo(()=>{for(const ch of [player,partner])placeAt(ch,'bunker','lobby');partner.root.position.set(-6.25,0,2.05);partner.heading=Math.PI/2;partner.root.rotation.y=partner.heading;showRoom('bunker');},()=>{startDay(1);});};
 function setPause(on){if(on===paused)return;paused=on;$('pauseM').classList.toggle('on',on);joy.on=false;joy.dx=joy.dy=0;$('joy').classList.remove('on');
-  if(on){bagOpen(false);sound.play('click');const tl=$('pTime');tl.textContent=running&&left>0?`남은 준비 시간 ${left.toFixed(1)}초`:phase==='prep'&&!running?'준비 전':phase==='end'?'1일차 끝':'지하 벙커 · 1일차';syncPauseBtns();}
+  if(on){bagOpen(false);sound.play('click');const tl=$('pTime');const rn=cur?(cur.id==='lobby'?'1층 사무실':cur.name):'';tl.textContent=running&&left>0?`남은 준비 시간 ${left.toFixed(1)}초`:phase==='prep'?(running?'장비 확인 중':'준비 전'):phase==='end'?`${DAYN}일차 끝`:phase==='night'?`${DAYN}일차 밤`:`${rn} · ${DAYN}일차`;syncPauseBtns();}
   else sound.play('click');}
 const SPK_ON='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',SPK_OFF='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
 function syncPauseBtns(){const st=store.settings(),v=Math.round((st.vol??0.8)*100),m=Math.round((st.volMusic??0.8)*100);
@@ -1045,7 +1046,8 @@ function setQuest(){let q;
 let autoRoom=null,autoT=0;
 function checkAuto(t){if(phase!=='day'||!started||talking||fading)return;
   if(cur.id!==autoRoom){autoRoom=cur.id;autoT=t;return;}if(t-autoT<0.8)return;
-  for(const ev of D.events){if(!ev.auto||!evReady(ev)||ev.running||ev.walking||ev.room!==player.room)continue;
+  for(const ev of D.events){if(!ev.auto&&RIGFAIL[ev.npc]&&evReady(ev)&&!ev.running&&ev.room===player.room){runEvent(ev);return;}
+    if(!ev.auto||!evReady(ev)||ev.running||ev.walking||ev.room!==player.room)continue;
     if(ev.auto.hero){if(partner.room===player.room)runEvent(ev);else{partner.room=player.room;const p=player.root.position;partner.root.position.set(p.x+0.9,0,p.z+0.6);partner.root.visible=true;runEvent(ev);}return;}
     if(ev.auto.from){const n=NPCS[ev.npc];if(!n){runEvent(ev);return;}ev.walking=true;started=false;player.moving=0;
       n.root.visible=true;n.root.position.set(ev.auto.from[0],0,ev.auto.from[1]);const p=player.root.position,dx=n.root.position.x-p.x,dz=n.root.position.z-p.z,d=Math.hypot(dx,dz)||1;
@@ -1067,7 +1069,8 @@ async function patCat(n){started=false;player.moving=0;lookAtTalk(n);focus.k=0.5
   talkClose();applyFx({E:3});started=true;}
 /* ---- 하루 시작 ---- */
 const rigP={};
-function preloadDay2(){if(!rigP.intern)rigP.intern=loadRig('intern','lobby',[-1.75,0.55]).catch(()=>null);if(!rigP.hr)rigP.hr=loadRig('hr','lobby',[0,4.4],{hidden:true}).catch(()=>null);}
+const RIGFAIL={};const rigDone=k=>r=>{if(!r)RIGFAIL[k]=true;refreshMarks();return r;};
+function preloadDay2(){if(!rigP.intern)rigP.intern=loadRig('intern','lobby',[-1.75,0.55]).catch(()=>null).then(rigDone('intern'));if(!rigP.hr)rigP.hr=loadRig('hr','lobby',[0,4.4],{hidden:true}).catch(()=>null).then(rigDone('hr'));}
 function dayReset(n){DAYN=n;D=DAYS[n];phase='day';started=false;patted=false;alarm=false;RESTED={};
   for(const ev of D.events){ev.done=false;ev.running=false;ev.walking=false;}
   tEl.style.display='none';$('stats').classList.add('on');renderStats();$('night').classList.remove('on');renderer.toneMappingExposure=1.2;}
@@ -1153,9 +1156,9 @@ $('itemPop').addEventListener('click',async e=>{const b=e.target.closest('button
   if(u.near==='pc'&&!at){sound.play('page');return toast(u.need);}
   USED[id]=(USED[id]||0)+1;if(USED[id]>=u.uses){BAG.splice(BAG.indexOf(id),1);$('bBag').querySelector('.n').textContent=BAG.length;}
   popClose();bagOpen(false);
-  if(id==='lostusb'){started=false;if(at==='iso'){applyFx({S:5});FL.usbIso=true;LOG.push({concept:'저장 매체',choice:'주운 USB를 격리 PC에서 열었다',v:'good'});
+  if(id==='lostusb'){started=false;if(at==='iso'){applyFx({S:5});FL.usbIso=true;LOG.push({day:D.n,concept:'저장 매체 보안',choice:'주운 USB를 격리 PC에서 열었다',v:'good'});
       await resultCard({v:'good',concept:'저장 매체 보안',choice:'주운 USB를 격리 PC에 꽂았다',why:['인터넷이 끊긴 격리 PC에서 열어 봤어요.','안에 무엇이 있어도 다른 장비로 퍼지지 않아요.','낯선 실행 파일 하나뿐이라 바로 지웠어요.'],fx:{S:5}});}
-    else{applyFx(u.fx);FL.usb=true;LOG.push({concept:'저장 매체',choice:'주운 USB를 관제 PC에 꽂았다',v:'bad'});
+    else{applyFx(u.fx);FL.usb=true;LOG.push({day:D.n,concept:'저장 매체 보안',choice:'주운 USB를 관제 PC에 꽂았다',v:'bad'});
       await resultCard({v:'bad',concept:'저장 매체 보안',choice:'주운 USB를 관제 PC에 꽂았다',why:u.why,fx:u.fx});}
     started=true;return;}
   applyFx(u.fx);sound.play('done');toast(u.ok+' · 체력 +'+u.fx.E);});
