@@ -349,6 +349,9 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 .ecard img.bgb{filter:blur(10px) brightness(.55) saturate(1.2);transform:scale(1.25)}
 .ecard img.fg{object-fit:contain;object-position:50% 0%;inset:5% 0 auto 0;height:84%;width:100%;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
 .edet img{object-fit:contain;background:#d8d5dc}
+
+.ecard img.scene{object-fit:cover;object-position:50% 30%}
+.edet.sc{grid-template-columns:calc(min(64vh,330px)*.8) 1fr;align-items:center}.edet.sc img{aspect-ratio:4/5;object-fit:cover;background:none}
 </style>
 </head>
 <body>
@@ -467,12 +470,12 @@ function openSettings(){const b=$('pBody');b.innerHTML='<div class="sgrid"><div 
     $('wipeAsk').classList.remove('on');$('wipe').textContent='기록을 지웠어요';$('wipe').disabled=true;sound.play('done');};
   pOpen('설정','소리 · 난이도');}
 function openEndings(){const seen=new Set(store.endings()),n=ENDINGS.filter(e=>seen.has(e.id)).length;
-  const grid=ENDINGS.map((e,i)=>seen.has(e.id)?`<button type="button" class="ecard" data-i="${i}"><img class="bgb" src="${e.img||face(e.who,e.ex)}" alt=""><img class="fg" src="${e.img||face(e.who,e.ex)}" alt=""><div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>${esc(e.title)}</b></div></button>`
+  const grid=ENDINGS.map((e,i)=>seen.has(e.id)?`<button type="button" class="ecard" data-i="${i}">${e.img?`<img class="scene" src="${e.img}" alt="">`:`<img class="bgb" src="${face(e.who,e.ex)}" alt=""><img class="fg" src="${face(e.who,e.ex)}" alt="">`}<div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>${esc(e.title)}</b></div></button>`
     :`<button type="button" class="ecard lock" data-i="${i}"><div class="q">?</div><div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>???</b><span>${esc(e.hint)}</span></div></button>`).join('');
   $('pBody').innerHTML=`<div class="emeta"><span>${n} / ${ENDINGS.length} 발견</span><i><u style="width:${n/ENDINGS.length*100}%"></u></i></div><div class="egrid">${grid}</div>`;
   $('pBody').querySelector('.egrid').onclick=ev=>{const c=ev.target.closest('.ecard');if(!c)return;const e=ENDINGS[+c.dataset.i];
     if(!seen.has(e.id)){sound.play('page');c.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:240});return;}
-    sound.play('click');$('pBody').innerHTML=`<div class="edet"><img src="${e.img||face(e.who,e.ex)}" alt=""><div><em>${e.id==='E0'?'중도 엔딩':'ENDING '+e.id.slice(1)}</em><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><button type="button" id="eBack">도감으로</button></div></div>`;$('eBack').onclick=openEndings;};
+    sound.play('click');$('pBody').innerHTML=`<div class="edet${e.img?' sc':''}"><img src="${e.img||face(e.who,e.ex)}" alt=""><div><em>${e.id==='E0'?'중도 엔딩':'ENDING '+e.id.slice(1)}</em><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><button type="button" id="eBack">도감으로</button></div></div>`;$('eBack').onclick=openEndings;};
   pOpen('엔딩 도감',n?'':'아직 본 엔딩이 없어요');}
 $('bSet').addEventListener('click',openSettings);$('bEnd').addEventListener('click',openEndings);
 /* 휴대폰은 손을 뗀 순간에만 소리를 허락 → 그때 깨우고 무음 한 조각으로 잠금 해제 */
