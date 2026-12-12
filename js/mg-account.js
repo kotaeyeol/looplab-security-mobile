@@ -116,6 +116,8 @@ const CSS = `
 .mi span{display:block;font:500 10px/1.3 var(--body);color:#8a8199;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi.cur{background:#fff;box-shadow:0 2px 8px rgba(60,40,140,.12);border-left:3px solid #7c5cff}
 .mi.dim{opacity:.55}
+.memo{margin-top:auto;padding:8px 9px;border-radius:4px 4px 4px 14px;background:#ffe36e;color:#4a3d10;font:600 10.5px/1.5 var(--body);box-shadow:0 3px 6px rgba(0,0,0,.15);transform:rotate(-1.5deg);word-break:keep-all}
+.memo b{display:block;font:700 11px var(--body);margin-bottom:2px}.memo u{text-decoration:none;font:800 11.5px var(--body);color:#1f3f9a;background:rgba(255,255,255,.55);padding:0 3px;border-radius:3px}
 .mview2{position:relative;background:#fff;color:#26222f;padding:12px 16px 0;display:flex;flex-direction:column;overflow:hidden}
 .mh{display:flex;gap:10px;align-items:center;padding-bottom:8px;border-bottom:1px solid #eceaf2}
 .mh .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--body);color:#fff}
@@ -311,10 +313,10 @@ export function runRound(idx, o) {
 
   /* ---------- 2라운드: 가짜 메일 ---------- */
   const MAILS = {
-    fake1: { av: '인', avc: '#e05a4a', name: '인사팀', addr: 'hr@1ooplab.co.kr', addrWhy: '보낸 주소에 숫자 1이 섞였어요 (looplab → 1ooplab)', time: '오전 9:41', tag: '긴급', sub: '12월 급여 명세서 확인',
+    fake1: { av: '인', avc: '#e05a4a', name: '인사팀', addr: diff === 'hard' ? 'hr@1ooplab.co.kr' : 'hr@looplab-hr.net', addrWhy: diff === 'hard' ? '회사 이름의 l이 숫자 1로 바뀌었어요 (1ooplab)' : '@looplab.co.kr로 끝나지 않아요', time: '오전 9:41', tag: '긴급', sub: '12월 급여 명세서 확인',
       body: [['안녕하세요, 인사팀입니다.'], ['12월 급여 명세서가 발송되었습니다.'], ['오늘 18시까지 확인하지 않으면 급여 지급이 보류됩니다.', '겁을 주며 서두르게 만들어요'],
         ['<span class="lcard"><i><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></i><span><b>급여 명세서 보기</b><small>누르면 이동해요 · <u>looplab-pay.xyz/login</u></small></span></span>', '회사 주소가 아닌 곳으로 연결돼요'], ['인사팀 강차단 드림']] },
-    fake2: { av: 'IT', avc: '#3d7fe0', name: 'IT 지원팀', addr: 'it-help@looplab-support.com', addrWhy: '회사 주소(looplab.co.kr)가 아니에요', time: '오전 10:05', sub: '계정 보안 점검 안내',
+    fake2: { av: 'IT', avc: '#3d7fe0', name: 'IT 지원팀', addr: 'it-help@looplab-support.com', addrWhy: '@looplab.co.kr로 끝나지 않아요', time: '오전 10:05', sub: '계정 보안 점검 안내',
       body: [['안녕하세요, IT 지원팀입니다.'], ['보안 점검을 위해 현재 비밀번호를 적어 회신해 주세요.', '비밀번호를 묻는 회사 메일은 없어요'],
         ['<span class="att"><i>EXE</i>점검양식.pdf.exe</span>', '문서처럼 보이는 실행 파일이에요'], ['IT 지원팀 드림']] },
     real: { av: '인', avc: '#2fa36b', name: '인사팀', addr: 'hr@looplab.co.kr', time: '오전 10:12', sub: '12월 급여 명세서 안내',
@@ -329,7 +331,7 @@ export function runRound(idx, o) {
         const seg = (html, why) => { segs.push({ why }); return `<span class="seg" data-i="${segs.length - 1}">${html}</span>`; };
         const list = order.map((kk, j) => { const m = MAILS[kk]; return `<div class="mi${j === idxM ? ' cur' : ''}"><span class="av" style="background:${m.avc}">${m.av}</span><div><b>${m.tag ? '[' + m.tag + '] ' : ''}${m.sub}</b><span>${m.name} · ${m.time}</span></div></div>`; }).join('')
           + `<div class="mi dim"><span class="av" style="background:#8a8199">기</span><div><b>주간 회의록 공유</b><span>기획팀 · 어제</span></div></div><div class="mi dim"><span class="av" style="background:#e3a35b">총</span><div><b>사내 동호회 안내</b><span>총무팀 · 어제</span></div></div>`;
-        B.innerHTML = `<div class="mapp"><div class="mrail"><i class="on">📥</i><i>⭐</i><i>📤</i><i>🗑️</i></div><div class="mlist"><div class="hd">받은편지함</div>${list}</div>
+        B.innerHTML = `<div class="mapp"><div class="mrail"><i class="on">📥</i><i>⭐</i><i>📤</i><i>🗑️</i></div><div class="mlist"><div class="hd">받은편지함</div>${list}<div class="memo"><b>📌 기억하기</b>우리 회사 메일은 항상<br><u>@looplab.co.kr</u>로 끝나요</div></div>
           <div class="mview2"><div class="mh"><span class="av" style="background:${M.avc}">${M.av}</span><div class="who"><b>${M.name}</b>${seg('&lt;' + esc(M.addr) + '&gt;', M.addrWhy)}<br>받는 사람: 전 직원</div><time>${M.time}</time></div>
           <div class="msub">${M.tag ? `<span class="tag">${M.tag}</span>` : ''}${seg(M.sub)}</div>
           <div class="mbd">${M.body.map(([h, why]) => `<div>${seg(h, why)}</div>`).join('')}</div>
