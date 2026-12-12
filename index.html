@@ -471,10 +471,10 @@ function openSettings(){const b=$('pBody');b.innerHTML='<div class="sgrid"><div 
   pOpen('설정','소리 · 난이도');}
 function openEndings(){const seen=new Set(store.endings()),n=ENDINGS.filter(e=>seen.has(e.id)).length;
   const grid=ENDINGS.map((e,i)=>seen.has(e.id)?`<button type="button" class="ecard" data-i="${i}" aria-label="${esc(e.title)}">${e.img?`<img class="scene" src="${e.img}" alt="">`:`<img class="bgb" src="${face(e.who,e.ex)}" alt=""><img class="fg" src="${face(e.who,e.ex)}" alt="">`}</button>`
-    :`<button type="button" class="ecard lock" data-i="${i}" aria-label="잠긴 엔딩"><img class="scene" src="assets/endings/locked.jpg" alt=""><div class="cap"><span>${esc(e.hint)}</span></div></button>`).join('');
+    :`<button type="button" class="ecard lock" data-i="${i}" aria-label="잠긴 엔딩"><img class="scene" src="assets/endings/locked.jpg" alt=""></button>`).join('');
   $('pBody').innerHTML=`<div class="emeta"><span>${n} / ${ENDINGS.length} 발견</span><i><u style="width:${n/ENDINGS.length*100}%"></u></i></div><div class="egrid">${grid}</div>`;
   $('pBody').querySelector('.egrid').onclick=ev=>{const c=ev.target.closest('.ecard');if(!c)return;const e=ENDINGS[+c.dataset.i];
-    if(!seen.has(e.id)){sound.play('page');$('pBody').innerHTML=`<div class="edet sc"><img src="assets/endings/locked.jpg" alt=""><div><em>${e.id==='E0'?'중도 엔딩':'ENDING '+e.id.slice(1)}</em><h3>아직 보지 못한 엔딩</h3><p>힌트 · ${esc(e.hint)}</p><button type="button" id="eBack">도감으로</button></div></div>`;$('eBack').onclick=openEndings;return;}
+    if(!seen.has(e.id)){sound.play('page');if(navigator.vibrate)navigator.vibrate([30,30,30]);c.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-4px)'},{transform:'translateX(0)'}],{duration:300});return;}
     sound.play('click');$('pBody').innerHTML=`<div class="edet${e.img?' sc':''}"><img src="${e.img||face(e.who,e.ex)}" alt=""><div><em>${e.id==='E0'?'중도 엔딩':'ENDING '+e.id.slice(1)}</em><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><button type="button" id="eBack">도감으로</button></div></div>`;$('eBack').onclick=openEndings;};
   pOpen('엔딩 도감',n?'':'아직 본 엔딩이 없어요');}
 $('bSet').addEventListener('click',openSettings);$('bEnd').addEventListener('click',openEndings);
