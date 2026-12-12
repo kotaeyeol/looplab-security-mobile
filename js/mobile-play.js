@@ -338,16 +338,36 @@ function door(d){B.doors.push(d);const col=new THREE.Color(d.col).getHex();
  {const t=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#0d2a2a';c.fillRect(0,0,w,h);c.fillStyle='#38e0cc';c.font='bold 26px "Noto Sans KR",sans-serif';c.fillText('서버 관리 단말',14,42);});plane(1.0,0.25,t,-W+0.17,1.75,-1.6,Math.PI/2);}
  box(0.5,0.9,0.5,0x9aa0aa,-W+0.45,0,1.4,{solid:true,round:0.03});plant(-W+0.45,1.4,0.6,{y:0.9,solid:false});
  signSprite('운영 서버 구역','매일 쓰는 원본 자료','#38e0cc',-2.6,2.2,-1.9,0.8);
- /* 가운데: 유리벽 + 암호화 게이트 */
- glassWall(GX,-D,GX,-0.85,0x38e0cc);glassWall(GX,0.85,GX,2.4,0x38e0cc);
- [-0.85,0.85].forEach(z=>{box(0.3,2.3,0.3,0x2a2f44,GX,0,z,{solid:true});box(0.32,0.04,0.32,glow(0x55f0dc,2.6),GX,2.3,z,{cast:false});box(0.34,1.2,0.06,glow(0x55f0dc,2.4),GX,0.5,z,{cast:false});});
- box(0.3,0.3,2.0,0x2a2f44,GX,2.3,0,{cast:false});
- const scan=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.2),new THREE.MeshBasicMaterial({color:new THREE.Color(0x38e0cc).multiplyScalar(1.2),transparent:true,opacity:0.14,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
- scan.rotation.y=Math.PI/2;scan.position.set(GX,1.1,0);world.add(scan);
- const scanLine=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.03,1.4),glow(0xbffcf2,3));scanLine.position.set(GX,1,0);world.add(scanLine);
- pool(GX,0,1.3,0x38e0cc,0.45);
- signSprite('암호화 게이트','지나면 암호문','#38e0cc',GX,2.75,0.2,0.8);
- pedestal(GX-1.05,1.7,0.9,0.7,C.crypto);gearAt('enc',GX-1.05,1.7,0.82);
+ /* 가운데: 유리벽 + 암호화 게이트 (넓은 아치 + 바닥 통로로 두 구역이 이어진 게 보이게) */
+ const GW=1.15; /* 게이트 절반 폭 */
+ glassWall(GX,-D,GX,-GW-0.05,0x38e0cc);
+ /* 앞쪽(카메라 쪽)은 낮은 난간만 → 통로가 게이트를 지나는 모습이 가려지지 않게 */
+ box(0.3,0.5,2.4-GW-0.05,0x343a52,GX,0,(GW+0.05+2.4)/2,{solid:true});box(0.32,0.03,2.4-GW-0.05,glow(0x55f0dc,2.6),GX,0.5,(GW+0.05+2.4)/2,{cast:false});
+ [-GW,GW].forEach(z=>{box(0.36,2.0,0.3,0x2a2f44,GX,0,z,{solid:true,round:0.04});
+   box(0.06,1.7,0.08,glow(0x55f0dc,2.8),GX-0.19,0.15,z-Math.sign(z)*0.16,{cast:false});box(0.06,1.7,0.08,glow(0x9b7bff,2.8),GX+0.19,0.15,z-Math.sign(z)*0.16,{cast:false});});
+ {const arch=new THREE.Mesh(new THREE.TorusGeometry(GW,0.11,14,48,Math.PI),mat(0x2a2f44,{r:0.5,m:0.3}));arch.rotation.y=Math.PI/2;arch.position.set(GX,2.0,0);arch.castShadow=true;world.add(arch);
+  const archG=new THREE.Mesh(new THREE.TorusGeometry(GW-0.13,0.025,8,48,Math.PI),glow(0x55f0dc,3));archG.rotation.y=Math.PI/2;archG.position.set(GX,2.0,0);world.add(archG);
+  const lock=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(128,128,(g)=>{g.drawImage(iconCanvas('lock','#55f0dc',128,true),0,0);}),transparent:true,depthWrite:false,color:new THREE.Color(1.6,1.6,1.6)}));lock.scale.set(0.55,0.55,1);lock.position.set(GX,2.62,0);world.add(lock);}
+ /* 문틀 사이를 오르내리는 스캔 빛(벽처럼 막히지 않게 얇은 선만) */
+ const scanLine=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.035,GW*2-0.3),glow(0xbffcf2,3));scanLine.position.set(GX,1,0);world.add(scanLine);
+ const scan={material:{opacity:0}};
+ /* 바닥 통로: 운영 서버 구역(청록) → 게이트 → 금고(보라), 화살표가 흘러감 */
+ const chevTex=canvasTex(128,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=9;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(44,14);g.lineTo(72,32);g.lineTo(44,50);g.stroke();});
+ chevTex.wrapS=THREE.RepeatWrapping;
+ const walk=(x0,x1,col)=>{const len=x1-x0,cx=(x0+x1)/2;
+   const base=new THREE.Mesh(new THREE.PlaneGeometry(len,1.25),new THREE.MeshStandardMaterial({color:0x2b3346,roughness:0.4,metalness:0.5,envMap:ENV,envMapIntensity:0.5}));base.rotation.x=-Math.PI/2;base.position.set(cx,0.016,0);base.receiveShadow=true;world.add(base);
+   [-0.62,0.62].forEach(z=>box(len,0.02,0.05,glow(col,2.6),cx,0.01,z,{cast:false}));
+   const t=chevTex.clone();t.needsUpdate=true;t.repeat.set(len/0.75,1);
+   const ar=new THREE.Mesh(new THREE.PlaneGeometry(len,0.62),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(col).multiplyScalar(1.6),transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+   ar.rotation.x=-Math.PI/2;ar.position.set(cx,0.022,0);world.add(ar);r.tick.push(dt=>{t.offset.x-=dt*0.9;});};
+ walk(-3.3,GX-0.2,0x38e0cc);walk(GX+0.2,3.6,0x9b7bff);
+ box(0.5,0.03,GW*2-0.3,0x6b7186,GX,0,0,{cast:false,m:0.7,r:0.3});box(0.08,0.035,GW*2-0.3,glow(0xbffcf2,2.4),GX,0.01,0,{cast:false});
+ /* 통로 끝: 금고 앞으로 꺾여 올라감 */
+ {const len=1.4,cz=-0.8;const base=new THREE.Mesh(new THREE.PlaneGeometry(1.25,len),new THREE.MeshStandardMaterial({color:0x2b3346,roughness:0.4,metalness:0.5}));base.rotation.x=-Math.PI/2;base.position.set(4.1,0.016,cz);world.add(base);
+  [3.48,4.72].forEach(x=>box(0.05,0.02,len,glow(0x9b7bff,2.6),x,0.01,cz,{cast:false}));}
+ pool(GX,0,1.4,0x38e0cc,0.4);
+ signSprite('암호화 게이트','이 길로 금고까지 · 지나면 암호문','#38e0cc',GX,3.45,0,0.8);
+ pedestal(-2.3,2.2,0.9,0.7,C.crypto);gearAt('enc',-2.3,2.2,0.82);
  /* 오른쪽: 분리 보관 금고 */
  {const g=new THREE.Group();g.position.set(4.1,0,-3.85);world.add(g);
   box(2.4,2.1,0.9,0x4a5066,0,0,0,{parent:g,round:0.05,r:0.4,m:0.55});
@@ -361,7 +381,7 @@ function door(d){B.doors.push(d);const col=new THREE.Color(d.col).getHex();
  signSprite('분리 보관 금고','떨어진 곳의 사본','#b39cff',4.9,1.95,-0.4,0.8);
  plant(W-0.5,1.9,0.8);
  /* 자료 흐름: 서버 → 게이트 → 금고. 게이트 전엔 글자, 지난 뒤엔 자물쇠 */
- const path=[[-4.0,-3.2],[-2.6,-0.5],[GX,0],[3.0,-0.6],[4.1,-1.7]];
+ const path=[[-4.0,-3.2],[-3.0,0],[GX,0],[4.1,0],[4.1,-1.7]];
  /* 서류 아이콘: 게이트 전엔 내용이 보이는 파란 서류, 지난 뒤엔 자물쇠가 걸린 보라 서류 */
  const docShape=(g,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(14,6);g.lineTo(40,6);g.lineTo(52,18);g.lineTo(52,58);g.lineTo(14,58);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(40,6);g.lineTo(52,18);g.lineTo(40,18);g.closePath();g.fill();};
  const plainTex=canvasTex(64,64,(g)=>{docShape(g,'#4da3ff');g.fillStyle='#fff';[24,32,40,48].forEach((y,i)=>g.fillRect(20,y,i===3?16:26,3));});
