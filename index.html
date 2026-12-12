@@ -186,8 +186,8 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 .bl{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden}
 .bl.edge{background:#b9b1d6}
 .bl.e1{transform:translateZ(-1px)}.bl.e2{transform:translateZ(-2px)}.bl.e3{transform:translateZ(-3px)}.bl.e4{transform:translateZ(-4px);background:#9a90bf}
-.bl.back{transform:translateZ(-5px) rotateY(180deg);background:linear-gradient(160deg,#2b2850,#1c1a36);display:grid;place-items:center;font:400 12px 'Orbit',sans-serif;letter-spacing:.2em;color:#5fffe0;backface-visibility:hidden}
-.bl.face{overflow:hidden;background:linear-gradient(165deg,#ffffff,#efeaff 70%,#e4ddfb);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);display:flex;flex-direction:column;align-items:center}
+.bl.back{transform:translateZ(-13.5px) rotateY(180deg);background:linear-gradient(160deg,#2b2850,#1c1a36);display:grid;place-items:center;font:400 12px 'Orbit',sans-serif;letter-spacing:.2em;color:#5fffe0;backface-visibility:hidden}
+.bl.face{overflow:hidden;background:linear-gradient(165deg,#ffffff,#efeaff 70%,#e4ddfb);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 0 0 3px rgba(180,170,220,.55),inset 0 -6px 10px rgba(110,96,170,.18),inset 0 5px 8px rgba(255,255,255,.9);display:flex;flex-direction:column;align-items:center}
 .face .slot{margin-top:7px;width:26%;height:5px;border-radius:3px;background:#cfc8e6;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
 .face .band{margin-top:6px;width:100%;padding:4px 0;text-align:center;background:linear-gradient(90deg,#1fbfa9,#7c5cff);color:#fff;font:400 12px 'Orbit',sans-serif;letter-spacing:.2em}
 .face img{margin-top:8px;width:52%;aspect-ratio:374/450;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2)}
@@ -273,6 +273,42 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 #ititle h2{margin:0;font:400 clamp(34px,7vw,58px)/1.08 var(--display);text-align:center;text-shadow:0 4px 0 #05040c,0 0 36px rgba(242,106,90,.6);transform:scale(.9);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 #ititle.on h2{transform:none}#ititle h2 b{font-weight:400;color:#ffcf7a}
 #ititle em{margin-top:14px;font:400 16px var(--display);font-style:normal;color:#fff;padding:9px 20px;border-radius:999px;background:linear-gradient(180deg,#ff6a55,#d9412f);box-shadow:0 6px 18px rgba(242,80,60,.45);animation:gp 1.6s ease-in-out infinite}
+
+#panel{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(8,6,22,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+#panel.on{opacity:1;pointer-events:auto}
+.pcard{position:relative;width:min(700px,calc(100vw - var(--sal,0px) - var(--sar,0px) - 28px));max-height:calc(100% - var(--sat,0px) - var(--sab,0px) - 20px);display:flex;flex-direction:column;
+  border-radius:22px;background:rgba(18,16,38,.9);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translateY(12px) scale(.98);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+#panel.on .pcard{transform:none}
+.pcard header{display:flex;align-items:center;gap:10px;padding:12px 14px 8px 18px}
+.pcard header h2{margin:0;font:400 22px var(--display);color:#fff}
+.pcard header small{font:700 11px var(--body);color:#bdb6d6;margin-left:4px}
+.pcard header button{margin-left:auto;border:0;cursor:pointer;padding:7px 14px;border-radius:999px;font:700 12px var(--body);color:#fff;background:rgba(255,255,255,.1)}
+#pBody{overflow-y:auto;padding:4px 18px 16px;color:#f1eefa}
+#pBody .setp{margin-top:2px}
+#pBody .seg button,#pBody .tg button,#pBody .wipe{border:1.5px solid rgba(179,156,255,.4);background:rgba(22,24,44,.85);color:#fff}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tg button{padding:10px;border-radius:12px;font:700 14px var(--body);cursor:pointer}
+.tg button.off{color:#9d96b8;border-color:rgba(255,255,255,.12)!important}
+.wipe{margin-top:10px;width:100%;padding:10px;border-radius:12px;font:700 13px var(--body);cursor:pointer;color:#ffb3a8!important;border-color:rgba(255,106,90,.4)!important}
+.egrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ecard{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:.8;cursor:pointer;border:1.5px solid rgba(255,255,255,.12);background:linear-gradient(170deg,#2a2650,#18162e);padding:0;color:#fff;text-align:left}
+.ecard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.ecard .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 7px;background:linear-gradient(to top,rgba(10,8,24,.95),rgba(10,8,24,0))}
+.ecard .cap em{display:block;font:700 9.5px var(--body);font-style:normal;color:#ffcf6a;letter-spacing:.08em}
+.ecard .cap b{display:block;font:400 13.5px/1.25 var(--display);word-break:keep-all}
+.ecard.lock{border-style:dashed;border-color:rgba(255,255,255,.16)}
+.ecard.lock .q{position:absolute;inset:0;display:grid;place-items:center;font:400 34px var(--display);color:rgba(255,255,255,.18)}
+.ecard.lock .cap b{color:#8f88aa}
+.ecard.lock .cap span{display:block;font:500 9.5px/1.35 var(--body);color:#9d96b8;word-break:keep-all;margin-top:2px}
+.edet{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:start}
+.edet img{width:100%;border-radius:14px;aspect-ratio:.85;object-fit:cover;object-position:50% 15%}
+.edet em{font:700 11px var(--body);font-style:normal;color:#ffcf6a;letter-spacing:.1em}
+.edet h3{margin:3px 0 8px;font:400 22px var(--display)}
+.edet p{margin:0;font:500 13.5px/1.75 var(--body);color:#e8e4f5;word-break:keep-all}
+.edet button{margin-top:12px;border:0;cursor:pointer;padding:8px 16px;border-radius:999px;font:700 12px var(--body);color:#fff;background:rgba(255,255,255,.1)}
+.emeta{display:flex;align-items:center;gap:10px;margin-bottom:10px;font:600 12px var(--body);color:#bdb6d6}
+.emeta i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.emeta i u{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff7eb3)}
+@media (max-height:420px){.egrid{gap:6px}.ecard{aspect-ratio:.92}}
 </style>
 </head>
 <body>
@@ -295,6 +331,7 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
   <div class="foot">새로 시작을 누르면 이야기가 시작돼요</div>
 </main>
 <button id="fsBtn" type="button" aria-label="전체 화면으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체 화면</button>
+<div id="panel" role="dialog" aria-modal="true"><div class="pcard"><header><h2 id="pTitle"></h2><small id="pSub"></small><button type="button" id="pX">닫기</button></header><div id="pBody"></div></div></div>
 <div id="ios" role="dialog" aria-labelledby="iosT"><div class="sheet">
   <h2 id="iosT">앱처럼 꽉 찬 화면으로 하려면</h2>
   <p>아이폰 사파리는 주소창을 숨길 수 없어요. 홈 화면에 추가하면 주소창 없이 앱처럼 열려요.</p>
@@ -312,7 +349,7 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
       <path id="stL2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="6 5"/><path id="stR2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="6 5"/></svg>
     <div id="badgeShadow"></div>
     <div id="badgeWrap"><div id="clip"></div><div id="badge3d">
-      <div class="bl edge e1"></div><div class="bl edge e2"></div><div class="bl edge e3"></div><div class="bl edge e4"></div><div class="bl back">LOOPLAB</div>
+      <div class="bl edge" style="transform:translateZ(-0.9px);background:#c3bdde"></div><div class="bl edge" style="transform:translateZ(-1.8px);background:#bfb8db"></div><div class="bl edge" style="transform:translateZ(-2.7px);background:#bbb4d8"></div><div class="bl edge" style="transform:translateZ(-3.6px);background:#b7afd5"></div><div class="bl edge" style="transform:translateZ(-4.5px);background:#b3abd2"></div><div class="bl edge" style="transform:translateZ(-5.4px);background:#aea6ce"></div><div class="bl edge" style="transform:translateZ(-6.3px);background:#aaa1cb"></div><div class="bl edge" style="transform:translateZ(-7.2px);background:#a69dc8"></div><div class="bl edge" style="transform:translateZ(-8.1px);background:#a298c5"></div><div class="bl edge" style="transform:translateZ(-9.0px);background:#9e94c2"></div><div class="bl edge" style="transform:translateZ(-9.9px);background:#998fbe"></div><div class="bl edge" style="transform:translateZ(-10.8px);background:#958abb"></div><div class="bl edge" style="transform:translateZ(-11.7px);background:#9186b8"></div><div class="bl edge" style="transform:translateZ(-12.6px);background:#8d81b5"></div><div class="bl back">LOOPLAB</div>
       <div class="bl face"><div class="slot"></div><div class="band">LOOPLAB</div><img src="assets/npc/boan_neutral.jpg" alt=""><b>서보안</b><span>보안팀 대리 · STAFF</span><div class="bar"></div><div class="sheen"></div></div>
     </div></div>
     <div class="reader" id="gReader"><div class="led"></div><svg viewBox="0 0 48 48" fill="none" stroke="#9fdcff" stroke-width="3" stroke-linecap="round"><path d="M16 14a14 14 0 0 1 0 20M23 9a21 21 0 0 1 0 30M30 4a28 28 0 0 1 0 40"/></svg><div class="scr">TAP ID</div></div>
@@ -361,12 +398,34 @@ window.goPlay=goPlay;
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600);};
 document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(12);
   if(b.id==='bNew'){goFull();if(window.playIntro)window.playIntro();else goPlay();return;}
+  if(b.id==='bEnd'||b.id==='bSet')return;
   toast(b.textContent.trim().split(/\s+/)[0]+' — 곧 연결할게요');}));
 </script>
 <script type="module">
-import { sound, bgm, face, CAST } from './js/common.js';
+import { sound, bgm, face, CAST, store, mountSettings } from './js/common.js';
+import { ENDINGS } from './js/endings.js';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* ---- 설정 · 엔딩 도감 ---- */
+const P=$('panel'),pOpen=(t,sub)=>{$('pTitle').textContent=t;$('pSub').textContent=sub||'';$('pBody').scrollTop=0;P.classList.add('on');sound.play('page');};
+const pClose=()=>{P.classList.remove('on');sound.play('click');};
+$('pX').onclick=pClose;P.addEventListener('click',e=>{if(e.target===P)pClose();});
+function openSettings(){const b=$('pBody');b.innerHTML='<div id="setBox"></div><div class="tg"><button type="button" id="tSnd"></button><button type="button" id="tMus"></button></div><button type="button" class="wipe" id="wipe">기록 지우기 (엔딩 도감 · 인트로 본 기록)</button>';
+  mountSettings($('setBox'));const dv=$('setBox').querySelector('[data-v]');if(dv)dv.closest('.diff').remove();
+  const sync=()=>{$('tSnd').textContent='효과음 '+(sound.on?'켜짐':'꺼짐');$('tSnd').classList.toggle('off',!sound.on);$('tMus').textContent='배경음악 '+(bgm.on?'켜짐':'꺼짐');$('tMus').classList.toggle('off',!bgm.on);};
+  $('tSnd').onclick=()=>{sound.set(!sound.on);if(sound.on)sound.play('click');sync();};$('tMus').onclick=()=>{bgm.set(!bgm.on);if(bgm.on)bgm.mode('menu');sound.play('click');sync();};sync();
+  $('wipe').onclick=()=>{const w=$('wipe');if(!w.dataset.sure){w.dataset.sure='1';w.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{delete w.dataset.sure;w.textContent='기록 지우기 (엔딩 도감 · 인트로 본 기록)';},2500);return;}
+    try{localStorage.removeItem('looplab.mobile.endings.v1');localStorage.removeItem('looplab.mobile.introSeen');}catch(e){}w.textContent='지웠어요';sound.play('done');};
+  pOpen('설정','소리 · 난이도');}
+function openEndings(){const seen=new Set(store.endings()),n=ENDINGS.filter(e=>seen.has(e.id)).length;
+  const grid=ENDINGS.map((e,i)=>seen.has(e.id)?`<button type="button" class="ecard" data-i="${i}"><img src="${face(e.who,e.ex)}" alt=""><div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>${esc(e.title)}</b></div></button>`
+    :`<button type="button" class="ecard lock" data-i="${i}"><div class="q">?</div><div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>???</b><span>${esc(e.hint)}</span></div></button>`).join('');
+  $('pBody').innerHTML=`<div class="emeta"><span>${n} / ${ENDINGS.length} 발견</span><i><u style="width:${n/ENDINGS.length*100}%"></u></i></div><div class="egrid">${grid}</div>`;
+  $('pBody').querySelector('.egrid').onclick=ev=>{const c=ev.target.closest('.ecard');if(!c)return;const e=ENDINGS[+c.dataset.i];
+    if(!seen.has(e.id)){sound.play('page');c.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:240});return;}
+    sound.play('click');$('pBody').innerHTML=`<div class="edet"><img src="${face(e.who,e.ex)}" alt=""><div><em>${e.id==='E0'?'중도 엔딩':'ENDING '+e.id.slice(1)}</em><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><button type="button" id="eBack">도감으로</button></div></div>`;$('eBack').onclick=openEndings;};
+  pOpen('엔딩 도감',n?'':'아직 본 엔딩이 없어요');}
+$('bSet').addEventListener('click',openSettings);$('bEnd').addEventListener('click',openEndings);
 /* 휴대폰은 손을 뗀 순간에만 소리를 허락 → 그때 깨우고 무음 한 조각으로 잠금 해제 */
 function wake(){const a=sound.ctx();if(!a)return;if(a.state!=='running'){try{a.resume();}catch(e){}try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,{capture:true,passive:true}));
