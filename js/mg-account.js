@@ -129,23 +129,23 @@ const CSS = `
 .mrail i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:13px;opacity:.55}.mrail i.on{opacity:1;background:#7c5cff}
 .mlist{background:#ebe9f3;border-right:1px solid #dcd8e8;padding:8px 6px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
 .mlist .hd{font:700 11px var(--body);color:#6f6680;padding:2px 6px 4px}
-.mi{display:grid;grid-template-columns:24px 1fr;gap:6px;padding:6px;border-radius:10px;color:#26222f}
+.mi{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;padding:6px;border-radius:10px;color:#26222f}.mi>div{min-width:0}
 .mi .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--body);color:#fff}
 .mi b{display:block;font:700 10.5px/1.3 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi span{display:block;font:500 10px/1.3 var(--body);color:#8a8199;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi.cur{background:#fff;box-shadow:0 2px 8px rgba(60,40,140,.12);border-left:3px solid #7c5cff}
 .mi.dim{opacity:.55}
-.memo{margin-top:auto;padding:8px 9px;border-radius:4px 4px 4px 14px;background:#ffe36e;color:#4a3d10;font:600 10.5px/1.5 var(--body);box-shadow:0 3px 6px rgba(0,0,0,.15);transform:rotate(-1.5deg);word-break:keep-all}
-.memo b{display:block;font:700 11px var(--body);margin-bottom:2px}.memo u{text-decoration:none;font:800 11.5px var(--body);color:#1f3f9a;background:rgba(255,255,255,.55);padding:0 3px;border-radius:3px}
-.mview2{position:relative;background:#fff;color:#26222f;padding:12px 16px 0;display:flex;flex-direction:column;overflow:hidden}
-.mh{display:flex;gap:10px;align-items:center;padding-bottom:8px;border-bottom:1px solid #eceaf2}
+.memo{margin:auto 2px 2px;padding:8px 9px;border-radius:4px 4px 4px 14px;background:#ffe36e;color:#4a3d10;font:600 10.5px/1.5 var(--body);box-shadow:0 3px 6px rgba(0,0,0,.15);transform:rotate(-1.5deg);word-break:keep-all}
+.memo b{display:block;font:700 11px var(--body);margin-bottom:2px}.memo u{white-space:nowrap;text-decoration:none;font:800 11.5px var(--body);color:#1f3f9a;background:rgba(255,255,255,.55);padding:0 3px;border-radius:3px}
+.mview2{position:relative;min-width:0;background:#fff;color:#26222f;padding:12px 16px 0 14px;display:flex;flex-direction:column}
+.mh{display:flex;gap:10px;align-items:center;padding:6px 0 8px 4px;border-bottom:1px solid #eceaf2}
 .mh .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--body);color:#fff}
 .mh .who{flex:1;min-width:0;font:600 12px/1.45 var(--body);color:#6f6680}
 .mh .who b{color:#26222f;font-size:13px;margin-right:6px}
 .mh time{font:600 11px var(--body);color:#9d96b8}
-.msub{margin:8px 0 6px;font:700 16px var(--body);color:#26222f}
+.msub{padding-left:6px;margin:8px 0 6px;font:700 16px var(--body);color:#26222f}
 .msub .tag{display:inline-block;padding:1px 7px;margin-right:6px;border-radius:6px;font:700 11px var(--body);color:#fff;background:#e05a4a;vertical-align:2px}
-.mbd{flex:1;font:500 13px/1.8 var(--body);word-break:keep-all;overflow:hidden}
+.mbd{flex:1;min-height:0;font:500 13px/1.8 var(--body);word-break:keep-all;padding:2px 4px 0 8px}
 .lcard{display:inline-flex;align-items:center;gap:10px;margin:4px 0 2px;padding:8px 14px 8px 8px;border-radius:12px;background:#f5f3fc;border:1px solid #dcd6ec;max-width:100%}
 .lcard i{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#3d7fe0}
 .lcard i svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
@@ -159,7 +159,7 @@ const CSS = `
 .seg{position:relative;display:inline-block;cursor:pointer;border-radius:7px;padding:0 3px;margin:0 -3px;transition:background .15s,box-shadow .15s}
 .seg:active{background:#ece6ff}
 .seg.found{box-shadow:0 0 0 2px #ff6a5a;background:rgba(255,106,90,.08)}
-.seg .num{position:absolute;left:-9px;top:-8px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:800 10px var(--body);color:#fff;background:#ff6a5a;box-shadow:0 2px 5px rgba(255,106,90,.5)}
+.seg .num{position:absolute;left:-8px;top:-7px;z-index:2;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:800 10px var(--body);color:#fff;background:#ff6a5a;box-shadow:0 2px 5px rgba(255,106,90,.5)}
 .whyList{position:absolute;right:12px;bottom:56px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:62%;pointer-events:none}
 .whyList span{display:flex;gap:6px;align-items:center;padding:4px 10px 4px 5px;border-radius:999px;font:700 10.5px/1.35 var(--body);color:#fff;background:#26222f;box-shadow:0 4px 10px rgba(0,0,0,.25);animation:cin .3s;word-break:keep-all}
 .whyList span i{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:800 10px var(--body);font-style:normal;background:#ff6a5a}
@@ -201,12 +201,12 @@ const CSS = `
 .ph2 .wall{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 0%,#5c40dc,#241c55 55%,#120f26)}
 .ph2 .notch{position:absolute;left:50%;top:6px;width:34%;height:16px;margin-left:-17%;border-radius:10px;background:#000;z-index:3}
 .ph2 .clock{position:absolute;left:0;right:0;top:24px;text-align:center;font:400 28px var(--display);color:#fff;opacity:.9;z-index:1}
-.ph2 .stack{position:absolute;left:7px;right:7px;top:64px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.ph2 .stack{position:absolute;left:7px;right:7px;top:62px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:2;overflow:hidden}
 .nt{position:relative;flex:none;border-radius:15px;background:rgba(255,255,255,.94);color:#26222f;padding:7px 8px;animation:nin .25s;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 @keyframes nin{from{opacity:0;transform:translateY(-12px) scale(.96)}}
 .nt .h{display:flex;align-items:center;gap:6px;font:700 10px var(--body);color:#6f6680}
 .nt .h i{width:16px;height:16px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:9px;background:#5c40dc;color:#fff}
-.nt .b{margin:3px 0 5px;font:700 11.5px/1.35 var(--body);word-break:keep-all}
+.nt .b{margin:2px 0 5px;font:700 11px/1.35 var(--body);word-break:keep-all}
 .nt .b u{text-decoration:none;padding:0 4px;border-radius:5px;background:#ece6ff}
 .nt.otp .b u.hit{background:#1fa98f;color:#fff}
 .nt .bt{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -363,7 +363,7 @@ export function runRound(idx, o) {
         const seg = (html, why) => { segs.push({ why }); return `<span class="seg" data-i="${segs.length - 1}">${html}</span>`; };
         const list = order.map((kk, j) => { const m = MAILS[kk]; return `<div class="mi${j === idxM ? ' cur' : ''}"><span class="av" style="background:${m.avc}">${m.av}</span><div><b>${m.tag ? '[' + m.tag + '] ' : ''}${m.sub}</b><span>${m.name} · ${m.time}</span></div></div>`; }).join('')
           + `<div class="mi dim"><span class="av" style="background:#8a8199">기</span><div><b>주간 회의록 공유</b><span>기획팀 · 어제</span></div></div><div class="mi dim"><span class="av" style="background:#e3a35b">총</span><div><b>사내 동호회 안내</b><span>총무팀 · 어제</span></div></div>`;
-        B.innerHTML = `<div class="mframe"><div class="mapp"><div class="mrail"><i class="on">📥</i><i>⭐</i><i>📤</i><i>🗑️</i></div><div class="mlist"><div class="hd">받은편지함</div>${list}<div class="memo"><b>📌 기억하기</b>우리 회사 메일은 항상<br><u>@looplab.co.kr</u>로 끝나요</div></div>
+        B.innerHTML = `<div class="mframe"><div class="mapp"><div class="mrail"><i class="on">📥</i><i>⭐</i><i>📤</i><i>🗑️</i></div><div class="mlist"><div class="hd">받은편지함</div>${list}<div class="memo"><b>📌 기억하기</b>회사 메일은 항상<br><u>@looplab.co.kr</u><br>로 끝나요</div></div>
           <div class="mview2"><div class="mh"><span class="av" style="background:${M.avc}">${M.av}</span><div class="who"><b>${M.name}</b>${seg('&lt;' + esc(M.addr) + '&gt;', M.addrWhy)}<br>받는 사람: 전 직원</div><time>${M.time}</time></div>
           <div class="msub">${M.tag ? `<span class="tag">${M.tag}</span>` : ''}${seg(M.sub)}</div>
           <div class="mbd">${M.body.map(([h, why]) => `<div>${seg(h, why)}</div>`).join('')}</div>
@@ -416,15 +416,17 @@ export function runRound(idx, o) {
         el.innerHTML = `<div class="h"><i>🔐</i>루프랩 · 지금</div><div class="b">${kind === 'none' ? '로그인을 승인할까요? <u>번호 없음</u>' : `번호 <u>${num}</u> · ${place}`}</div>
           <div class="bt"><button type="button" class="no">거절</button><button type="button" class="yes">승인</button></div><i class="life"></i>`;
         if (otpBoost && kind === 'num' && num === curNum && place === '한국 서울 지점') el.querySelector('u').classList.add('hit');
-        ph.prepend(el); while (ph.children.length > 4) ph.lastElementChild.remove();
+        if (real) el.dataset.real = '1'; ph.prepend(el);
+        /* 화면에 다 들어가지 않으면 오래된 가짜부터 치워요 (진짜 로그인 요청은 답할 때까지 남겨요) */
+        while (ph.children.length > 1 && ph.scrollHeight > ph.clientHeight + 1) { const old = [...ph.children].reverse().find(c => c !== el && !c.dataset.real); if (!old) break; old.remove(); }
         let handled = false; const life = 5.2, born = clock.t, lf = el.querySelector('.life');
         (function an() { if (handled || !el.isConnected) return; const k = 1 - (clock.t - born) / life; lf.style.transform = `scaleX(${Math.max(0, k)})`;
           if (real) $('mgLb').firstElementChild.style.transform = `scaleX(${Math.max(0, k)})`;
           if (k <= 0) { handled = true; if (real) { tip('진짜 로그인을 놓쳤어요', 'bad'); onRes(false); } el.classList.add('out'); setTimeout(() => el.remove(), 300); return; } requestAnimationFrame(an); })();
         const close = () => setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 300);
-        el.querySelector('.yes').onclick = () => { if (handled || done) return; handled = true;
-          if (real) { okReal++; el.classList.add('okk'); sound.play('done'); cnt(`✅ 진짜 로그인 ${okReal} / 3`); onRes(true); } else { wrong++; el.classList.add('bad'); hurt('공격자 요청을 승인했어요!'); if (lives <= 0) finish(); } close(); };
-        el.querySelector('.no').onclick = () => { if (handled || done) return; handled = true;
+        el.querySelector('.yes').onclick = () => { if (handled || done) return; handled = true; delete el.dataset.real;
+          if (real) { okReal++; el.classList.add('okk'); sound.play('done'); cnt(`✅ 진짜 로그인 ${okReal} / 3`); onRes(true); if (okReal >= 3) after(0.9, () => finish()); } else { wrong++; el.classList.add('bad'); hurt('공격자 요청을 승인했어요!'); if (lives <= 0) finish(); } close(); };
+        el.querySelector('.no').onclick = () => { if (handled || done) return; handled = true; delete el.dataset.real;
           if (real) { tip('내 로그인이었어요. 번호가 같았어요', 'bad'); sound.play('page'); onRes(false); } else { sound.play('click'); el.classList.add('okk'); } close(); };
       }
       after(1.2, function loopFake() { if (done) return; spawn(false); const k = 1 - Math.max(0, tm.left) / dur; after(Math.max(1.35, (2.4 - k * 0.9) * fast), loopFake); });
@@ -435,7 +437,7 @@ export function runRound(idx, o) {
         after(0.6, () => spawn(true, ok => { curNum = null;
           setLap(ok ? 'okk' : 'bad', ok ? '✓' : '✗', ok ? '로그인 성공! 내 요청을 잘 골랐어요.' : '로그인 실패. 내 요청을 놓쳤어요.');
           after(1.6, () => { if (!done && !curNum) IDLE(); }); })); }));
-      function finish() { if (done) return; done = true; tm.stop(); res({ ok: lives > 0 && wrong === 0 && okReal >= 2, stat: `진짜 로그인 승인 ${okReal}/3 · 잘못 승인 ${wrong}` }); }
+      function finish() { if (done) return; done = true; tm.stop(); res({ ok: lives > 0 && okReal >= 2, stat: `진짜 로그인 승인 ${okReal}/3 · 잘못 승인 ${wrong}` }); }
     });
   }
 
