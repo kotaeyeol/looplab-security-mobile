@@ -470,7 +470,7 @@ function openSettings(){const b=$('pBody');b.innerHTML='<div class="sgrid"><div 
     $('wipeAsk').classList.remove('on');$('wipe').textContent='기록을 지웠어요';$('wipe').disabled=true;sound.play('done');};
   pOpen('설정','소리 · 난이도');}
 function openEndings(){const seen=new Set(store.endings()),n=ENDINGS.filter(e=>seen.has(e.id)).length;
-  const grid=ENDINGS.map((e,i)=>seen.has(e.id)?`<button type="button" class="ecard" data-i="${i}">${e.img?`<img class="scene" src="${e.img}" alt="">`:`<img class="bgb" src="${face(e.who,e.ex)}" alt=""><img class="fg" src="${face(e.who,e.ex)}" alt="">`}<div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>${esc(e.title)}</b></div></button>`
+  const grid=ENDINGS.map((e,i)=>seen.has(e.id)?`<button type="button" class="ecard" data-i="${i}" aria-label="${esc(e.title)}">${e.img?`<img class="scene" src="${e.img}" alt="">`:`<img class="bgb" src="${face(e.who,e.ex)}" alt=""><img class="fg" src="${face(e.who,e.ex)}" alt="">`}</button>`
     :`<button type="button" class="ecard lock" data-i="${i}"><div class="q">?</div><div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>???</b><span>${esc(e.hint)}</span></div></button>`).join('');
   $('pBody').innerHTML=`<div class="emeta"><span>${n} / ${ENDINGS.length} 발견</span><i><u style="width:${n/ENDINGS.length*100}%"></u></i></div><div class="egrid">${grid}</div>`;
   $('pBody').querySelector('.egrid').onclick=ev=>{const c=ev.target.closest('.ecard');if(!c)return;const e=ENDINGS[+c.dataset.i];
