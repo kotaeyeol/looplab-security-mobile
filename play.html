@@ -275,6 +275,17 @@ body.talk #joyZone,body.talk #joyHint,body.talk .br,body.talk #quest{opacity:0;p
   .next{margin-top:7px;font-size:11.5px}
   #pauseM .gc{padding:12px 16px}
 }
+
+.vrow{display:grid;grid-template-columns:70px 1fr 38px 34px;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}
+.vrow b{font:700 12.5px var(--body);color:#e8e4f5}
+.vrow input{width:100%;accent-color:#17a99a;height:22px;cursor:pointer}
+.vrow u{text-decoration:none;font:700 12px var(--body);color:#cfc8e8;text-align:right;font-variant-numeric:tabular-nums}
+.vrow.muted input,.vrow.muted u{opacity:.35}
+.spk{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;cursor:pointer;padding:0;border:1.5px solid rgba(95,255,224,.45);background:rgba(23,169,154,.18);color:#5fffe0}
+.spk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spk.off{color:#ff8a7a;border-color:rgba(255,106,90,.45);background:rgba(255,106,90,.12)}
+#pauseM .gc{width:min(380px,calc(100vw - 40px))}
+.oprow{display:flex;align-items:center;gap:6px;margin-top:2px;padding-top:7px;border-top:1px dashed rgba(255,255,255,.15)}.oprow small{font:700 10px var(--body);color:#9d96b8;white-space:nowrap}.oprow button{flex:1;padding:7px!important;font:700 11.5px var(--body)!important;border-color:rgba(255,207,106,.35)!important;color:#ffe08a!important}
 </style>
 </head>
 <body>
@@ -301,7 +312,7 @@ body.talk #joyZone,body.talk #joyHint,body.talk .br,body.talk #quest{opacity:0;p
 <div id="report"><div class="gc" id="pCard"></div></div>
 <div id="itemPop"></div>
 <div id="pauseM" role="dialog" aria-modal="true" aria-label="일시정지"><div class="gc"><h2>일시정지</h2><p id="pTime"></p>
-  <div class="pbtns"><button type="button" class="main" id="pResume">계속하기</button><div class="row"><button type="button" id="pSnd">효과음</button><button type="button" id="pMus">배경음악</button></div><button type="button" id="pHome">처음 화면으로</button></div></div></div>
+  <div class="pbtns"><button type="button" class="main" id="pResume">계속하기</button><div class="vrow"><b>전체 소리</b><input type="range" min="0" max="100" step="5" id="pVol"><u id="pVolT"></u><button type="button" class="spk" id="pSnd"></button></div><div class="vrow"><b>배경음 크기</b><input type="range" min="0" max="100" step="5" id="pMv"><u id="pMvT"></u><button type="button" class="spk" id="pMus"></button></div><button type="button" id="pHome">처음 화면으로</button><div class="oprow"><small>운영자용</small><button type="button" id="opSkip">60초 건너뛰기</button><button type="button" id="opNext">다음 날로</button></div></div></div></div>
 <div id="toast" role="status"></div>
 <div id="fade"></div>
 <section id="bag" aria-label="가방"><div id="bagList"></div><div id="bagEmpty">가방이 비어 있어요</div></section>

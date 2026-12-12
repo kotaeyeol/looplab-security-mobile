@@ -1,355 +1,406 @@
-/* 미니게임 ① 계정 지키기 (2일차 끝)
-   1라운드 포스트잇 수색 → 2라운드 가짜 메일 찾기 → 3라운드 승인 요청 폭탄
-   기회(방패)는 판 전체에서 함께 써요. 보안 장비는 시작 화면에서 최대 2개 꺼내요.
-   runAccountGame(opts) → Promise<{grade:'S'|'A'|'B'|'C', cleared, used:[gear id], lost}> */
+/* 미니게임 ① 계정 지키기 (2일차) — 사건 대화가 끝날 때마다 해당 라운드를 바로 해요.
+   0 포스트잇 수색(신 인턴 뒤) · 1 가짜 메일 찾기(강 과장 뒤) · 2 승인 요청 폭탄(홍 팀장 휴대폰 뒤)
+   runRound(i, opts) → Promise<{ok, used:[gear id], lost, retried}>
+   라운드마다: 준비 화면(장비 1개까지) → 플레이 → 결과 화면 */
 
 const CSS = `
 #mg{position:fixed;inset:0;z-index:36;display:flex;flex-direction:column;color:#fff;font-family:var(--body);opacity:0;transition:opacity .35s;
-  background:radial-gradient(ellipse at 50% 0%,#2a2456,#141127 60%,#0d0b1c);padding:calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px)}
+  background:radial-gradient(ellipse at 50% -10%,#352c6e,#15122b 58%,#0c0a1a);padding:calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 8px) calc(var(--sal) + 12px)}
 #mg.on{opacity:1}
-#mg::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(179,156,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(179,156,255,.06) 1px,transparent 1px);background-size:28px 28px}
-.mgTop{position:relative;display:flex;align-items:center;gap:10px;height:38px;flex:none}
-.mgTop .tt{font:400 17px var(--display);white-space:nowrap}
-.mgTop .rd{padding:3px 10px;border-radius:999px;font:700 11px var(--body);background:rgba(179,156,255,.18);border:1px solid rgba(179,156,255,.4);white-space:nowrap}
-.mgTop .tbar{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;min-width:60px}
-.mgTop .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5ef2b0,#38e0cc);border-radius:4px;transform-origin:0 50%}
-.mgTop .tbar.low i{background:linear-gradient(90deg,#ff6a5a,#ffb347)}
-.mgTop .tnum{font:400 16px var(--display);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
-.mgTop .lives{display:flex;gap:3px}
-.mgTop .lives svg{width:20px;height:20px}
-.mgTop .lives svg.gone{opacity:.2;filter:grayscale(1)}
-.mgTop button{border:0;cursor:pointer;height:32px;border-radius:10px;padding:0 10px;font:700 12px var(--body);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
-.mgTop button.hint{color:#3a2a00;background:#ffcf6a;border-color:#ffcf6a}
-.mgTop button.hint:disabled{opacity:.3}
-.mgTop .cnt{font:700 12px var(--body);color:#ffcf6a;white-space:nowrap}
-.mgBody{position:relative;flex:1;min-height:0;margin-top:6px}
-.mgMsg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);z-index:9;opacity:0;pointer-events:none;transition:.25s;text-align:center;
-  padding:12px 24px;border-radius:18px;background:rgba(16,14,34,.92);border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.5)}
-.mgMsg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.mgMsg b{display:block;font:400 26px var(--display)}.mgMsg span{display:block;margin-top:4px;font:500 13px/1.6 var(--body);color:#ddd8ee;word-break:keep-all}
-.mgFlash{position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:14px;box-shadow:inset 0 0 0 4px #ff6a5a,inset 0 0 60px rgba(255,80,60,.45);opacity:0}
+#mg::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(179,156,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(179,156,255,.05) 1px,transparent 1px);background-size:30px 30px}
+.mgTop{position:relative;display:flex;align-items:center;gap:10px;height:40px;flex:none}
+.mgTop .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:linear-gradient(160deg,#7c5cff,#4b33c9);box-shadow:0 0 14px rgba(124,92,255,.5)}
+.mgTop .tt{display:flex;flex-direction:column;line-height:1.1}
+.mgTop .tt small{font:700 9.5px var(--body);color:#b9adf0;letter-spacing:.08em}
+.mgTop .tt b{font:400 17px var(--display);white-space:nowrap;font-weight:400}
+.mgTop .cnt{padding:4px 11px;border-radius:999px;font:700 12px var(--body);color:#ffe9a8;background:rgba(255,207,106,.12);border:1px solid rgba(255,207,106,.35);white-space:nowrap;display:none}
+.mgTop .cnt.on{display:block}
+.mgTop .tbar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;min-width:60px;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.mgTop .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#38e0cc,#5ef2b0);border-radius:5px;transform-origin:0 50%;box-shadow:0 0 10px rgba(94,242,176,.6)}
+.mgTop .tbar.low i{background:linear-gradient(90deg,#ff6a5a,#ffb347);box-shadow:0 0 10px rgba(255,106,90,.6)}
+.mgTop .tnum{font:400 18px var(--display);min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.mgTop .lives{display:flex;gap:2px}
+.mgTop .lives svg{width:21px;height:21px;transition:.3s}
+.mgTop .lives svg.gone{opacity:.18;filter:grayscale(1);transform:scale(.8)}
+.mgTop button{border:0;cursor:pointer;height:34px;min-width:34px;border-radius:11px;padding:0 10px;font:700 12px var(--body);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.mgTop button.hint{color:#3a2a00;background:linear-gradient(180deg,#ffe08a,#ffc24a);border-color:#ffcf6a;box-shadow:0 0 12px rgba(255,207,106,.4)}
+.mgTop button.hint:disabled{opacity:.3;box-shadow:none}
+.mgBody{position:relative;flex:1;min-height:0;margin-top:7px}
+.mgFlash{position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:16px;box-shadow:inset 0 0 0 4px #ff6a5a,inset 0 0 70px rgba(255,80,60,.5);opacity:0}
 .mgFlash.on{animation:mgf .45s}@keyframes mgf{30%{opacity:1}}
-.mgTip{position:absolute;z-index:7;left:50%;bottom:4px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;font:600 12px var(--body);background:rgba(16,14,34,.9);border:1px solid rgba(255,255,255,.15);white-space:nowrap;opacity:0;transition:.2s;pointer-events:none}
-.mgTip.on{opacity:1}
-/* 시작 화면 */
-.mgPrep{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:center}
-.mgPrep h2{margin:0 0 4px;font:400 26px var(--display)}
-.mgPrep p{margin:0 0 10px;font:500 12.5px/1.6 var(--body);color:#cfc8e8;word-break:keep-all}
-.mgRounds{display:grid;gap:6px}
-.mgRounds>div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);font:600 13px var(--body)}
-.mgRounds>div i{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:700 12px var(--body);font-style:normal;color:#1b1530;background:#b39cff}
-.mgRounds small{display:block;font:500 11px var(--body);color:#bdb6d6}
-.mgGear h3{margin:0 0 6px;font:400 16px var(--display)}.mgGear h3 small{font:600 11px var(--body);color:#bdb6d6;margin-left:6px}
+.mgTip{position:absolute;z-index:21;left:50%;bottom:10px;transform:translate(-50%,-6px);padding:6px 15px;border-radius:999px;font:700 12px var(--body);background:rgba(20,16,40,.94);border:1px solid rgba(255,255,255,.18);white-space:nowrap;opacity:0;transition:.2s;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.mgTip.on{opacity:1;transform:translate(-50%,0)}
+.mgTip{transform:translate(-50%,6px)}.mgTip.bad{border-color:#ff6a5a;color:#ffd0c8}.mgTip.good{border-color:#5ef2b0;color:#c9ffe9}
+.mgCard{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.05fr;gap:16px;align-items:center}
+.mgArt{position:relative;height:100%;max-height:300px;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#2a2356,#191536);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px}
+.mgArt .big{position:absolute;right:-10px;top:-14px;font-size:120px;opacity:.9;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
+.mgArt small{font:700 11px var(--body);color:#b9adf0;letter-spacing:.1em}
+.mgArt h2{margin:2px 0 6px;font:400 28px var(--display)}
+.mgArt p{margin:0;font:500 12.5px/1.65 var(--body);color:#ddd6f3;word-break:keep-all;text-wrap:pretty}
+.mgArt p b{color:#ffe08a}
+.mgSide h3{margin:0 0 7px;font:400 16px var(--display)}.mgSide h3 small{font:600 11px var(--body);color:#bdb6d6;margin-left:6px}
 .mgGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.mgGrid button{position:relative;display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:12px;cursor:pointer;text-align:left;color:#fff;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12)}
+.mgGrid button{position:relative;display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:13px;cursor:pointer;text-align:left;color:#fff;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);transition:.15s}
 .mgGrid button img{width:34px;height:34px;border-radius:9px;flex:none}
-.mgGrid button b{display:block;font:700 11.5px/1.25 var(--body);word-break:keep-all}
-.mgGrid button span{display:block;font:600 10.5px var(--body);color:#5ef2b0}
-.mgGrid button em{position:absolute;top:-7px;right:-4px;padding:1px 7px;border-radius:999px;font:700 9.5px var(--body);font-style:normal;color:#3a2a00;background:#ffcf6a}
-.mgGrid button.sel{border-color:#5ef2b0;background:rgba(94,242,176,.14);box-shadow:0 0 14px rgba(94,242,176,.25)}
-.mgNone{padding:14px;border-radius:12px;background:rgba(255,255,255,.05);font:500 12.5px/1.6 var(--body);color:#bdb6d6;word-break:keep-all}
-.mgGo{margin-top:10px;width:100%;border:0;cursor:pointer;padding:11px;border-radius:14px;font:400 18px var(--display);color:#fff;background:linear-gradient(180deg,#7c5cff,#5c40dc);box-shadow:0 6px 18px rgba(124,92,255,.4)}
-/* 1라운드 사무실 */
-.office{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#3b3f52 0 15%,#bfb3a3 15% 100%)}
-.office .board{position:absolute;left:28%;top:1.5%;width:44%;height:11%;border-radius:4px;background:#f4f4ef;box-shadow:0 2px 0 #888 inset,0 3px 6px rgba(0,0,0,.3)}
-.office .board::after{content:"이번 주: 보안 점검 · 금요일 회식";position:absolute;left:4%;top:24%;font:700 clamp(8px,1.4vw,11px) var(--body);color:#4a6fb0}
-.desk{position:absolute;top:22%;width:44%;height:70%;border-radius:10px;background:linear-gradient(180deg,#a6825e,#8d6a48);box-shadow:0 8px 0 #6d5034,0 14px 20px rgba(0,0,0,.35)}
-.desk.l{left:3.5%}.desk.r{right:3.5%}
-.mon{position:absolute;left:24%;top:6%;width:52%;height:34%;border-radius:6px;background:#1d2030;border:4px solid #2c2f3d;box-shadow:0 4px 8px rgba(0,0,0,.35)}
-.mon::before{content:"";position:absolute;inset:6% 5%;border-radius:3px;background:linear-gradient(160deg,#2f6fb0,#3c3f9a)}
-.mon::after{content:"";position:absolute;left:44%;bottom:-16%;width:12%;height:14%;background:#2c2f3d}
-.kbd{position:absolute;left:22%;top:52%;width:46%;height:15%;border-radius:5px;background:repeating-linear-gradient(90deg,#d9dbe2 0 8%,#c4c7d0 8% 9%),#d9dbe2;box-shadow:0 3px 0 #9aa0ad;z-index:3}
-.pad{position:absolute;left:72%;top:52%;width:20%;height:22%;border-radius:8px;background:#2e3448;z-index:2}
-.mouse{position:absolute;left:78%;top:57%;width:7%;height:11%;border-radius:40% 40% 45% 45%;background:#e9ebf0;z-index:4}
-.mug{position:absolute;left:6%;top:56%;width:10%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#5a3a22 45%,#f2efe9 47%);box-shadow:0 2px 4px rgba(0,0,0,.3);z-index:3}
-.cal{position:absolute;left:5%;top:14%;width:14%;height:20%;border-radius:4px;background:#fff;border-top:6px solid #e05a4a;box-shadow:0 3px 6px rgba(0,0,0,.25);z-index:2}
-.cal::after{content:"12";position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(10px,2vw,16px) var(--display);color:#333}
-.plant{position:absolute;right:5%;top:12%;width:12%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#6fcf72,#2f8a46);box-shadow:0 0 0 4px #c4703f;z-index:2}
-.drawer{position:absolute;left:30%;bottom:4%;width:40%;height:12%;border-radius:4px;background:#7a5a3d;box-shadow:inset 0 2px 0 rgba(0,0,0,.2);z-index:2}
-.drawer::after{content:"";position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:3px;background:#c9b08a}
-.note{position:absolute;width:12.5%;aspect-ratio:1;padding:3px;border:0;cursor:pointer;border-radius:2px;font:700 clamp(7px,1.25vw,10.5px)/1.2 'Jua',var(--body);color:#3a3020;word-break:keep-all;
-  box-shadow:0 3px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .15s}
-.note.y{background:#ffe36e}.note.p{background:#ffb0c8}.note.m{background:#a8f0d4}.note.b{background:#b8dcff}
-.note.under{z-index:1}.note.top{z-index:5}
-.note.gone{animation:peel .5s forwards;pointer-events:none}
-@keyframes peel{40%{transform:translateY(-14px) rotate(-18deg) scale(1.1)}100%{transform:translateY(-60px) rotate(-30deg) scale(.3);opacity:0}}
-.note.bad{animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.note.glow,.seg.glow,.notif.glow,.realBtn.glow{animation:glow .6s 3}
-@keyframes glow{50%{box-shadow:0 0 0 4px #ffcf6a,0 0 24px #ffcf6a}}
-/* 2라운드 메일 */
-.mail{position:absolute;inset:0;display:grid;grid-template-columns:150px 1fr;gap:8px}
-.inbox{border-radius:14px;background:rgba(255,255,255,.06);padding:8px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
-.inbox div{padding:6px 8px;border-radius:9px;font:600 10.5px/1.35 var(--body);color:#bdb6d6;background:rgba(255,255,255,.04)}
-.inbox div.cur{color:#fff;background:rgba(179,156,255,.22);border:1px solid rgba(179,156,255,.5)}
-.inbox div b{display:block;font:700 11px var(--body);color:inherit}
-.mview{position:relative;border-radius:14px;background:#f7f6fb;color:#26222f;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
-.mview .hd{display:flex;flex-direction:column;gap:3px;padding-bottom:8px;border-bottom:1px solid #e2dfea}
-.mview .row{display:flex;gap:6px;font:600 12px var(--body);color:#6f6680;align-items:baseline}
-.mview .sub{font:700 15px var(--body);color:#26222f}
-.seg{cursor:pointer;border-radius:6px;padding:1px 3px;transition:background .15s}
-.seg:active{background:#e8e2fb}
-.seg.found{background:#ffd9d4;color:#b0261a;box-shadow:inset 0 -2px 0 #ff6a5a}
-.seg.okk{background:#d6f5e8}
-.seg.bad{animation:shake .35s;background:#ffe3e0}
-.mbody{font:500 13px/1.75 var(--body);word-break:keep-all}
-.mbody .btn{display:inline-block;margin-top:2px;padding:6px 14px;border-radius:8px;background:#3d7fe0;color:#fff;font:700 12.5px var(--body)}
-.mbody .url{display:block;font:600 11px var(--body);color:#8a8199}
-.mbody .att{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:#ece9f4;font:600 12px var(--body)}
-.why2{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:58%}
-.why2 span{padding:4px 10px;border-radius:999px;font:700 10.5px var(--body);background:#26222f;color:#ffd0c8;animation:cin .3s}
-@keyframes cin{from{opacity:0;transform:translateY(6px)}}
-.realBtn{align-self:flex-start;margin-top:auto;border:0;cursor:pointer;padding:9px 16px;border-radius:11px;font:700 13px var(--body);color:#fff;background:#1fa98f;box-shadow:0 4px 10px rgba(31,169,143,.35)}
-/* 3라운드 승인 요청 */
-.mfa{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.15fr;gap:12px;align-items:stretch}
-.lap{position:relative;border-radius:14px;background:linear-gradient(180deg,#2b2f45,#1d2032);border:1px solid rgba(255,255,255,.12);padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
-.lap small{font:700 11px var(--body);color:#9fdcff;letter-spacing:.06em}
-.lap .st{font:600 13px/1.5 var(--body);color:#cfc8e8;word-break:keep-all}
-.lap .num{font:400 52px/1 var(--display);color:#5fffe0;text-shadow:0 0 18px rgba(95,255,224,.6);letter-spacing:.08em;min-height:52px}
-.lap .num.idle{color:#5a5672;text-shadow:none;font-size:20px;display:grid;place-items:center}
-.lap .rule{margin-top:4px;font:600 11px/1.5 var(--body);color:#ffcf6a;word-break:keep-all}
-.phone{position:relative;border-radius:22px;background:#0c0b16;border:3px solid #3a3752;padding:10px 10px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
-.phone .ph{font:700 10.5px var(--body);color:#8f88aa;text-align:center}
-.notif{position:relative;border-radius:14px;background:rgba(255,255,255,.95);color:#26222f;padding:7px 9px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;animation:nin .25s;overflow:hidden}
-@keyframes nin{from{opacity:0;transform:translateY(-10px)}}
-.notif b{font:700 11.5px var(--body)}.notif span{grid-column:1;font:600 10.5px var(--body);color:#6f6680}
-.notif .n{font:700 12px var(--body);color:#26222f}.notif.otp .n.hit{color:#fff;background:#1fa98f;padding:0 5px;border-radius:5px}
-.notif .bt{grid-row:1/3;grid-column:2;display:flex;gap:5px}
-.notif .bt button{border:0;cursor:pointer;padding:7px 10px;border-radius:9px;font:700 12px var(--body);color:#fff}
-.notif .bt .no{background:#8a8199}.notif .bt .yes{background:#3d7fe0}
-.notif .life{position:absolute;left:0;bottom:0;height:3px;background:#ffb347;transform-origin:0 50%}
-.notif.out{animation:nout .3s forwards}@keyframes nout{to{opacity:0;transform:translateX(30px)}}
-.notif.okk{background:#d6f5e8}.notif.bad{background:#ffd9d4}
-/* 결과 */
-.mgRes{position:absolute;inset:0;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:0 8px}
-.grade{width:120px;height:120px;border-radius:30px;display:grid;place-items:center;font:400 72px var(--display);color:#16131f;box-shadow:0 0 40px var(--g);background:var(--g);animation:gin .6s cubic-bezier(.3,1.5,.5,1)}
+.mgGrid button b{display:block;font:700 11px/1.25 var(--body);word-break:keep-all}
+.mgGrid button span{display:block;font:700 10.5px var(--body);color:#5ef2b0}
+.mgGrid button em{position:absolute;top:-8px;right:-4px;padding:1px 7px;border-radius:999px;font:700 9.5px var(--body);font-style:normal;color:#3a2a00;background:#ffcf6a}
+.mgGrid button.sel{border-color:#5ef2b0;background:rgba(94,242,176,.15);box-shadow:0 0 16px rgba(94,242,176,.3);transform:translateY(-2px)}
+.mgNone{padding:14px;border-radius:13px;background:rgba(255,255,255,.05);font:500 12.5px/1.6 var(--body);color:#bdb6d6;word-break:keep-all}
+.mgGo{margin-top:10px;width:100%;border:0;cursor:pointer;padding:12px;border-radius:15px;font:400 19px var(--display);color:#fff;background:linear-gradient(180deg,#8a6cff,#5c40dc);box-shadow:0 8px 22px rgba(124,92,255,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.mgGo:active{transform:scale(.98)}
+.mgRes .badge{flex:none;width:96px;height:96px;border-radius:30px;display:grid;place-items:center;font:400 50px var(--display);color:#16131f;background:var(--g);box-shadow:0 0 40px var(--g);animation:gin .6s cubic-bezier(.3,1.5,.5,1)}
 @keyframes gin{from{transform:scale(.3) rotate(-20deg);opacity:0}}
-.mgRes h2{margin:0;font:400 24px var(--display)}
-.mgRes .rr{display:grid;gap:5px;margin-top:8px}
-.mgRes .rr div{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;border-radius:11px;background:rgba(255,255,255,.06);font:500 12px/1.5 var(--body);word-break:keep-all}
-.mgRes .rr div i{flex:none;font-style:normal;font:700 12px var(--body)}
-.mgRes .nt{margin-top:7px;font:600 12px var(--body);color:#ffcf6a}
-@media (max-height:430px){.mgPrep h2{font-size:22px}.mgRounds>div{padding:6px 10px}.grade{width:96px;height:96px;font-size:58px}.mail{grid-template-columns:120px 1fr}.mview{padding:9px 13px;gap:4px}.mbody{font-size:12.5px;line-height:1.65}.lap .num{font-size:44px}}
+.mgRes .row{display:flex;gap:14px;align-items:center}
+.mgStat{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mgStat i{font:700 11px var(--body);font-style:normal;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.mgLesson{padding:11px 13px;border-radius:13px;background:rgba(255,255,255,.06);border-left:3px solid var(--g);font:500 13px/1.7 var(--body);word-break:keep-all}
+/* ---------- 1라운드: 책상 ---------- */
+.desk2{position:absolute;inset:0;border-radius:16px;overflow:hidden;
+  background:linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 100%) 0 0/120px 100%,repeating-linear-gradient(90deg,#b4875b 0 18px,#ac7f54 18px 36px,#b98d62 36px 55px),#b4875b;
+  box-shadow:inset 0 0 0 6px #8a6440,inset 0 -18px 30px rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.4)}
+.desk2::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 35%,rgba(255,236,200,.25),transparent 60%)}
+.o{position:absolute}
+.cork{left:2%;top:4%;width:25%;height:40%;border-radius:8px;background:radial-gradient(#a8743f 1px,transparent 1.5px) 0 0/7px 7px,radial-gradient(#d9a76c 1px,transparent 1.5px) 3px 4px/9px 9px,#c48c52;border:6px solid #6b4a2c;box-shadow:0 6px 12px rgba(0,0,0,.35)}
+.mon2{left:33%;top:3%;width:34%;height:52%;border-radius:10px;background:#1c1f2c;padding:6px;box-shadow:0 10px 18px rgba(0,0,0,.4)}
+.mon2 .scr{width:100%;height:100%;border-radius:5px;background:linear-gradient(160deg,#3a7bd5,#4b3ccf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%}
+.mon2 .scr i{width:44%;height:9%;border-radius:4px;background:rgba(255,255,255,.85)}.mon2 .scr i.d{background:rgba(255,255,255,.55)}
+.mon2 .scr b{font:400 clamp(9px,1.6vw,14px) var(--display);color:#fff;font-weight:400}
+.mon2::after{content:"";position:absolute;left:42%;bottom:-11%;width:16%;height:12%;background:linear-gradient(#2c2f3d,#1c1f2c);border-radius:0 0 8px 8px}
+.kbd2{left:32%;top:64%;width:36%;height:20%;border-radius:8px;background:#e6e8ee;padding:4px;display:grid;grid-template-columns:repeat(14,1fr);gap:2px;box-shadow:0 5px 0 #a9aebb,0 10px 14px rgba(0,0,0,.3);z-index:6}
+.kbd2 span{border-radius:2px;background:#fbfcfe;box-shadow:0 1.5px 0 #c3c7d1}
+.pad2{left:71%;top:62%;width:14%;height:28%;border-radius:12px;background:linear-gradient(160deg,#3a4160,#252a40);z-index:6;box-shadow:0 6px 12px rgba(0,0,0,.35)}
+.pad2::after{content:"";position:absolute;left:30%;top:22%;width:38%;height:48%;border-radius:45% 45% 48% 48%;background:linear-gradient(#fafbfe,#d6d9e2);box-shadow:0 3px 5px rgba(0,0,0,.4)}
+.mug2{left:24%;top:66%;width:6.5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#4a2f1c 44%,#fbf8f2 46% 70%,#e6dfd2 72%);box-shadow:0 4px 8px rgba(0,0,0,.35);z-index:3}
+.mug2::after{content:"";position:absolute;right:-28%;top:35%;width:34%;height:30%;border:3px solid #fbf8f2;border-left:0;border-radius:0 50% 50% 0}
+.books{left:85%;top:6%;width:12.5%;height:44%;z-index:6;display:flex;flex-direction:column;gap:3%}
+.books i{flex:1;border-radius:3px;box-shadow:0 3px 5px rgba(0,0,0,.3)}.books i:nth-child(1){background:#3d7fe0}.books i:nth-child(2){background:#e05a4a;margin-left:6%}.books i:nth-child(3){background:#2fa36b;margin-right:8%}.books i:nth-child(4){background:#f0b93a;margin-left:3%}
+.cal2{left:71%;top:8%;width:11%;height:30%;border-radius:6px;background:#fff;border-top:10px solid #e05a4a;box-shadow:0 6px 10px rgba(0,0,0,.3);z-index:6;display:grid;place-items:center;font:400 clamp(14px,3vw,24px) var(--display);color:#333}
+.note2{left:3%;top:52%;width:17%;height:38%;border-radius:6px;background:linear-gradient(90deg,#f6f2e8 49%,#d8d2c3 50%,#f6f2e8 51%);box-shadow:0 6px 12px rgba(0,0,0,.3);z-index:6}
+.note2::after{content:"";position:absolute;inset:14% 8%;background:repeating-linear-gradient(#f6f2e8 0 9px,#c9d6ea 9px 10px)}
+.phone2{left:86%;top:56%;width:11%;height:30%;border-radius:10px;background:linear-gradient(160deg,#3b3f4e,#23262f);box-shadow:0 6px 10px rgba(0,0,0,.35);z-index:6}
+.phone2::after{content:"";position:absolute;inset:14% 14% 40%;border-radius:4px;background:#1a5f6b}
+.plant2{left:27%;top:4%;width:6.5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#7fdc7c,#2f8a46 70%);box-shadow:0 0 0 4px #c4703f,0 6px 10px rgba(0,0,0,.3);z-index:3}
+.drawer2{left:40%;bottom:0;width:20%;height:11%;border-radius:8px 8px 0 0;background:#7a5636;box-shadow:inset 0 3px 0 rgba(255,255,255,.12);z-index:6}
+.drawer2::after{content:"";position:absolute;left:38%;top:35%;width:24%;height:22%;border-radius:4px;background:#d6bb8f}
+.lift{cursor:pointer;transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .3s}
+.lift::before{content:"↕";position:absolute;right:-6px;top:-8px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--body);color:#3a2a00;background:#ffe08a;box-shadow:0 2px 6px rgba(0,0,0,.3);opacity:.9;z-index:2}
+.lift.up::before{display:none}
+.kbd2.up{transform:translateY(-62%) rotate(-4deg)}
+.pad2.up{transform:translate(-30%,-55%) rotate(12deg)}
+.books.up{transform:translateX(30%) rotate(10deg);opacity:.8}
+.cal2.up{transform:rotateY(70deg) translateX(30%);opacity:.5}
+.note2.up{transform:translateY(-58%) rotate(-8deg)}
+.phone2.up{transform:translate(-35%,-50%) rotate(-14deg)}
+.drawer2.up{transform:translateY(-150%)}
+.pn{position:absolute;z-index:4;width:10.5%;aspect-ratio:1;padding:3px;border:0;cursor:pointer;border-radius:2px 2px 2px 14px;font:400 clamp(8px,1.35vw,12px)/1.15 'Jua',var(--body);color:#3a3020;word-break:keep-all;
+  box-shadow:0 4px 6px rgba(0,0,0,.28),inset 0 -6px 8px rgba(0,0,0,.04);display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .15s}
+.pn::before{content:"";position:absolute;left:30%;top:-4px;width:40%;height:9px;background:rgba(255,255,255,.45);transform:rotate(-3deg)}
+.pn.pin::before{left:44%;top:3px;width:9px;height:9px;border-radius:50%;background:#e05a4a;box-shadow:0 2px 2px rgba(0,0,0,.4)}
+.pn.y{background:#ffe36e}.pn.p{background:#ffb0c8}.pn.m{background:#a8f0d4}.pn.b{background:#b8dcff}
+.pn.hid{z-index:5;width:9.5%}
+.pn.gone{animation:peel .55s forwards;pointer-events:none}
+@keyframes peel{40%{transform:translateY(-16px) rotate(-20deg) scale(1.12)}100%{transform:translate(30px,-90px) rotate(-40deg) scale(.3);opacity:0}}
+.pn.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.glow{animation:glow .6s 3!important}
+@keyframes glow{50%{box-shadow:0 0 0 4px #ffcf6a,0 0 26px #ffcf6a}}
+/* ---------- 2라운드: 메일 앱 ---------- */
+.mapp{position:absolute;inset:0;display:grid;grid-template-columns:44px 170px 1fr;border-radius:16px;overflow:hidden;background:#f3f2f8;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mrail{background:#1f1b3a;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:12px}
+.mrail i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:13px;opacity:.55}.mrail i.on{opacity:1;background:#7c5cff}
+.mlist{background:#ebe9f3;border-right:1px solid #dcd8e8;padding:8px 6px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.mlist .hd{font:700 11px var(--body);color:#6f6680;padding:2px 6px 4px}
+.mi{display:grid;grid-template-columns:24px 1fr;gap:6px;padding:6px;border-radius:10px;color:#26222f}
+.mi .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--body);color:#fff}
+.mi b{display:block;font:700 10.5px/1.3 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi span{display:block;font:500 10px/1.3 var(--body);color:#8a8199;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi.cur{background:#fff;box-shadow:0 2px 8px rgba(60,40,140,.12);border-left:3px solid #7c5cff}
+.mi.dim{opacity:.55}
+.mview2{position:relative;background:#fff;color:#26222f;padding:12px 16px 0;display:flex;flex-direction:column;overflow:hidden}
+.mh{display:flex;gap:10px;align-items:center;padding-bottom:8px;border-bottom:1px solid #eceaf2}
+.mh .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--body);color:#fff}
+.mh .who{flex:1;min-width:0;font:600 12px/1.45 var(--body);color:#6f6680}
+.mh .who b{color:#26222f;font-size:13px;margin-right:6px}
+.mh time{font:600 11px var(--body);color:#9d96b8}
+.msub{margin:8px 0 6px;font:700 16px var(--body);color:#26222f}
+.msub .tag{display:inline-block;padding:1px 7px;margin-right:6px;border-radius:6px;font:700 11px var(--body);color:#fff;background:#e05a4a;vertical-align:2px}
+.mbd{flex:1;font:500 13px/1.8 var(--body);word-break:keep-all;overflow:hidden}
+.cta{display:inline-block;margin:3px 0 1px;padding:7px 16px;border-radius:9px;background:#3d7fe0;color:#fff;font:700 12.5px var(--body);box-shadow:0 3px 8px rgba(61,127,224,.3)}
+.link{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:7px;background:#f1eef8;font:600 11px var(--body);color:#6f6680}
+.att{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:9px;background:#f1eef8;border:1px solid #e2ddef;font:600 12px var(--body)}
+.att i{font-style:normal;width:22px;height:26px;border-radius:4px;display:grid;place-items:center;font:800 8px var(--body);color:#fff;background:#e05a4a}
+.seg{position:relative;display:inline-block;cursor:pointer;border-radius:7px;padding:0 3px;margin:0 -3px;transition:background .15s,box-shadow .15s}
+.seg:active{background:#ece6ff}
+.seg.found{box-shadow:0 0 0 2px #ff6a5a;background:rgba(255,106,90,.08)}
+.seg .num{position:absolute;left:-9px;top:-8px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:800 10px var(--body);color:#fff;background:#ff6a5a;box-shadow:0 2px 5px rgba(255,106,90,.5)}
+.whyList{position:absolute;right:12px;bottom:56px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:62%;pointer-events:none}
+.whyList span{display:flex;gap:6px;align-items:center;padding:4px 10px 4px 5px;border-radius:999px;font:700 10.5px/1.35 var(--body);color:#fff;background:#26222f;box-shadow:0 4px 10px rgba(0,0,0,.25);animation:cin .3s;word-break:keep-all}
+.whyList span i{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:800 10px var(--body);font-style:normal;background:#ff6a5a}
+.seg.bad{animation:shake .35s;background:#ffe3e0}
+.seg.okk{box-shadow:0 0 0 2px #2fbf8f}
+@keyframes cin{from{opacity:0;transform:translateY(-4px)}}
+.mbar{display:flex;align-items:center;gap:8px;padding:8px 0 10px;border-top:1px solid #eceaf2;margin-top:4px}
+.mbar span{font:700 11.5px var(--body);color:#9d96b8;padding:6px 10px;border-radius:9px;background:#f3f1f9}
+.realBtn{margin-left:auto;border:0;cursor:pointer;padding:9px 16px;border-radius:11px;font:700 13px var(--body);color:#fff;background:linear-gradient(180deg,#2fc7a3,#1fa98f);box-shadow:0 4px 12px rgba(31,169,143,.35)}
+/* ---------- 3라운드: 노트북 · 휴대폰 ---------- */
+.mfa2{position:absolute;inset:0;display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:center}
+.lap2{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 4%}
+.lap2 .lid{width:100%;aspect-ratio:16/10;border-radius:12px 12px 4px 4px;background:#1c1f2c;padding:9px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.lap2 .scr{width:100%;height:100%;border-radius:5px;background:linear-gradient(160deg,#eef1fb,#dfe4f6);color:#26222f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:8px}
+.lap2 .scr .logo{font:400 15px var(--display);color:#5c40dc}
+.lap2 .scr small{font:700 11px var(--body);color:#6f6680}
+.lap2 .scr .num{font:400 46px/1 var(--display);color:#5c40dc;letter-spacing:.06em;text-shadow:0 0 18px rgba(124,92,255,.35)}
+.lap2 .scr .num.idle{font:700 13px var(--body);color:#9d96b8;letter-spacing:0;text-shadow:none}
+.lap2 .scr .st{font:600 11.5px/1.45 var(--body);color:#6f6680;word-break:keep-all}
+.lap2 .base{width:112%;height:14px;margin-top:-2px;border-radius:0 0 14px 14px;background:linear-gradient(#c9ccd6,#9aa0ad);box-shadow:0 8px 14px rgba(0,0,0,.4)}
+.lap2 .rule{margin-top:10px;padding:6px 12px;border-radius:999px;font:700 11.5px var(--body);color:#ffe08a;background:rgba(255,207,106,.1);border:1px solid rgba(255,207,106,.35);text-align:center;word-break:keep-all}
+.ph2{position:relative;justify-self:center;height:100%;max-height:330px;aspect-ratio:9/16;max-width:100%;border-radius:30px;background:#0b0a14;border:4px solid #3a3752;box-shadow:0 14px 30px rgba(0,0,0,.5);overflow:hidden}
+.ph2 .wall{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 0%,#5c40dc,#241c55 55%,#120f26)}
+.ph2 .notch{position:absolute;left:50%;top:6px;width:34%;height:16px;margin-left:-17%;border-radius:10px;background:#000;z-index:3}
+.ph2 .clock{position:absolute;left:0;right:0;top:24px;text-align:center;font:400 28px var(--display);color:#fff;opacity:.9;z-index:1}
+.ph2 .stack{position:absolute;left:7px;right:7px;top:64px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.nt{position:relative;flex:none;border-radius:15px;background:rgba(255,255,255,.94);color:#26222f;padding:7px 8px;animation:nin .25s;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+@keyframes nin{from{opacity:0;transform:translateY(-12px) scale(.96)}}
+.nt .h{display:flex;align-items:center;gap:6px;font:700 10px var(--body);color:#6f6680}
+.nt .h i{width:16px;height:16px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:9px;background:#5c40dc;color:#fff}
+.nt .b{margin:3px 0 5px;font:700 11.5px/1.35 var(--body);word-break:keep-all}
+.nt .b u{text-decoration:none;padding:0 4px;border-radius:5px;background:#ece6ff}
+.nt.otp .b u.hit{background:#1fa98f;color:#fff}
+.nt .bt{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.nt .bt button{border:0;cursor:pointer;padding:6px 0;border-radius:9px;font:700 12px var(--body);color:#fff}
+.nt .no{background:#8a8199}.nt .yes{background:#3d7fe0}
+.nt .life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffb347;transform-origin:0 50%}
+.nt.out{animation:nout .3s forwards}@keyframes nout{to{opacity:0;transform:translateX(40px)}}
+.nt.okk{background:#d6f5e8}.nt.bad{background:#ffd9d4}
+@media (max-height:430px){.mgArt h2{font-size:23px}.mgArt .big{font-size:96px}.mgRes .badge{width:80px;height:80px;font-size:40px}.mapp{grid-template-columns:40px 140px 1fr}.mview2{padding:9px 13px 0}.msub{font-size:14.5px;margin:6px 0 4px}.mbd{font-size:12.5px;line-height:1.7}.lap2 .scr .num{font-size:38px}}
 `;
 
 const SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#5ef2b0" stroke="#1e8f6a" stroke-width="1.5"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#0f4d39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const EFFECT = { otp: '기회 +1', bio: '기회 +1', log: '시간 +10초', acl: '시간 +10초', enc: '힌트 1번', bak: '실패 한 번 다시' };
-const MATCH = { otp: true };
+const EFFECT = { otp: ['기회 +1', 'lives', 1], bio: ['기회 +1', 'lives', 1], log: ['시간 +10초', 'time', 10], acl: ['시간 +10초', 'time', 10], enc: ['힌트 1번', 'hint', 1], bak: ['실패 한 번 다시', 'bak', 1] };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
-export function runAccountGame(o) {
+export const ROUNDS = [
+  { icon: '📝', name: '포스트잇 수색', match: 'enc', time: 24,
+    rule: '사무실 책상에서 <b>비밀번호가 적힌 메모</b>만 찾아 떼어 내요. 키보드·달력·책 같은 물건은 <b>눌러서 들춰 볼 수 있어요.</b> 다른 메모를 떼면 기회가 줄어요.',
+    lesson: '비밀번호는 적어 두지 말고 비밀번호 관리 앱에 보관해요. 모니터, 키보드 밑, 달력 뒤는 가장 먼저 들키는 곳이에요.' },
+  { icon: '✉️', name: '가짜 메일 찾기', match: 'enc', time: 28,
+    rule: '메일에서 <b>수상한 곳을 눌러</b> 찾아요. 보낸 주소, 연결 주소, 재촉하는 말투를 살펴봐요. <b>진짜 메일</b>이면 아래 초록 버튼을 눌러요.',
+    lesson: '메일은 보낸 주소와 연결 주소부터 확인해요. 겁을 주며 서두르게 하거나 비밀번호를 묻는 메일은 의심해요.' },
+  { icon: '📲', name: '승인 요청 폭탄', match: 'otp', time: 24,
+    rule: '노트북 화면에 뜬 <b>번호와 같고, 경기 화성에서 온</b> 요청만 승인해요. 번호가 다르거나, 없거나, 낯선 곳에서 온 요청은 모두 거절해요.',
+    lesson: '내가 하지 않은 로그인 요청은 절대 승인하지 않아요. 번호 맞추기 방식이면 번호를 모르는 공격자는 통과하지 못해요.' },
+];
+
+export function runRound(idx, o) {
   const { bag, flags, diff, isPaused, onPause, sound, GEAR, gearIcon } = o;
+  const R = ROUNDS[idx];
   if (!document.getElementById('mgCss')) { const st = document.createElement('style'); st.id = 'mgCss'; st.textContent = CSS; document.head.appendChild(st); }
   const root = document.createElement('div'); root.id = 'mg'; document.body.appendChild(root);
-  root.innerHTML = `<div class="mgTop"><span class="tt">계정 지키기 훈련</span><span class="rd" id="mgRd">준비</span><span class="cnt" id="mgCnt"></span>
+  root.innerHTML = `<div class="mgTop"><span class="ic">${R.icon}</span><span class="tt"><small>계정 지키기 훈련 · ${idx + 1}/3</small><b>${R.name}</b></span><span class="cnt" id="mgCnt"></span>
     <div class="tbar" id="mgTb"><i></i></div><span class="tnum" id="mgTn"></span><div class="lives" id="mgLv"></div>
-    <button type="button" class="hint" id="mgHint" style="display:none">힌트</button><button type="button" id="mgPause">Ⅱ</button></div>
+    <button type="button" class="hint" id="mgHint" style="display:none">힌트</button><button type="button" id="mgPause" aria-label="일시정지">Ⅱ</button></div>
     <div class="mgBody" id="mgB"></div>`;
   requestAnimationFrame(() => root.classList.add('on'));
   const $ = id => root.querySelector('#' + id), B = $('mgB');
   $('mgPause').onclick = () => onPause && onPause();
-  ['mgTb', 'mgTn', 'mgLv'].forEach(id => $(id).style.visibility = 'hidden');
+  const hideHud = on => ['mgTb', 'mgTn', 'mgLv'].forEach(id => $(id).style.visibility = on ? 'hidden' : '');
+  hideHud(true);
 
-  let lives = 3, lost = 0, hints = 0, bakLeft = 0, extraT = 0, otpBoost = false;
-  const used = [];
-  const drawLives = () => { $('mgLv').innerHTML = Array.from({ length: Math.max(lives + lost, lives) }, (_, i) => SHIELD.replace('<svg', `<svg class="${i < lives ? '' : 'gone'}"`)).join(''); };
-  const msg = (b, span, ms = 1300) => new Promise(r => { const m = document.createElement('div'); m.className = 'mgMsg'; m.innerHTML = `<b>${b}</b>${span ? `<span>${span}</span>` : ''}`; B.appendChild(m); requestAnimationFrame(() => m.classList.add('on')); setTimeout(() => { m.classList.remove('on'); setTimeout(() => { m.remove(); r(); }, 250); }, ms); });
-  const tip = t => { let el = B.querySelector('.mgTip'); if (!el) { el = document.createElement('div'); el.className = 'mgTip'; B.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(tip.t); tip.t = setTimeout(() => el.classList.remove('on'), 1600); };
-  const hurt = (why) => { lives--; lost++; drawLives(); sound.play('alert'); if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
-    let f = B.querySelector('.mgFlash'); if (!f) { f = document.createElement('div'); f.className = 'mgFlash'; B.appendChild(f); } f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); if (why) tip(why); };
-  const setHintBtn = () => { const h = $('mgHint'); h.style.display = hints > 0 || h.dataset.used ? '' : 'none'; h.disabled = hints <= 0; h.textContent = hints > 0 ? `힌트 ${hints}` : '힌트 없음'; };
+  let lives = 3 + (diff === 'easy' ? 1 : 0), lost = 0, hints = 0, bak = 0, extraT = 0, otpBoost = false; const used = [];
+  const drawLives = () => { $('mgLv').innerHTML = Array.from({ length: lives + lost }, (_, i) => SHIELD.replace('<svg', `<svg class="${i < lives ? '' : 'gone'}"`)).join(''); };
+  const cnt = t => { const c = $('mgCnt'); c.textContent = t || ''; c.classList.toggle('on', !!t); };
+  const tip = (t, kind) => { let el = root.querySelector('.mgTip'); if (!el) { el = document.createElement('div'); B.appendChild(el); } el.textContent = t; el.className = 'mgTip on ' + (kind || ''); clearTimeout(tip.t); tip.t = setTimeout(() => el.classList.remove('on'), 1700); };
+  const hurt = why => { lives--; lost++; drawLives(); sound.play('alert'); if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+    let f = B.querySelector('.mgFlash'); if (!f) { f = document.createElement('div'); f.className = 'mgFlash'; B.appendChild(f); } f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); if (why) tip(why, 'bad'); };
+  const setHint = () => { const h = $('mgHint'); h.style.display = hints > 0 || h.dataset.had ? '' : 'none'; h.disabled = hints <= 0; h.textContent = hints > 0 ? `💡 힌트 ${hints}` : '힌트 없음'; };
+  const T0 = diff === 'easy' ? 5 : diff === 'hard' ? -4 : 0;
 
-  /* 라운드 타이머: 일시정지 중에는 멈춰요 */
-  function timer(sec, onEnd) {
-    let left = sec, last = performance.now(), dead = false; const tb = $('mgTb'), tn = $('mgTn');
-    ['mgTb', 'mgTn'].forEach(id => $(id).style.visibility = '');
-    const tick = now => { if (dead) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!isPaused()) left -= dt;
-      tb.querySelector('i').style.transform = `scaleX(${Math.max(0, left / sec)})`; tb.classList.toggle('low', left < 5); tn.textContent = Math.max(0, left).toFixed(0);
-      if (left <= 0) { dead = true; onEnd(); return; } requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-    return { stop() { dead = true; }, get left() { return left; }, add(s) { left += s; } };
-  }
-  /* 게임 시계(일시정지 반영) */
+  /* 일시정지를 반영하는 시계 · 타이머 */
   const clock = { t: 0, last: performance.now() };
   (function ck(now) { if (!root.isConnected) return; const dt = Math.min(0.1, (now - clock.last) / 1000); clock.last = now; if (!isPaused()) clock.t += dt; requestAnimationFrame(ck); })(performance.now());
   const after = (sec, fn) => { const at = clock.t + sec; const w = () => { if (!root.isConnected) return; if (clock.t >= at) fn(); else requestAnimationFrame(w); }; requestAnimationFrame(w); };
+  function timer(sec, onEnd) {
+    const start = clock.t; let dead = false; const tb = $('mgTb').querySelector('i'), tn = $('mgTn'); hideHud(false);
+    const tick = () => { if (dead || !root.isConnected) return; const left = sec - (clock.t - start);
+      tb.style.transform = `scaleX(${Math.max(0, left / sec)})`; $('mgTb').classList.toggle('low', left < 6); tn.textContent = Math.max(0, Math.ceil(left));
+      if (left <= 0) { dead = true; onEnd(); return; } requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    return { stop() { dead = true; }, get left() { return sec - (clock.t - start); } };
+  }
 
-  const T0 = diff === 'easy' ? 5 : diff === 'hard' ? -4 : 0;
-
-  /* ---------- 시작 화면: 장비 꺼내기 ---------- */
+  /* ---------- 준비 화면 ---------- */
   function prep() {
     return new Promise(res => {
-      const sel = new Set(), ids = [...new Set(bag)];
-      $('mgRd').textContent = '준비';
-      B.innerHTML = `<div class="mgPrep"><div><h2>계정 지키기 훈련</h2><p>오늘 겪은 일을 세 판으로 다시 막아 봐요. 잘할수록 오늘 밤 공격 피해가 줄어요.</p>
-        <div class="mgRounds"><div><i>1</i><span>포스트잇 수색<small>비밀번호가 적힌 메모만 찾아 떼어 내요</small></span></div>
-        <div><i>2</i><span>가짜 메일 찾기<small>수상한 곳을 눌러 찾아요. 진짜 메일도 섞여 있어요</small></span></div>
-        <div><i>3</i><span>승인 요청 폭탄<small>노트북 번호와 맞는 요청만 승인해요</small></span></div></div></div>
-        <div class="mgGear"><h3>보안 장비 꺼내기<small>최대 2개 · 쓰면 가방에서 사라져요</small></h3>
-        ${ids.length ? `<div class="mgGrid">${ids.map(id => `<button type="button" data-id="${id}"><img src="${gearIcon(id)}" alt=""><div><b>${GEAR[id].name}</b><span>${MATCH[id] ? EFFECT[id].replace('+1', '+2') : EFFECT[id]}</span></div>${MATCH[id] ? '<em>딱 맞아요 ×2</em>' : ''}</button>`).join('')}</div>` : '<div class="mgNone">가방에 보안 장비가 없어요. 장비 없이 도전해요.</div>'}
-        <button type="button" class="mgGo" id="mgGo">훈련 시작</button></div></div>`;
+      let sel = null; const ids = [...new Set(bag)];
+      B.innerHTML = `<div class="mgCard"><div class="mgArt"><span class="big">${R.icon}</span><small>ROUND ${idx + 1} / 3</small><h2>${R.name}</h2><p>${R.rule}</p></div>
+        <div class="mgSide"><h3>보안 장비 꺼내기<small>1개까지 · 쓰면 가방에서 사라져요</small></h3>
+        ${ids.length ? `<div class="mgGrid">${ids.map(id => { const m = R.match === id; const e = EFFECT[id]; return `<button type="button" data-id="${id}"><img src="${gearIcon(id)}" alt=""><div><b>${GEAR[id].name}</b><span>${m ? e[0].replace(/\d+/, n => n * 2) : e[0]}</span></div>${m ? '<em>딱 맞아요 ×2</em>' : ''}</button>`; }).join('')}</div>`
+          : '<div class="mgNone">가방에 보안 장비가 없어요. 장비 없이 도전해요.</div>'}
+        <button type="button" class="mgGo" id="mgGo">시작하기</button></div></div>`;
       const grid = B.querySelector('.mgGrid');
-      if (grid) grid.onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.id;
-        if (sel.has(id)) sel.delete(id); else { if (sel.size >= 2) { tip('장비는 2개까지 꺼낼 수 있어요'); sound.play('page'); return; } sel.add(id); }
-        b.classList.toggle('sel', sel.has(id)); sound.play('click'); };
+      if (grid) grid.onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.id; sel = sel === id ? null : id;
+        grid.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.dataset.id === sel)); sound.play('click'); };
       $('mgGo').onclick = () => { sound.play('go');
-        for (const id of sel) { used.push(id);
-          if (id === 'otp') { lives += 2; otpBoost = true; } if (id === 'bio') lives += 1;
-          if (id === 'log' || id === 'acl') extraT += 10; if (id === 'enc') hints += 1; if (id === 'bak') bakLeft += 1; }
-        if (diff === 'easy') lives += 1;
-        $('mgLv').style.visibility = ''; drawLives(); $('mgHint').dataset.used = hints ? '1' : ''; setHintBtn(); res(); };
+        if (sel) { used.push(sel); const [, kind, n] = EFFECT[sel], k = R.match === sel ? 2 : 1;
+          if (kind === 'lives') lives += n * k; if (kind === 'time') extraT += n * k; if (kind === 'hint') hints += n * k; if (kind === 'bak') bak += n * k; if (sel === 'otp' && idx === 2) otpBoost = true; }
+        $('mgLv').style.visibility = ''; drawLives(); $('mgHint').dataset.had = hints ? '1' : ''; setHint(); res(); };
     });
   }
 
   /* ---------- 1라운드: 포스트잇 수색 ---------- */
-  function round1() {
+  function playPostit() {
     return new Promise(res => {
-      const SPOTS = [ // [desk, left%, top%, rot, layer]  layer under = 키보드·패드 밑에 살짝 보여요
-        ['l', 66, 3, -6, 'top'], ['l', 20, 8, 4, 'top'], ['l', 40, 60, 8, 'under'], ['l', 74, 63, -4, 'under'], ['l', 4, 36, -8, 'top'], ['l', 80, 30, 6, 'top'], ['l', 8, 78, 5, 'top'], ['l', 72, 82, -10, 'top'],
-        ['r', 66, 3, 5, 'top'], ['r', 20, 8, -4, 'top'], ['r', 40, 60, -8, 'under'], ['r', 74, 63, 4, 'under'], ['r', 4, 36, 7, 'top'], ['r', 80, 30, -6, 'top'], ['r', 8, 78, -5, 'top'], ['r', 72, 82, 9, 'top'],
-        ['w', 22, 34, -3, 'top'], ['w', 70, 34, 4, 'top'],
-      ];
-      const PW = shuffle(['PW: Loop!2026', '비번 kim0315', 'admin / 1234', 'VPN shin#0907', '인트라넷 qwer!', '메일 비번 sky77', '와이파이 loop5G!!', '서버 root99']);
-      const DECOY = shuffle(['점심 김밥', '3시 회의', '택배 수령', '우유 사기', '보고서 금요일까지', '화이팅 ☺', '회의실 B', '생일 케이크']);
-      const nPw = 5 + (flags.share ? 1 : 0), nDe = 4;
-      const notes = [...PW.slice(0, nPw).map(t => ({ t, pw: true })), ...(flags.share ? [] : []), ...DECOY.slice(0, nDe).map(t => ({ t, pw: false }))];
-      if (flags.share) notes[0].t = '팀장님 계정 PW Hong!77';
-      const spots = shuffle(SPOTS).slice(0, notes.length), colors = ['y', 'p', 'm', 'b'];
-      B.innerHTML = `<div class="office"><div class="board"></div>
-        ${['l', 'r'].map(d => `<div class="desk ${d}" data-d="${d}"><div class="mon"></div><div class="cal"></div><div class="plant"></div><div class="kbd"></div><div class="pad"></div><div class="mouse"></div><div class="mug"></div><div class="drawer"></div></div>`).join('')}</div>`;
-      const office = B.querySelector('.office');
-      let found = 0; const all = [];
-      notes.forEach((n, i) => { const [d, x, y, r, layer] = spots[i]; const el = document.createElement('button'); el.type = 'button';
-        el.className = `note ${pick(colors)} ${layer}`; el.textContent = n.t; el.style.left = x + '%'; el.style.top = y + '%'; el.style.transform = `rotate(${r}deg)`;
-        if (d === 'w') { el.style.top = (y * 0.3) + '%'; el.style.width = '6.5%'; office.appendChild(el); el.style.left = x + '%'; el.style.top = '2.2%'; el.style.fontSize = '7px'; }
-        else office.querySelector(`.desk[data-d="${d}"]`).appendChild(el);
-        el.onclick = () => { if (el.classList.contains('gone') || done) return;
-          if (n.pw) { el.classList.add('gone'); found++; sound.play('store'); if (navigator.vibrate) navigator.vibrate(10); $('mgCnt').textContent = `찾은 메모 ${found}/${nPw}`; if (found >= nPw) finish(true); }
-          else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); hurt('비밀번호가 아닌 메모예요'); if (lives <= 0) finish(false); } };
-        n.el = el; all.push(n); });
-      $('mgCnt').textContent = `찾은 메모 0/${nPw}`;
-      let done = false; const tm = timer(20 + extraT + T0, () => finish(false));
-      $('mgHint').onclick = () => { if (hints <= 0 || done) return; const left = all.filter(n => n.pw && !n.el.classList.contains('gone')); if (!left.length) return; hints--; setHintBtn(); const el = pick(left).el; el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); sound.play('notify'); };
-      function finish(ok) { if (done) return; done = true; tm.stop(); $('mgCnt').textContent = ''; res({ ok, found, total: nPw }); }
+      B.innerHTML = `<div class="desk2">
+        <div class="o cork"></div><div class="o plant2"></div>
+        <div class="o mon2"><div class="scr"><b>LOOPLAB</b><i></i><i class="d"></i></div></div>
+        <div class="o mug2"></div>
+        <div class="o lift kbd2" data-k="kbd">${'<span></span>'.repeat(42)}</div>
+        <div class="o lift pad2" data-k="pad"></div>
+        <div class="o lift books" data-k="books"><i></i><i></i><i></i><i></i></div>
+        <div class="o lift cal2" data-k="cal">12</div>
+        <div class="o lift note2" data-k="note"></div>
+        <div class="o lift phone2" data-k="phone"></div>
+        <div class="o lift drawer2" data-k="drawer"></div></div>`;
+      const desk = B.querySelector('.desk2');
+      /* 보이는 자리 / 들춰야 보이는 자리 [자리, left%, top%, 회전, 압정] */
+      const OPEN = [['cork', 4, 9, -5, 1], ['cork', 15, 12, 6, 1], ['cork', 8, 26, 3, 1], ['mon', 33, 5, -8], ['mon', 59, 40, 7], ['desk', 21, 50, -6], ['desk', 58, 87, 5], ['desk', 74, 42, -4]];
+      const HID = [['kbd', 44, 68, 4], ['pad', 73, 68, -6], ['books', 86, 14, 5], ['cal', 72, 15, -3], ['note', 6, 60, 6], ['phone', 87, 61, -5], ['drawer', 45, 84, 3]];
+      const PW = shuffle(['PW: Loop!2026', '비번 kim0315', 'admin / 1234', 'VPN shin#0907', '인트라넷 qwer!', '메일 sky77!!', '와이파이 loop5G', '서버 root99']);
+      const DEC = shuffle(['점심 김밥', '3시 회의', '택배 수령', '우유 사기', '보고서 금요일까지', '화이팅 ☺', '회의실 B', '케이크 주문']);
+      const nPw = 5 + (flags.share ? 1 : 0);
+      const hidSpots = shuffle(HID), openSpots = shuffle(OPEN), notes = [];
+      /* 비밀번호 메모 3개는 물건 밑에, 나머지는 보이는 곳에 · 다른 메모 2개도 물건 밑에 섞어요 */
+      PW.slice(0, nPw).forEach((t, i) => notes.push({ t: flags.share && i === 0 ? '팀장님 계정 Hong!77' : t, pw: true, spot: i < 3 ? hidSpots.pop() : openSpots.pop() }));
+      DEC.slice(0, 4).forEach((t, i) => notes.push({ t, pw: false, spot: i < 2 ? hidSpots.pop() : openSpots.pop() }));
+      const colors = ['y', 'p', 'm', 'b'];
+      let found = 0, done = false;
+      notes.forEach(n => { const [k, x, y, r, pin] = n.spot; const el = document.createElement('button'); el.type = 'button';
+        const hid = !['cork', 'mon', 'desk'].includes(k);
+        el.className = `pn ${pick(colors)}${pin ? ' pin' : ''}${hid ? ' hid' : ''}`; el.textContent = n.t;
+        el.style.left = x + '%'; el.style.top = y + '%'; el.style.transform = `rotate(${r}deg)`; if (k === 'mon') el.style.zIndex = 7;
+        desk.appendChild(el); n.el = el; n.hidK = hid ? k : null;
+        el.onclick = () => { if (done || el.classList.contains('gone')) return;
+          if (n.pw) { el.classList.add('gone'); found++; sound.play('store'); if (navigator.vibrate) navigator.vibrate(10); cnt(`🔑 ${found} / ${nPw}`); if (found >= nPw) finish(true); }
+          else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); hurt('비밀번호가 아닌 메모예요'); if (lives <= 0) finish(false); } }; });
+      desk.querySelectorAll('.lift').forEach(l => l.onclick = () => { if (done) return; l.classList.toggle('up'); sound.play(l.classList.contains('up') ? 'page' : 'click'); });
+      cnt(`🔑 0 / ${nPw}`);
+      tip('물건을 눌러 들춰 보세요', 'good');
+      const tm = timer(R.time + extraT + T0, () => finish(false));
+      $('mgHint').onclick = () => { if (hints <= 0 || done) return; const left = notes.filter(n => n.pw && !n.el.classList.contains('gone')); if (!left.length) return; hints--; setHint(); sound.play('notify');
+        const n = left.find(n => n.hidK) || left[0]; const lift = n.hidK && desk.querySelector(`.lift[data-k="${n.hidK}"]`); const el = lift && !lift.classList.contains('up') ? lift : n.el;
+        el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); };
+      function finish(ok) { if (done) return; done = true; tm.stop(); res({ ok, stat: `찾은 메모 ${found}/${nPw}` }); }
     });
   }
 
-  /* ---------- 2라운드: 가짜 메일 찾기 ---------- */
+  /* ---------- 2라운드: 가짜 메일 ---------- */
   const MAILS = {
-    fake1: { from: '인사팀 <hr@1ooplab.co.kr>', fromSus: '보낸 주소에 숫자 1이 섞였어요 (looplab → 1ooplab)', sub: '[긴급] 12월 급여 명세서 확인',
+    fake1: { av: '인', avc: '#e05a4a', name: '인사팀', addr: 'hr@1ooplab.co.kr', addrWhy: '보낸 주소에 숫자 1이 섞였어요 (looplab → 1ooplab)', time: '오전 9:41', tag: '긴급', sub: '12월 급여 명세서 확인',
       body: [['안녕하세요, 인사팀입니다.'], ['12월 급여 명세서가 발송되었습니다.'], ['오늘 18시까지 확인하지 않으면 급여 지급이 보류됩니다.', '겁을 주며 서두르게 만들어요'],
-        ['<span class="btn">급여 명세서 보기</span><span class="url">연결 주소: looplab-pay.xyz/login</span>', '회사 주소가 아닌 곳으로 연결돼요'], ['인사팀 강차단 드림']] },
-    fake2: { from: 'IT 지원팀 <it-help@looplab-support.com>', fromSus: '회사 주소(looplab.co.kr)가 아니에요', sub: '계정 보안 점검 안내',
+        ['<span class="cta">급여 명세서 보기</span><br><span class="link">🔗 looplab-pay.xyz/login</span>', '회사 주소가 아닌 곳으로 연결돼요'], ['인사팀 강차단 드림']] },
+    fake2: { av: 'IT', avc: '#3d7fe0', name: 'IT 지원팀', addr: 'it-help@looplab-support.com', addrWhy: '회사 주소(looplab.co.kr)가 아니에요', time: '오전 10:05', sub: '계정 보안 점검 안내',
       body: [['안녕하세요, IT 지원팀입니다.'], ['보안 점검을 위해 현재 비밀번호를 적어 회신해 주세요.', '비밀번호를 묻는 회사 메일은 없어요'],
-        ['<span class="att">📎 점검양식.pdf.exe</span>', '문서처럼 보이는 실행 파일이에요'], ['IT 지원팀 드림']] },
-    real: { from: '인사팀 <hr@looplab.co.kr>', sub: '12월 급여 명세서 안내',
-      body: [['안녕하세요, 인사팀입니다.'], ['12월 급여 명세서는 사내 인트라넷 [급여] 메뉴에서 확인할 수 있어요.'], ['링크는 따로 보내지 않아요.'], ['인사팀 강차단 드림']] },
+        ['<span class="att"><i>EXE</i>점검양식.pdf.exe</span>', '문서처럼 보이는 실행 파일이에요'], ['IT 지원팀 드림']] },
+    real: { av: '인', avc: '#2fa36b', name: '인사팀', addr: 'hr@looplab.co.kr', time: '오전 10:12', sub: '12월 급여 명세서 안내',
+      body: [['안녕하세요, 인사팀입니다.'], ['12월 급여 명세서는 사내 인트라넷 [급여] 메뉴에서 확인할 수 있어요.'], ['메일로 링크는 따로 보내지 않아요.'], ['인사팀 강차단 드림']] },
   };
-  function round2() {
+  function playMail() {
     return new Promise(res => {
-      const order = ['fake1', Math.random() < 0.5 ? 'real' : 'fake2']; let idx = 0, done = false, mailsOk = 0;
-      const tm = timer(26 + extraT + T0, () => finish(false));
+      const order = ['fake1', Math.random() < 0.5 ? 'real' : 'fake2']; let idxM = 0, done = false, ok = 0;
+      const tm = timer(R.time + extraT + T0, () => finish(false));
       function show() {
-        const k = order[idx], M = MAILS[k], segs = [];
-        const seg = (html, sus) => { segs.push({ sus }); return `<span class="seg" data-i="${segs.length - 1}">${html}</span>`; };
-        const head = `<div class="hd"><div class="row">보낸 사람 ${seg(M.from.replace(/</g, '&lt;').replace(/>/g, '&gt;'), M.fromSus)}</div><div class="row">받는 사람 <span>전 직원</span></div><div class="sub">${seg(M.sub)}</div></div>`;
-        const body = `<div class="mbody">${M.body.map(([h, sus]) => `<div>${seg(h, sus)}</div>`).join('')}</div>`;
-        const need = segs.filter(s => s.sus).length;
-        B.innerHTML = `<div class="mail"><div class="inbox"><div class="${idx === 0 ? 'cur' : ''}"><b>${MAILS[order[0]].sub}</b>${MAILS[order[0]].from.split('<')[0]}</div><div class="${idx === 1 ? 'cur' : ''}"><b>${MAILS[order[1]].sub}</b>${MAILS[order[1]].from.split('<')[0]}</div><div>주간 회의록 공유</div><div>사내 동호회 안내</div></div>
-          <div class="mview">${head}${body}<button type="button" class="realBtn">수상한 곳 없음 · 진짜 메일이에요</button><div class="why2"></div></div></div>`;
-        let got = 0; $('mgCnt').textContent = `메일 ${idx + 1}/2`;
-        const view = B.querySelector('.mview');
+        const k = order[idxM], M = MAILS[k], segs = [];
+        const seg = (html, why) => { segs.push({ why }); return `<span class="seg" data-i="${segs.length - 1}">${html}</span>`; };
+        const list = order.map((kk, j) => { const m = MAILS[kk]; return `<div class="mi${j === idxM ? ' cur' : ''}"><span class="av" style="background:${m.avc}">${m.av}</span><div><b>${m.tag ? '[' + m.tag + '] ' : ''}${m.sub}</b><span>${m.name} · ${m.time}</span></div></div>`; }).join('')
+          + `<div class="mi dim"><span class="av" style="background:#8a8199">기</span><div><b>주간 회의록 공유</b><span>기획팀 · 어제</span></div></div><div class="mi dim"><span class="av" style="background:#e3a35b">총</span><div><b>사내 동호회 안내</b><span>총무팀 · 어제</span></div></div>`;
+        B.innerHTML = `<div class="mapp"><div class="mrail"><i class="on">📥</i><i>⭐</i><i>📤</i><i>🗑️</i></div><div class="mlist"><div class="hd">받은편지함</div>${list}</div>
+          <div class="mview2"><div class="mh"><span class="av" style="background:${M.avc}">${M.av}</span><div class="who"><b>${M.name}</b>${seg('&lt;' + esc(M.addr) + '&gt;', M.addrWhy)}<br>받는 사람: 전 직원</div><time>${M.time}</time></div>
+          <div class="msub">${M.tag ? `<span class="tag">${M.tag}</span>` : ''}${seg(M.sub)}</div>
+          <div class="mbd">${M.body.map(([h, why]) => `<div>${seg(h, why)}</div>`).join('')}</div>
+          <div class="whyList"></div><div class="mbar"><span>↩ 답장</span><span>↪ 전달</span><button type="button" class="realBtn">✓ 수상한 곳 없음 · 진짜 메일</button></div></div></div>`;
+        const need = segs.filter(s => s.why).length; let got = 0; cnt(`✉️ 메일 ${idxM + 1} / 2${need ? ` · 수상한 곳 0/${need}` : ''}`);
+        const view = B.querySelector('.mview2');
         view.onclick = e => { if (done) return; const el = e.target.closest('.seg'); if (!el || el.classList.contains('found')) return; const s = segs[+el.dataset.i];
-          if (s.sus) { el.classList.add('found'); got++; sound.play('store'); const w = document.createElement('span'); w.textContent = s.sus; view.querySelector('.why2').appendChild(w);
-            if (got >= need) { mailsOk++; next(); } }
+          if (s.why) { el.classList.add('found'); got++; sound.play('store'); el.insertAdjacentHTML('beforeend', `<span class="num">${got}</span>`); view.querySelector('.whyList').insertAdjacentHTML('beforeend', `<span><i>${got}</i>${s.why}</span>`);
+            cnt(`✉️ 메일 ${idxM + 1} / 2 · 수상한 곳 ${got}/${need}`); if (got >= need) { ok++; tip('수상한 곳을 모두 찾았어요', 'good'); next(); } }
           else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); hurt(k === 'real' ? '이 부분은 정상이에요' : '여기는 수상한 곳이 아니에요'); if (lives <= 0) finish(false); } };
         view.querySelector('.realBtn').onclick = e => { e.stopPropagation(); if (done) return;
-          if (k === 'real') { sound.play('done'); mailsOk++; tip('맞아요, 진짜 메일이에요'); next(); }
-          else hurt('수상한 곳이 아직 남아 있어요'), lives <= 0 && finish(false); };
-        $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHintBtn(); sound.play('notify');
-          if (k === 'real') { const b = view.querySelector('.realBtn'); b.classList.remove('glow'); void b.offsetWidth; b.classList.add('glow'); return; }
-          const left = [...view.querySelectorAll('.seg')].filter(el => segs[+el.dataset.i].sus && !el.classList.contains('found')); if (left.length) { const el = left[0]; el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); } };
+          if (k === 'real') { sound.play('done'); ok++; tip('맞아요, 진짜 메일이에요', 'good'); view.querySelectorAll('.seg').forEach(s => s.classList.add('okk')); next(); }
+          else { hurt('수상한 곳이 아직 남아 있어요'); if (lives <= 0) finish(false); } };
+        $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHint(); sound.play('notify');
+          const tgt = k === 'real' ? view.querySelector('.realBtn') : [...view.querySelectorAll('.seg')].find(el => segs[+el.dataset.i].why && !el.classList.contains('found'));
+          if (tgt) { tgt.classList.remove('glow'); void tgt.offsetWidth; tgt.classList.add('glow'); } };
       }
-      function next() { idx++; if (idx >= order.length) return setTimeout(() => finish(true), 700); setTimeout(() => { if (!done) show(); }, 900); }
-      function finish(ok) { if (done) return; done = true; tm.stop(); $('mgCnt').textContent = ''; res({ ok, found: mailsOk, total: 2 }); }
+      function next() { idxM++; if (idxM >= order.length) return after(1.1, () => finish(true)); after(1.3, () => { if (!done) show(); }); }
+      function finish(okk) { if (done) return; done = true; tm.stop(); res({ ok: okk, stat: `해결한 메일 ${ok}/2` }); }
       show();
     });
   }
 
   /* ---------- 3라운드: 승인 요청 폭탄 ---------- */
-  function round3() {
+  function playMfa() {
     return new Promise(res => {
-      B.innerHTML = `<div class="mfa"><div class="lap"><small>홍 팀장 노트북</small><div class="num idle" id="mgNum">대기 중</div><div class="st" id="mgSt">지금은 로그인하지 않았어요</div>
-        <div class="rule">노트북 번호와 같은 번호 · 같은 장소 요청만 승인!<br>나머지는 모두 거절해요.</div></div>
-        <div class="phone" id="mgPh"><div class="ph">홍 팀장 휴대폰 · 로그인 승인 요청</div></div></div>`;
-      const ph = $('mgPh'), dur = 22 + extraT + T0, fast = flags.approve ? 0.8 : 1;
-      let curNum = null, done = false, okReal = 0, realN = 0, wrong = 0, miss = 0;
-      const reals = [0.18, 0.5, 0.8].map(f => f * dur);
+      B.innerHTML = `<div class="mfa2"><div class="lap2"><div class="lid"><div class="scr"><span class="logo">LOOPLAB 로그인</span><small>홍 팀장 노트북</small><div class="num idle" id="mgNum">로그인 대기 중</div><div class="st" id="mgSt">지금은 로그인하지 않았어요</div></div></div><div class="base"></div>
+        <div class="rule">노트북 번호와 같고 · 경기 화성에서 온 요청만 승인</div></div>
+        <div class="ph2"><div class="wall"></div><div class="notch"></div><div class="clock">03:12</div><div class="stack" id="mgPh"></div></div></div>`;
+      const ph = $('mgPh'), dur = R.time + extraT + T0, fast = flags.approve ? 0.8 : 1;
+      let curNum = null, done = false, okReal = 0, wrong = 0;
       const tm = timer(dur, () => finish());
-      const PLACES = ['경기 화성', '경기 화성', '서울 강남'], FAR = ['러시아 모스크바', '브라질 상파울루', '미국 오하이오', '베트남 하노이'];
+      const FAR = ['러시아 모스크바', '브라질 상파울루', '미국 오하이오', '베트남 하노이'], NEAR = ['경기 화성', '서울 강남'];
       const rnd2 = () => String(10 + Math.floor(Math.random() * 90));
+      cnt('✅ 진짜 로그인 0 / 3');
       function spawn(real) {
-        let num, place, time = '방금', kind = 'num';
+        if (done || !ph.isConnected) return;
+        let num, place, kind = 'num';
         if (real) { num = curNum; place = '경기 화성'; }
-        else { const r = Math.random(); if (r < 0.35) { num = curNum && Math.random() < 0.3 ? curNum : rnd2(); place = pick(FAR); time = pick(['새벽 3:12', '방금']); }
-          else if (r < 0.7) { do num = rnd2(); while (num === curNum); place = pick(PLACES); }
-          else { kind = 'none'; place = pick([...PLACES, ...FAR]); } }
-        if (!ph.isConnected) return;
-        const el = document.createElement('div'); el.className = 'notif' + (otpBoost ? ' otp' : '');
-        el.innerHTML = `<b>🔐 루프랩 로그인 요청</b><span>${kind === 'none' ? '<span class="n">번호 없음</span> · 승인하시겠어요?' : `번호 <span class="n">${num}</span> · ${place} · ${time}`}</span>
+        else { const r = Math.random();
+          if (r < 0.35) { num = curNum && Math.random() < 0.35 ? curNum : rnd2(); place = pick(FAR); }
+          else if (r < 0.72) { do num = rnd2(); while (num === curNum); place = pick(NEAR); }
+          else { kind = 'none'; place = pick([...NEAR, ...FAR]); } }
+        const el = document.createElement('div'); el.className = 'nt' + (otpBoost ? ' otp' : '');
+        el.innerHTML = `<div class="h"><i>🔐</i>루프랩 · 지금</div><div class="b">${kind === 'none' ? '로그인을 승인할까요? <u>번호 없음</u>' : `번호 <u>${num}</u> · ${place}`}</div>
           <div class="bt"><button type="button" class="no">거절</button><button type="button" class="yes">승인</button></div><i class="life"></i>`;
-        if (otpBoost && kind === 'num' && num === curNum && place === '경기 화성') el.querySelector('.n').classList.add('hit');
-        const good = real; let handled = false;
-        ph.insertBefore(el, ph.children[1] || null); while (ph.querySelectorAll('.notif').length > 4) ph.lastElementChild.remove();
-        const life = 3.6, born = clock.t; const lf = el.querySelector('.life');
-        (function an() { if (handled || !el.isConnected) return; const k = 1 - (clock.t - born) / life; lf.style.transform = `scaleX(${Math.max(0, k)})`; if (k <= 0) { handled = true; if (good) { miss++; tip('진짜 로그인을 놓쳤어요'); } el.classList.add('out'); setTimeout(() => el.remove(), 300); return; } requestAnimationFrame(an); })();
+        if (otpBoost && kind === 'num' && num === curNum && place === '경기 화성') el.querySelector('u').classList.add('hit');
+        ph.prepend(el); while (ph.children.length > 4) ph.lastElementChild.remove();
+        let handled = false; const life = 3.8, born = clock.t, lf = el.querySelector('.life');
+        (function an() { if (handled || !el.isConnected) return; const k = 1 - (clock.t - born) / life; lf.style.transform = `scaleX(${Math.max(0, k)})`;
+          if (k <= 0) { handled = true; if (real) tip('진짜 로그인을 놓쳤어요', 'bad'); el.classList.add('out'); setTimeout(() => el.remove(), 300); return; } requestAnimationFrame(an); })();
+        const close = () => setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 300);
         el.querySelector('.yes').onclick = () => { if (handled || done) return; handled = true;
-          if (good) { okReal++; el.classList.add('okk'); sound.play('done'); } else { wrong++; el.classList.add('bad'); hurt('공격자 요청을 승인했어요!'); if (lives <= 0) finish(); }
-          setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 350); };
+          if (real) { okReal++; el.classList.add('okk'); sound.play('done'); cnt(`✅ 진짜 로그인 ${okReal} / 3`); } else { wrong++; el.classList.add('bad'); hurt('공격자 요청을 승인했어요!'); if (lives <= 0) finish(); } close(); };
         el.querySelector('.no').onclick = () => { if (handled || done) return; handled = true;
-          if (good) { miss++; tip('내 로그인이었어요. 번호가 같았어요'); sound.play('page'); } else { sound.play('click'); el.classList.add('okk'); }
-          setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 250); };
+          if (real) { tip('내 로그인이었어요. 번호가 같았어요', 'bad'); sound.play('page'); } else { sound.play('click'); el.classList.add('okk'); } close(); };
       }
-      function loopFake() { if (done) return; spawn(false); const elapsed = dur - tm.left; const gap = Math.max(0.75, (1.5 - elapsed / dur * 0.7) * fast); after(gap, loopFake); }
-      after(0.8, loopFake);
-      reals.forEach(at => after(at, () => { if (done) return; realN++; curNum = rnd2(); $('mgNum').textContent = curNum; $('mgNum').classList.remove('idle'); $('mgSt').textContent = '로그인 중… 휴대폰에서 이 번호를 확인하세요'; sound.play('notify');
-        after(0.5, () => !done && spawn(true)); after(3.9, () => { if (done) return; curNum = null; $('mgNum').textContent = '대기 중'; $('mgNum').classList.add('idle'); $('mgSt').textContent = '지금은 로그인하지 않았어요'; }); }));
-      function finish() { if (done) return; done = true; tm.stop(); $('mgCnt').textContent = ''; res({ ok: lives > 0 && wrong === 0 && okReal >= 2, found: okReal, total: 3, wrong }); }
+      (function loopFake() { if (done) return; spawn(false); const k = 1 - Math.max(0, tm.left) / dur; after(Math.max(0.7, (1.45 - k * 0.65) * fast), loopFake); })();
+      [0.16, 0.48, 0.78].forEach(f => after(f * dur, () => { if (done) return; curNum = rnd2();
+        $('mgNum').textContent = curNum; $('mgNum').classList.remove('idle'); $('mgSt').textContent = '로그인 중… 휴대폰에서 이 번호를 확인하세요'; sound.play('notify');
+        after(0.5, () => spawn(true)); after(4.2, () => { if (done) return; curNum = null; $('mgNum').textContent = '로그인 대기 중'; $('mgNum').classList.add('idle'); $('mgSt').textContent = '지금은 로그인하지 않았어요'; }); }));
+      function finish() { if (done) return; done = true; tm.stop(); res({ ok: lives > 0 && wrong === 0 && okReal >= 2, stat: `진짜 로그인 승인 ${okReal}/3 · 잘못 승인 ${wrong}` }); }
     });
   }
 
-  /* ---------- 진행 ---------- */
-  const ROUNDS = [
-    { name: '포스트잇 수색', rule: '비밀번호가 적힌 메모만 눌러 떼어 내요', fn: round1, lesson: '비밀번호는 적어 두지 말고 비밀번호 관리 앱에 보관해요.' },
-    { name: '가짜 메일 찾기', rule: '수상한 곳을 눌러 찾아요. 진짜 메일이면 아래 버튼!', fn: round2, lesson: '보낸 주소, 연결 주소, 재촉하는 말투를 먼저 확인해요.' },
-    { name: '승인 요청 폭탄', rule: '노트북 번호와 같은 요청만 승인, 나머지는 거절', fn: round3, lesson: '내가 하지 않은 로그인 요청은 절대 승인하지 않아요.' },
-  ];
+  const PLAY = [playPostit, playMail, playMfa];
   return (async () => {
     await prep();
-    const results = [];
-    for (let i = 0; i < ROUNDS.length; i++) {
-      const R = ROUNDS[i]; $('mgRd').textContent = `${i + 1}/3 ${R.name}`;
-      if (lives <= 0) { results.push({ ok: false, skipped: true }); continue; }
-      B.innerHTML = ''; await msg(`${i + 1}라운드 · ${R.name}`, R.rule, 1700);
-      let livesAtStart = lives, lostAtStart = lost, r = await R.fn();
-      if (!r.ok && bakLeft > 0) { bakLeft--; await msg('백업으로 다시!', '분리 백업 드라이브로 이 라운드를 처음부터 다시 해요', 1500); lives = livesAtStart; lost = lostAtStart; drawLives(); r = await R.fn(); r.retried = true; }
-      results.push(r); sound.play(r.ok ? 'done' : 'page'); await msg(r.ok ? '성공!' : (lives <= 0 ? '기회를 다 썼어요' : '시간 초과'), r.ok ? '' : R.lesson, 1200);
-    }
-    const cleared = results.filter(r => r.ok).length;
-    const grade = cleared === 3 && lost === 0 ? 'S' : cleared === 3 ? 'A' : cleared === 2 ? 'B' : 'C';
-    const G = { S: '#5ef2b0', A: '#9ff5e4', B: '#ffcf6a', C: '#ff8a7a' }[grade];
-    ['mgTb', 'mgTn'].forEach(id => $(id).style.visibility = 'hidden'); $('mgRd').textContent = '결과'; $('mgHint').style.display = 'none';
-    sound.play(grade === 'C' ? 'page' : 'done');
+    B.innerHTML = '';
+    let r = await PLAY[idx](), retried = false;
+    if (!r.ok && bak > 0) { bak--; retried = true; sound.play('notify'); await wait(900); lives = Math.max(lives, 3); lost = 0; drawLives(); cnt(''); B.innerHTML = ''; tip('분리 백업으로 처음부터 다시!', 'good'); r = await PLAY[idx](); }
+    hideHud(true); cnt(''); $('mgHint').style.display = 'none';
+    const ok = r.ok, G = ok ? '#5ef2b0' : '#ff8a7a';
+    sound.play(ok ? 'done' : 'page');
     await new Promise(res => {
-      B.innerHTML = `<div class="mgRes"><div class="grade" style="--g:${G}">${grade}</div><div><h2>${grade === 'S' ? '완벽하게 지켰어요!' : grade === 'A' ? '모두 막아 냈어요' : grade === 'B' ? '절반 넘게 막았어요' : '조금 더 연습이 필요해요'}</h2>
-        <div class="rr">${ROUNDS.map((R, i) => `<div><i style="color:${results[i].ok ? '#5ef2b0' : '#ff8a7a'}">${results[i].ok ? '성공' : '실패'}</i><span><b>${R.name}</b> · ${R.lesson}</span></div>`).join('')}</div>
-        <p class="nt">${grade === 'S' || grade === 'A' ? '오늘 밤 공격 피해가 줄어요.' : grade === 'B' ? '오늘 밤 공격 피해는 그대로예요.' : '오늘 밤 공격 피해가 조금 커져요.'}${used.length ? ' · 쓴 장비: ' + used.map(id => GEAR[id].name).join(', ') : ''}</p>
-        <button type="button" class="mgGo" id="mgEnd">벙커로 돌아가기</button></div></div>`;
+      B.innerHTML = `<div class="mgCard mgRes"><div class="mgArt"><span class="big">${R.icon}</span><small>ROUND ${idx + 1} / 3 · 결과</small>
+          <div class="row"><div class="badge" style="--g:${G}">${ok ? '✓' : '✗'}</div><div><h2 style="margin:0">${ok ? '성공!' : lives <= 0 ? '기회를 다 썼어요' : '시간 초과'}</h2>
+          <div class="mgStat"><i>${r.stat}</i><i>잃은 기회 ${lost}</i>${retried ? '<i>백업으로 다시 함</i>' : ''}${used.length ? `<i>쓴 장비 · ${GEAR[used[0]].name}</i>` : ''}</div></div></div></div>
+        <div class="mgSide"><h3>기억할 것</h3><div class="mgLesson" style="--g:${G}">${R.lesson}</div>
+          <p style="margin:10px 0 0;font:600 12px/1.6 var(--body);color:#ffe08a;word-break:keep-all">${ok ? '잘 막을수록 오늘 밤 공격 피해가 줄어요.' : '놓친 만큼 오늘 밤 공격이 더 아플 수 있어요.'}</p>
+          <button type="button" class="mgGo" id="mgEnd">계속</button></div></div>`;
       $('mgEnd').onclick = () => { sound.play('click'); res(); };
     });
     root.classList.remove('on'); await wait(350); root.remove();
-    return { grade, cleared, used, lost };
+    return { ok, used, lost, retried };
   })();
 }
