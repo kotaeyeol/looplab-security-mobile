@@ -435,7 +435,10 @@ function show(){const st=OPEN[i],bg=$('ibg');$('iprog').style.width=(i/(OPEN.len
     type($('itx'),st.text,!sys,()=>$('inext').classList.add('on'));}}
 function next(){if(ended)return;if(finishType){finishType();return;}i++;if(i>=OPEN.length)return end();sound.play('page');show();}
 function end(){if(ended)return;ended=true;clearInterval(typing);sound.play('click');try{localStorage.setItem('looplab.mobile.introSeen','1');}catch(e){}
-  $('intro').style.transition='opacity .4s';$('intro').style.opacity='0';setTimeout(()=>window.goPlay(),380);}
+  /* 메뉴가 다시 비치지 않도록 인트로 위를 까맣게 덮은 채로 게임 화면으로 이동 */
+  const cv=document.createElement('div');cv.style.cssText='position:fixed;inset:0;z-index:60;background:#120f26;opacity:0;transition:opacity .35s';document.body.appendChild(cv);
+  requestAnimationFrame(()=>{cv.style.opacity='1';});setTimeout(()=>window.goPlay(),380);}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 window.playIntro=()=>{wake();i=0;ended=false;$('intro').classList.add('on');show();};
 $('intro').addEventListener('click',e=>{if(e.target.id==='iskip')return;next();});
 $('iskip').addEventListener('click',e=>{e.stopPropagation();end();});
