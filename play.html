@@ -246,6 +246,18 @@ body.talk #joyZone,body.talk #joyHint,body.talk .br,body.talk #quest{opacity:0;p
 #itemPop button{margin-top:8px;width:100%;border:0;cursor:pointer;padding:8px;border-radius:11px;font:400 15px var(--display);color:#fff;background:linear-gradient(180deg,#3fc9a8,#249a80);box-shadow:0 4px 12px rgba(31,191,169,.35)}
 #itemPop button.trap{background:linear-gradient(180deg,#ff8a5a,#d9542f)}
 #itemPop button:disabled{background:rgba(255,255,255,.1);box-shadow:none;color:#9d96b8}
+
+#pauseM{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(8,6,22,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+#pauseM.on{opacity:1;pointer-events:auto}
+#pauseM .gc{width:min(340px,calc(100vw - 40px));text-align:center;--v:#b39cff}
+#pauseM h2{margin:2px 0 2px;font:400 26px var(--display);color:#fff;letter-spacing:.02em}
+#pTime{margin:0 0 12px;font:600 12px var(--body);color:#bdb6d6}
+.pbtns{display:grid;gap:7px}
+.pbtns button{border:1.5px solid rgba(179,156,255,.5);cursor:pointer;padding:10px;border-radius:13px;font:400 15px var(--display);color:#fff;background:rgba(22,24,44,.85)}
+.pbtns button.main{border-color:#b39cff;background:linear-gradient(180deg,rgba(124,92,255,.9),rgba(92,64,220,.9));font-size:17px;padding:12px}
+.pbtns button.off{color:#9d96b8;border-color:rgba(255,255,255,.14)}
+.pbtns .row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pbtns button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -271,6 +283,8 @@ body.talk #joyZone,body.talk #joyHint,body.talk .br,body.talk #quest{opacity:0;p
 <div id="result"><div class="gc" id="rCard"></div></div>
 <div id="report"><div class="gc" id="pCard"></div></div>
 <div id="itemPop"></div>
+<div id="pauseM" role="dialog" aria-modal="true" aria-label="일시정지"><div class="gc"><h2>일시정지</h2><p id="pTime"></p>
+  <div class="pbtns"><button type="button" class="main" id="pResume">계속하기</button><div class="row"><button type="button" id="pSnd">효과음</button><button type="button" id="pMus">배경음악</button></div><button type="button" id="pHome">처음 화면으로</button></div></div></div>
 <div id="toast" role="status"></div>
 <div id="fade"></div>
 <section id="bag" aria-label="가방"><div id="bagList"></div><div id="bagEmpty">가방이 비어 있어요</div></section>

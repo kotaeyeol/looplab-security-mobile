@@ -56,6 +56,8 @@ function cyl(rt,rb,h,color,x,y,z,o={}){
   const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,o.seg||20),typeof color==='object'?color:mat(color,o));
   m.position.set(x,y+h/2,z);m.castShadow=o.cast!==false;m.receiveShadow=true;(o.parent||world).add(m);
   if(o.solid)solid(x-rb,x+rb,z-rb,z+rb);return m;}
+let stairBar=null,stairHolo=null;
+function openStairs(){if(stairBar){stairBar.x0=stairBar.x1=9999;}if(stairHolo)stairHolo.g.visible=false;}
 function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
 function plane(w,h,tex,x,y,z,ry=0,o={}){
@@ -295,6 +297,22 @@ function door(d){B.doors.push(d);const col=new THREE.Color(d.col).getHex();
  door({id:'server',to:'server',name:'서버실',sub:'ADMIN 전용',col:'#ff8a7a',x:5,z:-D,face:'n',lock:true});
  door({id:'ctrl',to:'ctrl',name:'관제실',sub:'접근 제어',col:'#ffb85a',x:W,z:0,face:'e'});
  door({id:'stairs',to:'bunker',name:'계단',sub:'지하 벙커로',col:'#b39cff',x:-W,z:1.5,face:'w'});
+ /* 60초 동안 계단 봉쇄: 홀로그램 X + 보이지 않는 막이 */
+ solid(-W,-W+0.62,0.5,2.5);stairBar=colliders[colliders.length-1];
+ {const g=new THREE.Group();g.position.set(-W+0.62,0,1.5);world.add(g);
+  const tx=canvasTex(256,288,(c,w,h)=>{c.lineCap='round';
+    c.strokeStyle='rgba(255,77,109,.35)';c.lineWidth=10;c.strokeRect(14,14,w-28,212);
+    c.shadowColor='#ff4d6d';c.shadowBlur=26;c.strokeStyle='#ff6a86';c.lineWidth=26;c.beginPath();c.moveTo(62,50);c.lineTo(194,182);c.moveTo(194,50);c.lineTo(62,182);c.stroke();
+    c.shadowBlur=0;c.strokeStyle='#ffd0da';c.lineWidth=7;c.stroke();
+    for(let y=20;y<226;y+=8){c.fillStyle='rgba(255,120,150,.07)';c.fillRect(14,y,w-28,3);}
+    c.shadowColor='#ff4d6d';c.shadowBlur=12;c.fillStyle='#ffe3e9';c.font='bold 30px "Noto Sans KR",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('60초 뒤 개방',w/2,258);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.62,1.82),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:0.9,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));
+  m.position.y=1.12;m.rotation.y=0.62;m.scale.setScalar(1.12);g.add(m);
+  const ln=new THREE.Mesh(new THREE.PlaneGeometry(0.08,1.9),new THREE.MeshBasicMaterial({color:new THREE.Color(1.8,0.35,0.5),transparent:true,opacity:0.8,depthWrite:false,toneMapped:false}));
+  ln.rotation.x=-Math.PI/2;ln.position.set(-0.1,0.02,0);g.add(ln);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(1.62,0.05),new THREE.MeshBasicMaterial({color:new THREE.Color(2,0.6,0.8),transparent:true,opacity:0.7,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
+  sc.position.set(0,1.12,0.01);m.add(sc);sc.position.set(0,0,0.01);
+  stairHolo={g,m,sc};}
  /* 출입구 */
  box(2.6,0.03,1.0,0xa9a39c,0,0,4.85,{cast:false,r:1});
  box(0.72,0.48,0.56,0x8a6b4a,2.05,0,4.75,{solid:true,round:0.03});box(0.74,0.04,0.58,0x5d4630,2.05,0.24,4.75,{cast:false});
@@ -746,7 +764,7 @@ function musicNow(){return (running&&left>0)||alarm?'prep':(cur&&cur.mus)||'offi
 let lastMus=null;
 /* ================= 상태 ================= */
 const chars={};let player=null,partner=null,cur=null,fading=false,near=null,nearGear=null;
-const BAG=[];let left=60,running=false,started=false;const tEl=$('timer');
+const BAG=[];let paused=false;let left=60,running=false,started=false;const tEl=$('timer');
 function startTimer(){if(running)return;running=true;tEl.classList.add('on');}
 function remaining(id){return ROOMS[id]?ROOMS[id].gear.filter(g=>!g.taken).length:0;}
 function refreshBadges(){for(const r of Object.values(ROOMS))for(const d of r.doors)if(d.badge)d.badge.userData.set(d.to?remaining(d.to):d.gear||0);}
@@ -765,6 +783,7 @@ $('act').onclick=()=>{if(!player||fading||player.busy>0||!started)return;if(navi
     if(ev)return runEvent(ev);
     if(n.key==='patch'){sound.play('store');if(!patted){patted=true;applyFx({E:3});return toast('패치를 쓰다듬었어요 · (골골골) 체력 +3');}return toast('패치: '+pick(n.lines));}
     sound.play('click');return toast(CAST[n.key].call+': '+pick(n.lines));}
+  if(phase==='prep'&&near&&near.to==='bunker'){sound.play('page');if(navigator.vibrate)navigator.vibrate([30,40,30]);return toast('계단은 60초 준비가 끝나야 열려요');}
   if(phase==='day'&&near&&near.to==='lobby'){sound.play('page');return toast('1층은 봉쇄됐어요. 7일 동안 벙커에서 버텨요');}
   if(nearGear){const g=nearGear;sound.play('get');startReach(player,g,()=>{g.taken=true;sound.play('store');g.g.visible=false;BAG.push(g.id);$('bBag').querySelector('.n').textContent=BAG.length;if($('bag').classList.contains('on'))renderBag();refreshBadges();
       toast(g.name+' 챙김 · '+g.desc);});return;}
@@ -786,7 +805,7 @@ $('bBag').onclick=()=>{sound.play('page');bagOpen(!$('bag').classList.contains('
 
 /* ===== 60초 끝 → 챙긴 장비 확인 창 → 지하 벙커 ===== */
 let reviewed=false;
-function showReview(){if(reviewed)return;reviewed=true;started=false;bagOpen(false);
+function showReview(){if(reviewed)return;reviewed=true;started=false;bagOpen(false);openStairs();
   const all=Object.values(ROOMS).flatMap(r=>r.gear),miss=all.filter(g=>!g.taken);
   const cnt={};BAG.forEach(id=>{const c=GEAR[id].concept;cnt[c]=(cnt[c]||0)+1;});
   $('rSum').innerHTML=`<i style="--c:#ffffff">챙김 ${BAG.length} · 두고 옴 ${miss.length}</i>`+Object.keys(CONCEPT).filter(k=>cnt[k]).map(k=>`<i style="--c:${CONCEPT[k].color}">${CONCEPT[k].label} ${cnt[k]}</i>`).join('');
@@ -804,7 +823,16 @@ function showDet(id,missed){const g=GEAR[id],c=CONCEPT[g.concept];
 ['rList','rMiss'].forEach(k=>$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sound.play('click');showDet(b.dataset.id,k==='rMiss');}));
 $('rGo').onclick=()=>{sound.play('click');$('review').classList.remove('on');
   fadeDo(()=>{for(const ch of [player,partner])placeAt(ch,'bunker','lobby');partner.root.position.set(-6.25,0,2.05);partner.heading=Math.PI/2;partner.root.rotation.y=partner.heading;showRoom('bunker');},()=>{startDay1();});};
-$('bPause').onclick=()=>toast('일시정지 · 곧 연결할게요');
+function setPause(on){if(on===paused)return;paused=on;$('pauseM').classList.toggle('on',on);joy.on=false;joy.dx=joy.dy=0;$('joy').classList.remove('on');
+  if(on){bagOpen(false);sound.play('click');const tl=$('pTime');tl.textContent=running&&left>0?`남은 준비 시간 ${left.toFixed(1)}초`:phase==='prep'&&!running?'준비 전':phase==='end'?'1일차 끝':'지하 벙커 · 1일차';syncPauseBtns();}
+  else sound.play('click');}
+function syncPauseBtns(){$('pSnd').textContent='효과음 '+(sound.on?'켜짐':'꺼짐');$('pSnd').classList.toggle('off',!sound.on);$('pMus').textContent='배경음악 '+(bgm.on?'켜짐':'꺼짐');$('pMus').classList.toggle('off',!bgm.on);}
+$('bPause').onclick=()=>setPause(true);
+$('pResume').onclick=()=>setPause(false);
+$('pSnd').onclick=()=>{sound.set(!sound.on);if(sound.on){lastMus=null;}syncPauseBtns();};
+$('pMus').onclick=()=>{bgm.set(!bgm.on);lastMus=null;syncPauseBtns();};
+$('pHome').onclick=()=>{if($('pHome').dataset.sure){location.href='index.html';return;}$('pHome').dataset.sure='1';$('pHome').textContent='한 번 더 누르면 처음 화면으로';setTimeout(()=>{delete $('pHome').dataset.sure;$('pHome').textContent='처음 화면으로';},2500);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(started||running)&&!paused)setPause(true);});
 
 /* ================= 1일차: 지하 벙커 · NPC · 대화 · 선택 · 결과 ================= */
 let phase='prep',talking=false,alarm=false,focus=null,nearNPC=null;
@@ -831,6 +859,7 @@ async function loadFacility(){
   const root=new THREE.Group();root.add(m);ROOMS.bunker.g.add(root);
   const mixer=new THREE.AnimationMixer(m),acts={};for(const c of gl.animations)acts[c.name]=mixer.clipAction(c);acts.idle&&acts.idle.play();
   const tag=tagSprite(CAST.facility.call,COL.facility);tag.position.y=H+0.3;root.add(tag);const mark=markSprite();mark.position.y=H+0.68;root.add(mark);
+  root.position.set(-4.3,0,-3.4);
   return NPCS.facility={key:'facility',root,mixer,acts,anim:'idle',speed:1.15,path:[],tag,mark,H,r:0.42,lines:['배터리 전압 정상이에요.','케이블 정리를 좀 해야겠네요.','UPS 소리 괜찮네요.','필요한 거 있으면 불러요.']};}
 let facilityP=null;
 /* ---- 픽스 (탁상 로봇) ---- */
@@ -967,18 +996,21 @@ function setQuest(){const d=DAY1.events.filter(e=>e.done).length;
 /* ---- 1일차 시작: 벙커 도착 ---- */
 async function startDay1(){phase='day';started=false;tEl.style.display='none';$('stats').classList.add('on');renderStats();
   $('roomName').textContent='지하 벙커 · 1일차';setQuest();
-  const f=await facilityP;if(!f){started=true;return;}
-  f.root.position.set(-4.3,0,-3.4);f.root.rotation.y=0;
-  focus={x:-5.2,z:0.4,k:0.75};
-  await new Promise(r=>setTimeout(r,500));
-  await walkTo(f,[[-4.3,-1.6],[-5.1,0.5]]);
-  faceTo(player,f.root.position.x,f.root.position.z);faceTo(partner,f.root.position.x,f.root.position.z);lookAtTalk(f);
+  /* 도착하자마자 대화 시작 · 유 기사님 모델은 준비되는 대로 바로 옆에 세워요 */
+  const spot=[-5.15,0.55],stand=f=>{f.path=[];f.root.position.set(spot[0],0,spot[1]);npcFace(f,player.root.position.x,player.root.position.z,9);};
+  if(NPCS.facility)stand(NPCS.facility);else facilityP&&facilityP.then(f=>{if(f&&phase==='day'&&!DAY1.events[0].done&&!f.path.length&&f.root.position.z<-2)stand(f);});
+  faceTo(player,spot[0],spot[1]);faceTo(partner,spot[0],spot[1]);
+  focus={x:(spot[0]+player.root.position.x)/2,z:(spot[1]+player.root.position.z)/2+0.9,k:0.62};
   talkOpen('facility');
   const lines=DAY1.arrive.slice();if(BAG.includes('coffee'))lines.splice(4,0,DAY1.coffeeTip);
   for(const l of lines){if(l.who==='fix'){const x=NPCS.fix;focus={x:(x.root.position.x+player.root.position.x)/2,z:(x.root.position.z+player.root.position.z)/2+1.2,k:0.85};setPor('L',faceSrc('fix','happy'));}
     if(l.who==='sys'){setPor('L',null);focus=null;}await sayOne(l);}
-  talkClose();walkTo(f,[[-4.3,-1.0]]);
-  for(const ev of DAY1.events)NPCS[ev.npc].mark.visible=true;started=true;setQuest();toast('느낌표가 뜬 사람에게 다가가 대화 버튼을 눌러요');}
+  talkClose();
+  const f=NPCS.facility||await Promise.race([facilityP,new Promise(r=>setTimeout(()=>r(null),100))]);
+  if(f){if(f.root.position.z<-2)stand(f);walkTo(f,[[-4.3,-1.0]]);}
+  for(const ev of DAY1.events){const n=NPCS[ev.npc];if(n)n.mark.visible=true;}
+  if(!NPCS.facility&&facilityP)facilityP.then(f=>{if(f&&!DAY1.events[0].done){f.root.position.set(-4.3,0,-1.0);f.mark.visible=true;}});
+  started=true;setQuest();toast('느낌표가 뜬 사람에게 다가가 대화 버튼을 눌러요');}
 /* ---- 밤 ---- */
 async function dusk(){if(phase!=='day')return;started=false;
   talkOpen(null);await say(DAY1.dusk);talkClose();
@@ -1048,7 +1080,8 @@ function updateCamera(dt){const p=player.root.position,c=cur.cam,asp=innerWidth/
 
 /* ================= loop ================= */
 const clock=new THREE.Clock();
-function loop(){const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
+function loop(){const dt=paused?(clock.getDelta(),0):Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
+  if(stairHolo&&stairHolo.g.visible){stairHolo.m.material.opacity=0.78+Math.sin(t*7)*0.1+(Math.random()<0.03?-0.35:0);stairHolo.sc.position.y=-0.85+((t*0.55)%1)*1.7;}
   step(dt);for(const k in chars)animateChar(chars[k],dt);
   player.ring.material.opacity=0.55+0.3*Math.sin(t*4);
   if(running&&left>0){const pn=Math.ceil(left);left=Math.max(0,left-dt);const nn=Math.ceil(left);if(nn<pn&&nn>=1&&nn<=5)sound.play('tick');if(left===0)showReview();tEl.textContent=left.toFixed(1);tEl.classList.toggle('low',left<=10);}
@@ -1071,7 +1104,7 @@ function loop(){const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
   near=null;for(const d of cur.doors){const dd=Math.hypot(p.x-d.px,p.z-d.pz);const hot=dd<1.2;if(hot)near=d;d.lit.material.opacity=0.16+0.06*Math.sin(t*3)+(hot?0.22:0);d.pool.material.opacity=hot?0.7:0.35;}
   if(nearGear||nearNPC)near=null;
   $('act').classList.toggle('hot',!!(near||nearGear||nearNPC));
-  $('actTx').textContent=nearNPC?(nearNPC.key==='patch'?'쓰다듬기':DAY1.events.some(e=>e.npc===nearNPC.key&&!e.done)?'대화':'말 걸기'):nearGear?'챙기기':near?((near.lock&&!player.info.admin)||(phase!=='prep'&&near.to==='lobby')?'잠김':near.face==='s'?'나가기':'들어가기'):'조사';
+  $('actTx').textContent=nearNPC?(nearNPC.key==='patch'?'쓰다듬기':DAY1.events.some(e=>e.npc===nearNPC.key&&!e.done)?'대화':'말 걸기'):nearGear?'챙기기':near?((near.lock&&!player.info.admin)||(phase!=='prep'&&near.to==='lobby')||(phase==='prep'&&near.to==='bunker')?'잠김':near.face==='s'?'나가기':'들어가기'):'조사';
   /* 동료가 가까우면 바라봄 */
   if(partner.room===player.room&&partner.busy<=0){const pp=partner.root.position;if(p.distanceTo(pp)<3.2){const want=Math.atan2(p.x-pp.x,p.z-pp.z);let df=((want-partner.heading+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;partner.heading+=df*Math.min(1,dt*3);partner.root.rotation.y=partner.heading;}}
   {const mu=musicNow();if(mu!==lastMus&&audioOn){lastMus=mu;bgm.mode(mu);}}
