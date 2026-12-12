@@ -329,6 +329,26 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
   .emeta{margin-bottom:7px}
   .edet{grid-template-columns:110px 1fr}.edet h3{font-size:19px;margin:2px 0 6px}.edet p{font-size:13px;line-height:1.65}
 }
+
+.sgrid .setp .row2{grid-template-columns:72px 1fr 38px 34px}
+.spk{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;cursor:pointer;padding:0;border:1.5px solid rgba(95,255,224,.45);background:rgba(23,169,154,.18);color:#5fffe0}
+.spk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spk.off{color:#ff8a7a;border-color:rgba(255,106,90,.45);background:rgba(255,106,90,.12)}
+.row2.muted input,.row2.muted .pct{opacity:.35}
+.pcard{position:relative}
+#wipeAsk{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:22px;background:rgba(8,6,22,.72);opacity:0;pointer-events:none;transition:opacity .2s}
+#wipeAsk.on{opacity:1;pointer-events:auto}
+.wa{width:min(340px,86%);padding:16px 18px 14px;border-radius:18px;background:#1c1a36;border:1px solid rgba(255,106,90,.45);box-shadow:0 14px 34px rgba(0,0,0,.5);text-align:center}
+.wa b{font:400 19px var(--display);color:#fff}
+.wa p{margin:6px 0 12px;font:500 12.5px/1.6 var(--body);color:#d8d2ea;word-break:keep-all}
+.wab{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wab button{padding:9px;border-radius:12px;cursor:pointer;font:700 14px var(--body);color:#fff;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08)}
+.wab #waYes{border-color:#ff6a5a;background:linear-gradient(180deg,#ff7a6a,#d9472f)}
+.wipe:disabled{opacity:.6;cursor:default}
+
+.ecard img.bgb{filter:blur(10px) brightness(.55) saturate(1.2);transform:scale(1.25)}
+.ecard img.fg{object-fit:contain;object-position:50% 0%;inset:5% 0 auto 0;height:84%;width:100%;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
+.edet img{object-fit:contain;background:#d8d5dc}
 </style>
 </head>
 <body>
@@ -430,20 +450,29 @@ const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 const P=$('panel'),pOpen=(t,sub)=>{$('pTitle').textContent=t;$('pSub').textContent=sub||'';$('pBody').scrollTop=0;P.classList.add('on');sound.play('page');};
 const pClose=()=>{P.classList.remove('on');sound.play('click');};
 $('pX').onclick=pClose;P.addEventListener('click',e=>{if(e.target===P)pClose();});
-function openSettings(){const b=$('pBody');b.innerHTML='<div class="sgrid"><div id="setBox"></div><div class="side"><div id="diffBox"></div><div class="tg"><button type="button" id="tSnd"></button><button type="button" id="tMus"></button></div><button type="button" class="wipe" id="wipe">기록 지우기</button></div></div>';
-  mountSettings($('setBox'));const dv=$('setBox').querySelector('[data-v]');if(dv)dv.closest('.diff').remove();{const df=$('setBox').querySelector('[data-diff]');if(df){const box=df.closest('.diff');const w=document.createElement('div');w.className='setp';w.appendChild(box);$('diffBox').appendChild(w);}}
-  const sync=()=>{$('tSnd').textContent='효과음 '+(sound.on?'켜짐':'꺼짐');$('tSnd').classList.toggle('off',!sound.on);$('tMus').textContent='배경음악 '+(bgm.on?'켜짐':'꺼짐');$('tMus').classList.toggle('off',!bgm.on);};
-  $('tSnd').onclick=()=>{sound.set(!sound.on);if(sound.on)sound.play('click');sync();};$('tMus').onclick=()=>{bgm.set(!bgm.on);if(bgm.on)bgm.mode('menu');sound.play('click');sync();};sync();
-  $('wipe').onclick=()=>{const w=$('wipe');if(!w.dataset.sure){w.dataset.sure='1';w.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{delete w.dataset.sure;w.textContent='기록 지우기';},2500);return;}
-    try{localStorage.removeItem('looplab.mobile.endings.v1');localStorage.removeItem('looplab.mobile.introSeen');}catch(e){}w.textContent='지웠어요';sound.play('done');};
+function openSettings(){const b=$('pBody');b.innerHTML='<div class="sgrid"><div id="setBox"></div><div class="side"><div id="diffBox"></div><button type="button" class="wipe" id="wipe">기록 지우기</button></div></div><div id="wipeAsk"><div class="wa"><b>기록을 지울까요?</b><p>엔딩 도감과 인트로를 본 기록이 모두 지워져요.<br>지운 기록은 되돌릴 수 없어요.</p><div class="wab"><button type="button" id="waNo">취소</button><button type="button" id="waYes">지우기</button></div></div></div>';
+  mountSettings($('setBox'));const dv=$('setBox').querySelector('[data-v]');if(dv)dv.closest('.diff').remove();
+  {const df=$('setBox').querySelector('[data-diff]');if(df){const box=df.closest('.diff');const sm=box.querySelector('[data-d]');if(sm)sm.remove();const w=document.createElement('div');w.className='setp';w.appendChild(box);$('diffBox').appendChild(w);}}
+  const SPK_ON='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+        SPK_OFF='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
+  const rows=$('setBox').querySelectorAll('.row2');
+  const mk=(row,get,set)=>{const bt=document.createElement('button');bt.type='button';bt.className='spk';row.appendChild(bt);
+    const sync=()=>{const on=get();bt.innerHTML=on?SPK_ON:SPK_OFF;bt.classList.toggle('off',!on);bt.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');row.classList.toggle('muted',!on);};
+    bt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();set(!get());sync();});sync();};
+  if(rows[0])mk(rows[0],()=>sound.on,v=>{sound.set(v);if(v){sound.play('click');bgm.mode('menu');}});
+  if(rows[1])mk(rows[1],()=>bgm.on,v=>{bgm.set(v);if(v)bgm.mode('menu');sound.play('click');});
+  $('wipe').onclick=()=>{$('wipeAsk').classList.add('on');sound.play('page');};
+  $('waNo').onclick=()=>{$('wipeAsk').classList.remove('on');sound.play('click');};
+  $('waYes').onclick=()=>{try{localStorage.removeItem('looplab.mobile.endings.v1');localStorage.removeItem('looplab.mobile.introSeen');}catch(e){}
+    $('wipeAsk').classList.remove('on');$('wipe').textContent='기록을 지웠어요';$('wipe').disabled=true;sound.play('done');};
   pOpen('설정','소리 · 난이도');}
 function openEndings(){const seen=new Set(store.endings()),n=ENDINGS.filter(e=>seen.has(e.id)).length;
-  const grid=ENDINGS.map((e,i)=>seen.has(e.id)?`<button type="button" class="ecard" data-i="${i}"><img src="${face(e.who,e.ex)}" alt=""><div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>${esc(e.title)}</b></div></button>`
+  const grid=ENDINGS.map((e,i)=>seen.has(e.id)?`<button type="button" class="ecard" data-i="${i}"><img class="bgb" src="${e.img||face(e.who,e.ex)}" alt=""><img class="fg" src="${e.img||face(e.who,e.ex)}" alt=""><div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>${esc(e.title)}</b></div></button>`
     :`<button type="button" class="ecard lock" data-i="${i}"><div class="q">?</div><div class="cap"><em>${e.id==='E0'?'중도':'ENDING '+e.id.slice(1)}</em><b>???</b><span>${esc(e.hint)}</span></div></button>`).join('');
   $('pBody').innerHTML=`<div class="emeta"><span>${n} / ${ENDINGS.length} 발견</span><i><u style="width:${n/ENDINGS.length*100}%"></u></i></div><div class="egrid">${grid}</div>`;
   $('pBody').querySelector('.egrid').onclick=ev=>{const c=ev.target.closest('.ecard');if(!c)return;const e=ENDINGS[+c.dataset.i];
     if(!seen.has(e.id)){sound.play('page');c.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:240});return;}
-    sound.play('click');$('pBody').innerHTML=`<div class="edet"><img src="${face(e.who,e.ex)}" alt=""><div><em>${e.id==='E0'?'중도 엔딩':'ENDING '+e.id.slice(1)}</em><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><button type="button" id="eBack">도감으로</button></div></div>`;$('eBack').onclick=openEndings;};
+    sound.play('click');$('pBody').innerHTML=`<div class="edet"><img src="${e.img||face(e.who,e.ex)}" alt=""><div><em>${e.id==='E0'?'중도 엔딩':'ENDING '+e.id.slice(1)}</em><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><button type="button" id="eBack">도감으로</button></div></div>`;$('eBack').onclick=openEndings;};
   pOpen('엔딩 도감',n?'':'아직 본 엔딩이 없어요');}
 $('bSet').addEventListener('click',openSettings);$('bEnd').addEventListener('click',openEndings);
 /* 휴대폰은 손을 뗀 순간에만 소리를 허락 → 그때 깨우고 무음 한 조각으로 잠금 해제 */
