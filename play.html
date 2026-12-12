@@ -66,23 +66,35 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #joyHint{position:fixed;z-index:4;left:calc(var(--sal) + 26px);bottom:calc(var(--sab) + 22px);display:flex;align-items:center;gap:8px;font:500 11.5px var(--body);color:rgba(232,226,248,.75);pointer-events:none;transition:opacity .4s}
 #joyHint i{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
 
-/* 가방 창: 오른쪽에서 펼쳐짐 · 다시 누르면 접힘 */
-#bag{position:fixed;z-index:6;top:calc(var(--sat) + 58px);right:calc(var(--sar) + 12px);width:min(300px,38vw);max-height:calc(100% - var(--sat) - var(--sab) - 150px);
-  display:flex;flex-direction:column;border-radius:18px;background:rgba(18,16,38,.9);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  box-shadow:0 14px 34px rgba(0,0,0,.45);transform-origin:calc(100% - 70px) -10px;transform:scale(.6) translateY(-10px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.3,1.3,.5,1),opacity .18s}
+/* 가방 창: 작은 아이콘 칸만 · 가방 버튼으로 펼치고 접음 */
+#bag{position:fixed;z-index:6;top:calc(var(--sat) + 56px);right:calc(var(--sar) + 12px);width:max-content;max-width:min(176px,30vw);padding:6px;border-radius:14px;
+  background:rgba(18,16,38,.82);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 24px rgba(0,0,0,.4);
+  transform-origin:calc(100% - 66px) -8px;transform:scale(.5) translateY(-8px);opacity:0;pointer-events:none;transition:transform .2s cubic-bezier(.3,1.3,.5,1),opacity .16s}
 #bag.on{transform:none;opacity:1;pointer-events:auto}
-#bag header{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
-#bag header b{font:400 16px var(--display)}#bag header span{font:600 11.5px var(--body);color:#bdb6d6;flex:1}
-#bagX{width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;cursor:pointer}
-#bagX svg{width:14px;height:14px}
-#bagList{overflow-y:auto;padding:8px;display:grid;gap:6px;-webkit-overflow-scrolling:touch}
-.bi{display:flex;gap:10px;align-items:center;padding:7px 9px 7px 7px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);animation:bin .3s ease-out}
-@keyframes bin{from{opacity:0;transform:translateX(10px)}}
-.bi img{flex:none;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.06)}
-.bi div{min-width:0}.bi b{display:flex;align-items:center;gap:6px;font:700 12.5px var(--body)}
-.bi b em{font:700 9.5px var(--body);font-style:normal;padding:1px 6px;border-radius:999px;color:#1b1530}
-.bi small{display:block;margin-top:2px;font:500 10.5px/1.35 var(--body);color:#bdb6d6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#bagEmpty{padding:18px 14px;text-align:center;font:500 12px/1.6 var(--body);color:#bdb6d6}
+#bagList{display:flex;flex-wrap:wrap;gap:5px;max-width:151px}
+#bagList button{width:34px;height:34px;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.07);cursor:pointer;animation:bin .3s ease-out}
+#bagList img{width:100%;height:100%;border-radius:9px;display:block}
+@keyframes bin{from{opacity:0;transform:scale(.6)}}
+#bagEmpty{padding:6px 8px;font:600 11px var(--body);color:#bdb6d6;white-space:nowrap}
+/* 60초 종료 후 장비 확인 창 */
+#review{position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;background:rgba(8,6,20,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+#review.on{opacity:1;pointer-events:auto}
+#review .card{width:min(640px,calc(100vw - var(--sal) - var(--sar) - 32px));max-height:calc(100% - var(--sat) - var(--sab) - 24px);display:flex;flex-direction:column;gap:9px;padding:14px 16px 14px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(40,34,72,.96),rgba(22,20,44,.96));border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 40px rgba(0,0,0,.5);transform:translateY(16px) scale(.97);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+#review.on .card{transform:none}
+#review .rh span{font:700 10.5px var(--body);letter-spacing:.2em;color:#ff8a7a}
+#review .rh h2{margin:2px 0 0;font:400 21px var(--display)}
+.rsum{display:flex;gap:6px;flex-wrap:wrap}
+.rsum i{font:700 11px var(--body);font-style:normal;padding:4px 10px;border-radius:999px;color:#fff}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.ri{display:flex;gap:8px;align-items:center;padding:6px 8px 6px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.ri img{flex:none;width:34px;height:34px;border-radius:9px}
+.ri b{display:block;font:700 12px var(--body)}.ri small{display:block;font:500 10px/1.3 var(--body);color:#bdb6d6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rempty{padding:10px;font:500 12.5px var(--body);color:#bdb6d6}
+.rmiss{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rmiss b{font:700 11px var(--body);color:#bdb6d6}
+#rMiss{display:flex;gap:5px;flex-wrap:wrap}#rMiss img{width:26px;height:26px;border-radius:7px;filter:grayscale(1) brightness(.6);opacity:.8}
+#rGo{border:0;cursor:pointer;padding:11px;border-radius:14px;font:400 17px var(--display);color:#fff;background:linear-gradient(180deg,#8a6cf0,#5b3fd9);box-shadow:0 6px 18px rgba(124,92,255,.45)}
 #bBag.open{background:rgba(255,207,106,.22);border-color:rgba(255,207,106,.6)}
 #fade{position:fixed;inset:0;z-index:8;background:#0b0a18;opacity:0;pointer-events:none;transition:opacity .24s ease}#fade.on{opacity:1}
 #toast{position:fixed;z-index:9;left:50%;top:calc(var(--sat) + 96px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;max-width:min(78vw,620px);text-align:center;line-height:1.45;
@@ -128,8 +140,14 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div>
 <div id="toast" role="status"></div>
 <div id="fade"></div>
-<section id="bag" aria-label="가방"><header><b>가방</b><span id="bagCnt">챙긴 장비 0개</span><button id="bagX" type="button" aria-label="가방 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button></header>
-<div id="bagList"></div><div id="bagEmpty">아직 챙긴 장비가 없어요.<br>방마다 떠 있는 장비 근처에서 <b>챙기기</b>를 눌러요.</div></section>
+<section id="bag" aria-label="가방"><div id="bagList"></div><div id="bagEmpty">가방이 비어 있어요</div></section>
+<div id="review" aria-modal="true" role="dialog"><div class="card">
+  <div class="rh"><span>TIME OVER · 1층 봉쇄</span><h2>60초 동안 챙긴 장비</h2></div>
+  <div class="rsum" id="rSum"></div>
+  <div class="rlist" id="rList"></div>
+  <div class="rmiss"><b>두고 온 장비</b><div id="rMiss"></div></div>
+  <button id="rGo" type="button">지하 벙커로 내려가기</button>
+</div></div>
 <div id="ready" class="off"><div class="card">
   <h2><b>비상 경보!</b> 60초 안에 챙기세요</h2>
   <ul>

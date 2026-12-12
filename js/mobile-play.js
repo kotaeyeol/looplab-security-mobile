@@ -771,12 +771,23 @@ $('swap').onclick=()=>{if(!player||fading)return;sound.play('cctv');const next=p
   else{apply();toast(player.info.name+(player.info.admin?' · 관리자 권한':' · 일반 출입증'));}};
 /* 가방 창: 누르면 펼치고, 다시 누르거나 접기 버튼으로 닫음 */
 const iconURL={};const gearIcon=id=>iconURL[id]||(iconURL[id]=iconCanvas(GEAR[id].icon,CONCEPT[GEAR[id].concept].color,96,true).toDataURL());
-function renderBag(){$('bagCnt').textContent='챙긴 장비 '+BAG.length+'개';$('bagEmpty').style.display=BAG.length?'none':'';
-  $('bagList').innerHTML=BAG.slice().reverse().map(id=>{const g=GEAR[id],c=CONCEPT[g.concept];
-    return `<div class="bi"><img src="${gearIcon(id)}" alt=""><div><b>${g.name}<em style="background:${c.color};color:#fff">${c.label}</em></b><small>${g.desc}</small></div></div>`;}).join('');}
+function renderBag(){$('bagEmpty').style.display=BAG.length?'none':'';$('bagList').style.display=BAG.length?'':'none';
+  $('bagList').innerHTML=BAG.map(id=>`<button type="button" data-id="${id}" aria-label="${GEAR[id].name}"><img src="${gearIcon(id)}" alt=""></button>`).join('');}
+$('bagList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sound.play('click');toast(GEAR[b.dataset.id].name);});
 function bagOpen(on){$('bag').classList.toggle('on',on);$('bBag').classList.toggle('open',on);if(on)renderBag();}
 $('bBag').onclick=()=>{sound.play('page');bagOpen(!$('bag').classList.contains('on'));};
-$('bagX').onclick=()=>{sound.play('click');bagOpen(false);};
+
+/* ===== 60초 끝 → 챙긴 장비 확인 창 → 지하 벙커 ===== */
+let reviewed=false;
+function showReview(){if(reviewed)return;reviewed=true;started=false;bagOpen(false);
+  const all=Object.values(ROOMS).flatMap(r=>r.gear),got=BAG.map(id=>GEAR[id]),miss=all.filter(g=>!g.taken);
+  const cnt={};got.forEach(g=>cnt[g.concept]=(cnt[g.concept]||0)+1);
+  $('rSum').innerHTML=`<i style="background:#5b3fd9">총 ${got.length}개</i>`+Object.keys(CONCEPT).filter(k=>cnt[k]).map(k=>`<i style="background:${CONCEPT[k].color}">${CONCEPT[k].label} ${cnt[k]}</i>`).join('');
+  $('rList').innerHTML=got.length?BAG.map(id=>{const g=GEAR[id];return `<div class="ri"><img src="${gearIcon(id)}" alt=""><div><b>${g.name}</b><small>${g.desc}</small></div></div>`;}).join(''):'<div class="rempty">아무것도 챙기지 못했어요.</div>';
+  $('rMiss').innerHTML=miss.map(g=>`<img src="${gearIcon(g.id)}" alt="${g.name}" title="${g.name}">`).join('')||'<span style="font:600 11px var(--body);color:#5ef2b0">없음 · 모두 챙겼어요!</span>';
+  sound.play('alert');setTimeout(()=>$('review').classList.add('on'),500);}
+$('rGo').onclick=()=>{sound.play('click');$('review').classList.remove('on');
+  fadeDo(()=>{for(const ch of [player,partner])placeAt(ch,'bunker','lobby');partner.root.position.x+=1.2;showRoom('bunker');},()=>{started=true;toast('지하 비상 관제실 · 7일을 버텨요');});};
 $('bPause').onclick=()=>toast('일시정지 · 곧 연결할게요');
 
 /* ================= 이동 ================= */
@@ -801,7 +812,7 @@ const clock=new THREE.Clock();
 function loop(){const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
   step(dt);for(const k in chars)animateChar(chars[k],dt);
   player.ring.material.opacity=0.55+0.3*Math.sin(t*4);
-  if(running&&left>0){const pn=Math.ceil(left);left=Math.max(0,left-dt);const nn=Math.ceil(left);if(nn<pn&&nn>=1&&nn<=5)sound.play('tick');if(left===0)sound.play('alert');tEl.textContent=left.toFixed(1);tEl.classList.toggle('low',left<=10);if(left===0)toast('60초 끝 · 지하로 내려갈 시간이에요 (시안)');}
+  if(running&&left>0){const pn=Math.ceil(left);left=Math.max(0,left-dt);const nn=Math.ceil(left);if(nn<pn&&nn>=1&&nn<=5)sound.play('tick');if(left===0)showReview();tEl.textContent=left.toFixed(1);tEl.classList.toggle('low',left<=10);}
   /* 경광등 */
   const on=running&&left>0,pulse=Math.pow(0.5+0.5*Math.sin(t*5.5),2);
   for(const s of cur.sirens){s.spin.visible=on;if(on){s.spin.rotation.y+=dt*4.2;const q=Math.pow(0.5+0.5*Math.sin(t*5.5+s.ph),2);s.domeMat.color.setRGB(1,0.16,0.1).multiplyScalar(1.5+4*q);s.fl.material.opacity=0.18+0.5*q;}
@@ -840,5 +851,5 @@ $('readyGo').onclick=()=>{wakeAudio();sound.play('click');$('ready').classList.a
   setTimeout(()=>{show('시작!',true);sound.play('alert');setTimeout(()=>sound.play('go'),200);if(navigator.vibrate)navigator.vibrate([40,40,80]);
     started=true;startTimer();toast('왼쪽 화면을 누르면 조이스틱이 나타나요');},2700);
   setTimeout(()=>{el.innerHTML='';},3600);};
-window.__dbg={get player(){return player},ROOMS,go};
+window.__dbg={get player(){return player},ROOMS,go,setLeft:v=>{left=v;}};
 requestAnimationFrame(loop);
