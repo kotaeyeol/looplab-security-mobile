@@ -210,6 +210,22 @@ function siren(x,y,z,ry=0,sc=1.7){
 const ringTex=canvasTex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(128,128,60,128,128,126);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.55,'rgba(255,255,255,0.95)');gr.addColorStop(0.7,'rgba(255,255,255,0.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
 function gearMesh(id){
   const g=new THREE.Group();
+  if(id==='otp'){box(0.26,0.06,0.4,0x2a2f3c,0,0,0,{parent:g,round:0.03,r:0.4,m:0.3});
+    const t=canvasTex(128,64,(c,w,h)=>{c.fillStyle='#0e2a2a';c.fillRect(0,0,w,h);c.fillStyle='#6ff7d0';c.font='bold 36px monospace';c.fillText('482 913'.slice(0,6),8,46);});
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.1),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));s.rotation.x=-Math.PI/2;s.position.set(0,0.062,-0.05);g.add(s);
+    const ringM=new THREE.Mesh(new THREE.TorusGeometry(0.07,0.015,8,20),mat(0xb8bec8,{m:0.8,r:0.3}));ringM.rotation.x=Math.PI/2;ringM.position.set(0,0.03,0.24);g.add(ringM);
+    cyl(0.035,0.035,0.02,0x3d7fe0,0,0.06,0.1,{parent:g});}
+  if(id==='bio'){box(0.42,0.08,0.34,0x2a2f3c,0,0,0,{parent:g,round:0.03,r:0.4,m:0.3});
+    const p=new THREE.Mesh(new THREE.CircleGeometry(0.1,32),glow(0x5ac8ff));p.rotation.x=-Math.PI/2;p.position.y=0.082;g.add(p);
+    [0.03,0.055,0.08].forEach(r=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.005,6,32),glow(0x1a6aa8));t.rotation.x=Math.PI/2;t.position.y=0.085;g.add(t);});}
+  if(id==='acl'){const tab=new THREE.Group();tab.position.set(0,0.12,0);tab.rotation.x=-0.55;g.add(tab);box(0.06,0.14,0.08,0x30343f,0,0,-0.06,{parent:g});
+    box(0.42,0.3,0.025,0x20242f,0,-0.15,0,{parent:tab,round:0.012});
+    const t=canvasTex(256,180,(c,w,h)=>{c.fillStyle='#14182a';c.fillRect(0,0,w,h);c.fillStyle='#e08a1e';c.fillRect(0,0,w,26);c.fillStyle='#fff';c.font='bold 18px sans-serif';c.fillText('ACCESS POLICY',10,19);
+      ['인턴','개발','관리'].forEach((r,i)=>{c.fillStyle='#e9e3f2';c.font='bold 18px sans-serif';c.fillText(r,12,62+i*40);[0,1,2].forEach(k=>{c.fillStyle=(i+k)%3===0||i===2?'#5ef2b0':'#3a3f55';c.fillRect(92+k*52,46+i*40,40,20);});});});
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(0.38,0.26),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.5,1.5,1.5)}));s.position.set(0,0,0.014);tab.add(s);}
+  if(id==='log'){box(0.4,0.16,0.3,0x2a2f3c,0,0,0,{parent:g,round:0.03,r:0.4,m:0.3});
+    for(let i=0;i<6;i++)box(0.03,0.02+((i*5)%4)*0.02,0.012,glow(i<4?0x5ef2b0:0xffb84d,2.5),-0.12+i*0.045,0.04,0.152,{parent:g,cast:false});
+    cyl(0.008,0.008,0.22,0x8f97a5,0.14,0.16,-0.08,{parent:g});const tip=new THREE.Mesh(new THREE.SphereGeometry(0.02,10,8),glow(0xff5a4a,3));tip.position.set(0.14,0.39,-0.08);g.add(tip);}
   if(id==='bak'){box(0.36,0.1,0.48,0x252a35,0,0,0,{parent:g,round:0.035,r:0.35,m:0.4});box(0.24,0.012,0.03,glow(0x4ff0d6),0,0.1,0.18,{parent:g,cast:false});
     cyl(0.02,0.02,0.01,glow(0xffffff),0.13,0.1,-0.18,{parent:g,cast:false});}
   if(id==='enc'){box(0.46,0.12,0.32,0x1f5f5a,0,0,0,{parent:g,round:0.03,r:0.4,m:0.2});box(0.46,0.02,0.33,0x0f2f2c,0,0.06,0,{parent:g,cast:false});
@@ -261,7 +277,7 @@ function door(d){B.doors.push(d);const col=new THREE.Color(d.col).getHex();
   d.pool=pool(d.px,d.pz,0.95,col,0.35);
   const sx=d.x+inx*(side?1.5:0),sz=low?d.z+0.35:d.z+inz*(side?0:1.9),sy=low?1.3:side?3.0:2.25;
   d.sign=signSprite(d.name,d.sub,d.col,sx,sy,sz,low?0.7:0.95);
-  if(!low){d.badge=countBadge();d.badge.position.set(sx+1.08,sy+0.3,sz);world.add(d.badge);}}
+  if(!low&&d.to!=='lobby'){d.badge=countBadge();d.badge.position.set(sx+1.08,sy+0.3,sz);world.add(d.badge);}}
 
 /* ================= 메인 로비 (16 × 11) ================= */
 {const r=room('lobby',{name:'메인 로비',W:16,D:11,quest:'60초 안에 장비를 챙겨요',cam:{h:10.4,d:10.6},clampX:2.6,clampZ:1.0});
@@ -273,11 +289,11 @@ function door(d){B.doors.push(d);const col=new THREE.Color(d.col).getHex();
  wall(W,-D,W,-0.95,2.3,{color:C.wallSide});wall(W,0.95,W,D,2.3,{color:C.wallSide});
  wall(-W,-D,-W,0.55,2.3,{color:C.wallSide});wall(-W,2.45,-W,D,2.3,{color:C.wallSide});
  wall(-W,D,-1.4,D,0.95,{strips:[-6.2,-3.4]});wall(1.4,D,W,D,0.95,{strips:[3.4,6.2]});solid(-1.4,1.4,D+0.1,D+0.4);
- door({id:'auth',name:'인증실',sub:'사용자 인증',col:'#6aa7ff',x:-5,z:-D,face:'n',gear:2});
+ door({id:'auth',to:'auth',name:'인증실',sub:'사용자 인증',col:'#6aa7ff',x:-5,z:-D,face:'n'});
  door({id:'vault',to:'vault',name:'데이터 보관실',sub:'암호화',col:'#38e0cc',x:0,z:-D,face:'n'});
- door({id:'server',name:'서버실',sub:'ADMIN 전용',col:'#ff8a7a',x:5,z:-D,face:'n',lock:true,gear:1});
- door({id:'ctrl',name:'관제실',sub:'접근 제어',col:'#ffb85a',x:W,z:0,face:'e',gear:1});
- door({id:'stairs',name:'계단',sub:'지하 벙커로',col:'#b39cff',x:-W,z:1.5,face:'w'});
+ door({id:'server',to:'server',name:'서버실',sub:'ADMIN 전용',col:'#ff8a7a',x:5,z:-D,face:'n',lock:true});
+ door({id:'ctrl',to:'ctrl',name:'관제실',sub:'접근 제어',col:'#ffb85a',x:W,z:0,face:'e'});
+ door({id:'stairs',to:'bunker',name:'계단',sub:'지하 벙커로',col:'#b39cff',x:-W,z:1.5,face:'w'});
  /* 출입구 */
  box(2.6,0.03,1.0,0xa9a39c,0,0,4.85,{cast:false,r:1});
  box(0.72,0.48,0.56,0x8a6b4a,2.05,0,4.75,{solid:true,round:0.03});box(0.74,0.04,0.58,0x5d4630,2.05,0.24,4.75,{cast:false});
@@ -322,7 +338,7 @@ function door(d){B.doors.push(d);const col=new THREE.Color(d.col).getHex();
 
 /* ================= 데이터 보관실 (13 × 9) =================
    PC판 보관실 소품 + 두 구역: 왼쪽 운영 서버 · 가운데 암호화 게이트(유리벽) · 오른쪽 분리 보관 금고 */
-{const r=room('vault',{name:'데이터 보관실',W:13,D:9,quest:'암호화 키와 백업 드라이브를 챙겨요',cam:{h:9.4,d:9.6},clampX:1.6,clampZ:0.6});
+{const r=room('vault',{mus:'bunker',name:'데이터 보관실',W:13,D:9,quest:'암호화 키와 백업 드라이브를 챙겨요',cam:{h:9.4,d:9.6},clampX:1.6,clampZ:0.6});
  const W=6.5,D=4.5,GX=1.2;
  floorRect(-W-.2,W+.2,-D-.2,D+.2);
  inlay(-W+0.3,GX-0.2,-D+0.3,D-1.2,0x1f3a3b);inlay(GX+0.2,W-0.3,-D+0.3,D-1.2,0x241f3a);
@@ -398,6 +414,184 @@ function door(d){B.doors.push(d);const col=new THREE.Color(d.col).getHex();
  siren(-1.2,2.73,-D-0.05);
  r.spawn=[0,3.3,Math.PI];
  r.motes=[[-6,1,-4,2.5,0x46f0dc],[1.5,6,-4,2.5,0xb39cff]];}
+
+
+/* 공통: 작은 방 껍데기 (뒤 높은 벽, 옆 벽, 앞 낮은 벽 + 가운데 나가는 문) */
+function shell(W,D,col,o={}){floorRect(-W-.2,W+.2,-D-.2,D+.2,o.floor);
+  wall(-W,-D,W,-D,2.6,{color:o.wall});wall(-W,-D,-W,D,2.3,{color:o.side||C.wallSide});wall(W,-D,W,D,2.3,{color:o.side||C.wallSide});
+  if(o.frontDoor!==false){wall(-W,D,-1.05,D,0.95,{strips:[-W+1.6,-W/2],color:o.wall});wall(1.05,D,W,D,0.95,{strips:[W/2,W-1.6],color:o.wall});
+    door({id:'out',to:'lobby',name:'메인 로비',sub:'나가기',col:'#9fdcff',x:0,z:D,face:'s'});}
+  else wall(-W,D,W,D,0.95,{strips:[-W/2,0,W/2],color:o.wall});
+  box(W*2-0.4,0.05,0.06,glow(col,3),0,2.4,-D+0.2,{cast:false});}
+
+/* ================= 인증실 (12 × 8, 파랑) ================= */
+{const r=room('auth',{name:'인증실',W:12,D:8,quest:'OTP 생성기와 생체 인증 키트를 챙겨요',cam:{h:9.2,d:9.4},clampX:1.4,clampZ:0.5});
+ const W=6,D=4;shell(W,D,0x6aa7ff);
+ inlay(-W+0.3,W-0.3,-D+0.3,D-1.2,0x1b2a44);circuit(-W+0.3,W-0.3,-D+0.3,D-1.2,'#5a9bff',5,0.5);
+ board(-1.2,2.15,-D+0.17,0,2.8,1.45,(g,w,h)=>{g.fillStyle='#f6f8fb';g.fillRect(0,0,w,h);g.strokeStyle='#3d7fe0';g.lineWidth=5;
+   const nodes=[[90,70],[90,200],[220,60],[300,200],[420,80],[420,190],[60,140],[470,135]];
+   [[0,2],[1,3],[2,4],[3,5],[0,6],[1,6],[4,7],[5,7],[2,3]].forEach(([a,b])=>{g.beginPath();g.moveTo(...nodes[a]);g.lineTo(...nodes[b]);g.stroke();});
+   nodes.forEach(([x,y])=>{g.fillStyle='#fff';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.stroke();});
+   g.fillStyle='#fff';rr(g,w/2-50,h/2-50,100,100,16);g.fill();g.stroke();g.translate(w/2-44,h/2-44);glyph(g,'lock','#3d7fe0',88);});
+ rack(-5.3,-3.45);rack(-4.45,-3.45);
+ deskWithChair(-4.9,-0.9,Math.PI/2,1.5,1);
+ shelf(W-0.35,-2.4,-Math.PI/2,1.1,1.2,false,0x6b5a4c);
+ /* 2단계 인증 안내판 (오른쪽 벽) */
+ board(W-0.18,1.75,0.4,-Math.PI/2,1.5,1.0,(g,w,h)=>{g.fillStyle='#eef4ff';g.fillRect(0,0,w,h);g.fillStyle='#3d7fe0';g.fillRect(0,0,w,70);g.fillStyle='#fff';g.font='bold 40px "Noto Sans KR",sans-serif';g.fillText('2단계 인증',26,50);
+   g.fillStyle='#2c3e70';g.font='bold 30px "Noto Sans KR",sans-serif';['① 아는 것  비밀번호','② 가진 것  OTP','③ 나 자신  지문·얼굴'].forEach((t,i)=>g.fillText(t,28,130+i*62));});
+ /* 지문 인식 단말 */
+ box(0.16,1.2,0.16,0x2a2f3c,4.6,0,1.9,{solid:true});box(0.34,0.44,0.1,0x1b1f2c,4.6,1.1,1.97,{round:0.02});
+ {const pad=new THREE.Mesh(new THREE.CircleGeometry(0.1,24),glow(0x5ac8ff,2.4));pad.position.set(4.6,1.32,2.03);world.add(pad);r.tick.push((dt,t)=>{pad.material.color.setRGB(0.35,0.78,1).multiplyScalar(1.6+Math.sin(t*3)*0.8);});}
+ pedestal(0.6,-1.9,1.15,0.8,C.auth);gearAt('otp',0.6,-1.9,0.82);
+ pedestal(2.8,-1.9,1.15,0.8,C.auth);gearAt('bio',2.8,-1.9,0.82);
+ signSprite('인증 장비','내가 나임을 증명해요','#6aa7ff',1.7,2.25,-1.2,0.8);
+ plant(-W+0.5,D-1.6,0.85);plant(1.0,-D+0.5,0.8);plant(W-0.5,D-1.4,0.8);
+ {const p=new THREE.PointLight(0x4d8bff,13,9,1.5);p.position.set(1.6,2.2,-1.6);world.add(p);}pool(1.7,-1.8,2.8,0x3d7fe0,0.35);
+ [[-4.3,3.75],[-3,3.75],[3,3.75],[4.3,3.75]].forEach(([x,z])=>pool(x,z,0.7,0xffb04d,0.4));
+ siren(-2.8,2.73,-D-0.05);
+ r.spawn=[0,2.9,Math.PI];r.motes=[[-W,W,-D,D-1,0x7fb0ff]];}
+
+/* ================= 서버실 (12 × 8, ADMIN 전용) ================= */
+{const r=room('server',{name:'서버실',W:12,D:8,quest:'관리자만 들어와요 · 로그 수집기를 챙겨요',cam:{h:9.2,d:9.4},clampX:1.4,clampZ:0.5,mus:'bunker'});
+ const W=6,D=4;shell(W,D,0x5ea2ff,{wall:0xdfe3ec});
+ inlay(-W+0.3,W-0.3,-D+0.3,D-1.2,0x16203a);
+ /* 바닥 타일 줄눈 + 찬 공기 통로 */
+ for(let x=-W+1;x<W;x+=1)box(0.02,0.01,D*2-1.5,glow(0x2b5cc8,1.4),x,0.008,-0.35,{cast:false});
+ [-4.6,-3.75,-2.9,2.9,3.75,4.6].forEach((x,i)=>rack(x,-3.45,0,i%2?1.75:1.95));
+ rack(W-0.45,-1.7,-Math.PI/2);rack(W-0.45,-0.85,-Math.PI/2,1.6);
+ /* 천장 케이블 트레이 */
+ box(W*2-0.6,0.08,0.4,0x3a3f52,0,2.3,-3.0,{cast:false});for(let i=0;i<6;i++)box(0.03,0.04,0.38,[0xffb84d,0x5ef2b0,0x4da3ff][i%3],-4.5+i*1.8,2.38,-3.0,{cast:false});
+ {const t=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#121728';g.fillRect(0,0,w,h);g.drawImage(iconCanvas('server','#5ea2ff',112,false),8,8);
+   g.fillStyle='#e9f1ff';g.font='50px Jua, sans-serif';g.fillText('서버실',132,64);g.fillStyle='#8fb6ff';g.font='bold 24px "Noto Sans KR", sans-serif';g.fillText('ADMIN · LV.3 전용',134,104);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.5),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.25,1.25,1.3)}));m.position.set(0,1.85,-D+0.17);world.add(m);}
+ deskWithChair(-4.9,-0.6,Math.PI/2,1.2,1);
+ pedestal(0,-1.6,1.0,0.8,0x5ea2ff);gearAt('log',0,-1.6,0.82);
+ /* 관리자 콘솔 */
+ box(1.2,0.9,0.6,0x2a2f3c,3.2,0,0.9,{solid:true,round:0.03});monitor(3.2,0.9,0.85,0,2,0.7);
+ signSprite('관리자 전용 구역','최소 권한만 들어와요','#ff8a7a',0,2.4,-0.6,0.8);
+ pool(0,-1.8,2.6,0x3d7fff,0.45);
+ {const p=new THREE.PointLight(0x4d8bff,14,9,1.6);p.position.set(0,1.9,-1.8);world.add(p);}
+ {const p=new THREE.PointLight(0x4d8bff,8,7,1.6);p.position.set(-4,2,-2.6);world.add(p);}
+ siren(3.0,2.73,-D-0.05);
+ r.spawn=[0,2.9,Math.PI];r.motes=[[-W,W,-D,D-1,0x6aa7ff]];}
+
+/* ================= 관제실 (12 × 8, 주황 · 문은 왼쪽 벽) ================= */
+{const r=room('ctrl',{name:'관제실',W:12,D:8,quest:'접근 권한 정책 콘솔을 챙겨요',cam:{h:9.2,d:9.4},clampX:1.4,clampZ:0.5});
+ const W=6,D=4;floorRect(-W-.2,W+.2,-D-.2,D+.2);
+ wall(-W,-D,W,-D,2.6);wall(W,-D,W,D,2.3,{color:C.wallSide});
+ wall(-W,-D,-W,-0.95,2.3,{color:C.wallSide});wall(-W,0.95,-W,D,2.3,{color:C.wallSide});
+ wall(-W,D,W,D,0.95,{strips:[-3.5,0,3.5]});box(W*2-0.4,0.05,0.06,glow(0xffb85a,3),0,2.4,-D+0.2,{cast:false});
+ door({id:'out',to:'lobby',name:'메인 로비',sub:'나가기',col:'#9fdcff',x:-W,z:0,face:'w'});
+ inlay(-W+0.3,W-0.3,-D+0.3,D-1.2,0x2e2618);circuit(-W+0.3,W-0.3,-D+0.3,D-1.2,'#ffc04d',33,0.26);
+ /* CCTV 모니터 벽 */
+ {const g=new THREE.Group();g.position.set(0.6,0,-D+0.4);world.add(g);
+  [-1.85,1.85].forEach(x=>box(0.08,1.85,0.08,0x2a2f44,x,0,0,{parent:g}));
+  box(3.9,1.6,0.08,0x1b1f2c,0,0.5,0,{parent:g,round:0.02});
+  const t=canvasTex(1024,448,(c,w,h)=>{c.fillStyle='#0b0f1a';c.fillRect(0,0,w,h);
+    const cams=['인증실 CAM-1','보관실 CAM-2','서버실 CAM-3','라운지 CAM-4','복도 CAM-5'];
+    for(let i=0;i<6;i++){const x=12+(i%3)*336,y=12+Math.floor(i/3)*214,cw=320,ch=200;
+      if(i===5){c.fillStyle='#14203a';c.fillRect(x,y,cw,ch);c.strokeStyle='rgba(255,200,120,0.9)';c.lineWidth=3;c.strokeRect(x+14,y+14,cw-28,ch-28);
+        [[x+14,y+90,x+180,y+90],[x+180,y+14,x+180,y+186],[x+180,y+120,x+306,y+120]].forEach(([a,b,d,e])=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke();});
+        c.fillStyle='#ffb85a';c.font='bold 22px sans-serif';c.fillText('LV.1',x+40,y+60);c.fillText('LV.2',x+210,y+70);c.fillText('LV.3',x+210,y+160);continue;}
+      const gr=c.createLinearGradient(x,y,x,y+ch);gr.addColorStop(0,'#26324d');gr.addColorStop(1,'#141b2c');c.fillStyle=gr;c.fillRect(x,y,cw,ch);
+      c.strokeStyle='rgba(140,170,220,0.35)';c.lineWidth=2;for(let k=0;k<5;k++){c.beginPath();c.moveTo(x+20+k*60,y+ch);c.lineTo(x+cw/2+(k-2)*20,y+70);c.stroke();}
+      c.fillStyle='rgba(180,200,240,0.5)';c.fillRect(x+cw*0.35,y+90,40,70);c.fillRect(x+cw*0.6,y+80,30,80);
+      c.fillStyle='#ff5a4a';c.beginPath();c.arc(x+20,y+20,6,0,7);c.fill();c.fillStyle='#e9f1ff';c.font='bold 18px sans-serif';c.fillText('● REC  '+cams[i],x+32,y+26);}});
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(3.75,1.5),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.5,1.5,1.55)}));scr.position.set(0,1.28,0.045);g.add(scr);
+  solid(0.6-1.95,0.6+1.95,-D+0.3,-D+0.5);}
+ deskWithChair(W-0.9,0.4,-Math.PI/2,1.6,2);
+ box(4.2,0.06,0.8,0x3a4152,0.6,0.72,-1.9,{solid:true,round:0.02,m:0.3,r:0.4});[-1.4,0.6,2.6].forEach((x,i)=>{monitor(x,0.78,-2.1,0,i,0.6);chair(x,-1.25,0,0x3a4466);});
+ pedestal(0.6,0.8,1.15,0.8,C.access);gearAt('acl',0.6,0.8,0.82);
+ /* 권한 단계 안내판 (왼쪽 벽 뒤쪽) */
+ board(-W+0.18,1.75,-2.5,Math.PI/2,1.5,1.0,(g,w,h)=>{g.fillStyle='#fff6e6';g.fillRect(0,0,w,h);g.fillStyle='#e08a1e';g.fillRect(0,0,w,70);g.fillStyle='#fff';g.font='bold 38px "Noto Sans KR",sans-serif';g.fillText('최소 권한 원칙',22,50);
+   g.fillStyle='#3b2a14';g.font='bold 28px "Noto Sans KR",sans-serif';[['LV.1','인턴 · 사무 공간'],['LV.2','개발 · 보관실'],['LV.3','관리자 · 서버실']].forEach(([a,b],i)=>{g.fillStyle=['#7fb0ff','#ffb85a','#ff7a6a'][i];rr(g,24,100+i*62,78,40,10);g.fill();g.fillStyle='#fff';g.fillText(a,32,130+i*62);g.fillStyle='#3b2a14';g.fillText(b,116,130+i*62);});});
+ signSprite('접근 제어','누가 어디까지 갈 수 있나','#ffb85a',0.6,2.3,0.2,0.8);
+ plant(W-0.5,-D+0.5,0.85);plant(W-0.5,D-0.8,0.8);
+ pool(0.6,0.6,2.6,0xffb04d,0.22);{const p=new THREE.PointLight(0xffb066,6,8,1.6);p.position.set(0.6,2.0,0.4);world.add(p);}
+ [[-W+0.3,-0.95],[-W+0.3,0.95]].forEach(([x,z])=>pool(x+0.2,z,0.7,0xffb04d,0.45));
+ siren(-3.2,2.73,-D-0.05);
+ r.spawn=[-W+1.1,0,Math.PI/2];r.motes=[[-W,W,-D,D-1,0xffc27a]];}
+
+/* ================= 지하 벙커 (16 × 11) ================= */
+{const r=room('bunker',{name:'지하 벙커',W:16,D:11,quest:'회사 망과 분리된 지하 비상 관제실이에요',cam:{h:11.6,d:11.2},clampX:2.6,clampZ:1.0,mus:'bunker'});
+ const W=8,D=5.5,BC={wall:0x7c818d,side:0x6d727e};
+ const concTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#5b606d';g.fillRect(0,0,w,h);
+   for(let i=0;i<3200;i++){const v=70+Math.random()*50;g.fillStyle=`rgba(${v},${v+4},${v+12},0.22)`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}
+   g.strokeStyle='rgba(28,30,38,.5)';g.lineWidth=3;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*256,0);g.lineTo(i*256,h);g.stroke();g.beginPath();g.moveTo(0,i*256);g.lineTo(w,i*256);g.stroke();}});
+ concTex.wrapS=concTex.wrapT=THREE.RepeatWrapping;
+ floorRect(-W-.2,W+.2,-D-.2,D+.2,new THREE.MeshStandardMaterial({map:concTex,roughness:0.78,metalness:0.06}));
+ wall(-W,-D,W,-D,2.6,{color:BC.wall});wall(W,-D,W,D,2.3,{color:BC.side});
+ wall(-W,-D,-W,0.1,2.3,{color:BC.side});wall(-W,1.9,-W,D,2.3,{color:BC.side});
+ wall(-W,D,W,D,0.9,{color:BC.wall,strips:[-4,0,4]});
+ door({id:'up',to:'lobby',name:'계단',sub:'1층 로비로',col:'#b39cff',x:-W,z:1.0,face:'w'});
+ [[2.35,0.09,0x8a6a3a],[2.15,0.06,0x4d6e8a],[2.0,0.05,0x8a3a3a]].forEach(([y,rr0,c],i)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rr0,rr0,W*2,12),mat(c,{r:0.5,m:0.5}));m.rotation.z=Math.PI/2;m.position.set(0,y,-D+0.32+i*0.06);world.add(m);});
+ const stripeTex=canvasTex(256,32,(g,w,h)=>{for(let i=-2;i<20;i++){g.fillStyle=i%2?'#1d1d1d':'#ffcc1f';g.beginPath();g.moveTo(i*16,0);g.lineTo(i*16+16,0);g.lineTo(i*16,h);g.lineTo(i*16-16,h);g.fill();}});
+ stripeTex.wrapS=THREE.RepeatWrapping;
+ const stripe=(x0,x1,z)=>{const t=stripeTex.clone();t.needsUpdate=true;t.repeat.set((x1-x0)/1.6,1);const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,0.18),new THREE.MeshStandardMaterial({map:t,roughness:0.7}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,0.02,z);world.add(m);};
+ /* 뒤 왼쪽: 서버 케이지 */
+ const fenceTex=canvasTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(190,205,220,0.85)';g.lineWidth=3;for(let i=-8;i<16;i++){g.beginPath();g.moveTo(i*16,0);g.lineTo(i*16+h,h);g.stroke();g.beginPath();g.moveTo(i*16+h,0);g.lineTo(i*16,h);g.stroke();}});
+ fenceTex.wrapS=fenceTex.wrapT=THREE.RepeatWrapping;
+ const fence=(x0,z0,x1,z1,h=2.0)=>{const horiz=Math.abs(z1-z0)<1e-6,len=Math.hypot(x1-x0,z1-z0);const t=fenceTex.clone();t.needsUpdate=true;t.repeat.set(len/0.6,h/0.6);
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(len,h),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.3,side:THREE.DoubleSide,roughness:0.5,metalness:0.6}));
+   m.position.set((x0+x1)/2,h/2,(z0+z1)/2);m.rotation.y=horiz?0:Math.PI/2;world.add(m);
+   box(horiz?len:0.06,0.06,horiz?0.06:len,0x9aa3b2,(x0+x1)/2,h,(z0+z1)/2,{cast:false});
+   solid(Math.min(x0,x1)-(horiz?0:0.05),Math.max(x0,x1)+(horiz?0:0.05),Math.min(z0,z1)-(horiz?0.05:0),Math.max(z0,z1)+(horiz?0.05:0));};
+ inlay(-W+0.3,-3.3,-D+0.3,-2.3,0x1c2c33);circuit(-W+0.3,-3.3,-D+0.3,-2.3,'#3fe0e8',21,0.45);
+ fence(-W,-2.1,-5.0,-2.1);fence(-3.6,-2.1,-3.1,-2.1);fence(-3.1,-D,-3.1,-2.1);
+ [-5.0,-3.6].forEach(x=>{box(0.12,2.1,0.12,0x2f8f95,x,0,-2.1,{solid:true});box(0.14,0.04,0.14,glow(0x3fe0e8,2.4),x,2.08,-2.1,{cast:false});});
+ [-7.4,-6.55,-5.7,-4.85,-4.0].forEach((x,i)=>rack(x,-5.0,0,i%2?1.75:1.95));
+ box(0.7,1.25,0.8,0x2a2f3c,-7.45,0,-3.4,{solid:true,round:0.03,m:0.3,r:0.45});
+ {const p=new THREE.PointLight(0x3fd8ff,9,8,1.6);p.position.set(-5.6,2.0,-3.6);world.add(p);}pool(-5.6,-3.6,2.2,0x3fe0e8,0.32);
+ /* 뒤 가운데: 관제석 + 상황판 */
+ {const g=new THREE.Group();g.position.set(0,0,-D+0.25);world.add(g);box(5.0,1.7,0.12,0x15181f,0,0.65,0,{parent:g,round:0.03});
+  const t=canvasTex(1024,340,(c,w,h)=>{c.fillStyle='#0a1020';c.fillRect(0,0,w,h);c.fillStyle='#5a8bff';c.font='bold 40px "Noto Sans KR",sans-serif';c.fillText('지하 비상 관제실 · DAY 0',36,62);
+    [['방화벽',0.92,'#5ef2b0'],['서버',0.78,'#5ef2b0'],['출입 통제',0.55,'#ffb84d'],['외부 망',0.12,'#ff6a5a']].forEach(([n,v,col],i)=>{const y=110+i*54;c.fillStyle='#c9d6ff';c.font='bold 28px "Noto Sans KR",sans-serif';c.fillText(n,40,y+26);
+      c.fillStyle='#1c2540';c.fillRect(220,y,720,32);c.fillStyle=col;c.fillRect(220,y,720*v,32);});});
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.55),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.45,1.45,1.5)}));scr.position.set(0,1.5,0.07);g.add(scr);solid(-2.5,2.5,-D+0.1,-D+0.4);}
+ inlay(-2.6,2.6,-D+0.6,-2.6,0x1b2740);
+ box(4.4,0.06,0.9,0x3a4152,0,0.72,-3.75,{solid:true,round:0.02,m:0.3,r:0.4});[-2.1,2.1].forEach(x=>box(0.12,0.72,0.8,0x2a2f3c,x,0,-3.75));
+ [-1.4,0,1.4].forEach((x,i)=>{monitor(x,0.78,-4.0,0,i,0.66);keyboard(x,0.78,-3.55,0);chair(x,-2.95,0,0x3a4466);});
+ pool(0,-3.4,3.0,0x5a8bff,0.35);{const p=new THREE.PointLight(0x6a9bff,12,9,1.5);p.position.set(0,2.1,-3.2);world.add(p);}
+ /* 뒤 오른쪽: 자료 금고 + 격리 분석 PC */
+ inlay(3.3,W-0.3,-D+0.3,-2.3,0x2e2a1d);circuit(3.3,W-0.3,-D+0.3,-2.3,'#ffc04d',33,0.4);
+ wall(3.1,-D,3.1,-2.4,2.2,{color:BC.side});
+ {const g=new THREE.Group();g.position.set(5.0,0,-D+0.25);world.add(g);box(2.2,2.2,0.1,0x5c616c,0,0,-0.05,{parent:g});
+  const dr=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.85,0.2,40),mat(0x8a8f99,{m:0.8,r:0.3}));dr.rotation.x=Math.PI/2;dr.position.set(0,1.1,0.08);g.add(dr);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.12,20),mat(0xc9b06a,{m:0.9,r:0.25}));hub.rotation.x=Math.PI/2;hub.position.set(0,1.1,0.22);g.add(hub);
+  for(let k=0;k<3;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.56,0.06),mat(0xc9b06a,{m:0.9,r:0.25}));sp.position.set(0,1.1,0.26);sp.rotation.z=k*Math.PI/3;g.add(sp);}
+  solid(3.9,6.1,-D,-D+0.4);}
+ shelf(7.3,-3.2,-Math.PI/2,1.4,1.8,true,0x8c8f96);
+ deskWithChair(4.6,-3.0,0,1.4,1);
+ {const t=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#2a0f12';c.fillRect(0,0,w,h);c.fillStyle='#ff8f6b';c.font='bold 26px "Noto Sans KR",sans-serif';c.fillText('격리 · 인터넷 없음',14,42);});plane(1.0,0.25,t,4.6,1.55,-3.45,0);}
+ pool(5.2,-3.4,2.4,0xffb04d,0.3);{const p=new THREE.PointLight(0xffb066,9,8,1.6);p.position.set(5.2,2.0,-3.4);world.add(p);}
+ /* 가운데: 회의 테이블 + 증거판 */
+ {const top=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.07,40),mat(0x7a5a3e,{r:0.55}));top.scale.set(1.5,1,0.8);top.position.set(0,0.72,0.9);top.castShadow=top.receiveShadow=true;world.add(top);
+  cyl(0.18,0.32,0.72,0x3a3f4b,0,0,0.9);solid(-1.45,1.45,0.15,1.65);
+  [[-1.0,0.0,0],[1.0,0.0,0],[-1.0,1.8,Math.PI],[1.0,1.8,Math.PI]].forEach(([x,z,rot])=>chair(x,z,rot,0x5a4a6e));
+  board(0,1.95,-1.0,0,2.6,1.15,(g,w,h)=>{g.fillStyle='#e9e2d0';g.fillRect(0,0,w,h);
+    const notes=[['#ffe58a',30,30,'T.로이?'],['#a8e6ff',190,40,'피싱 메일'],['#ffc2d1',340,30,'딥페이크'],['#c9f2b5',90,150,'USB'],['#ffe58a',260,150,'랜섬웨어']];
+    g.strokeStyle='#c0392b';g.lineWidth=3;g.beginPath();g.moveTo(80,60);g.lineTo(240,70);g.lineTo(390,60);g.moveTo(240,70);g.lineTo(140,180);g.lineTo(310,180);g.stroke();
+    notes.forEach(([c,x,y,t])=>{g.fillStyle=c;g.fillRect(x,y,120,70);g.fillStyle='#2c2733';g.font='bold 22px "Noto Sans KR",sans-serif';g.fillText(t,x+10,y+42);g.fillStyle='#c0392b';g.beginPath();g.arc(x+60,y+6,6,0,7);g.fill();});});
+  [-1.2,1.2].forEach(x=>box(0.06,1.35,0.06,0x3a3f4b,x,0,-1.05));solid(-1.35,1.35,-1.15,-0.95);
+  pool(0,0.9,2.6,0xffe3b0,0.2);const p=new THREE.PointLight(0xffe0b8,8,9,1.4);p.position.set(0,2.4,0.9);world.add(p);}
+ /* 앞 왼쪽: 계단(장식) */
+ {for(let i=0;i<6;i++){const h=0.22*(i+1);box(1.3,h,0.4,i%2?0x777c87:0x6c717c,-7.25,0,5.0-i*0.4,{round:0.01});}solid(-7.95,-6.55,2.75,5.3);
+  stripe(-7.9,-6.6,5.25);{const p=new THREE.PointLight(0xb39cff,7,7,1.6);p.position.set(-6.6,2.4,2.0);world.add(p);}}
+ /* 앞 오른쪽: 휴게실 */
+ inlay(3.3,W-0.3,2.4,D-0.3,0x3b3024);
+ wall(3.1,2.2,4.6,2.2,0.95,{color:BC.wall,strips:[3.8]});wall(5.8,2.2,W,2.2,0.95,{color:BC.wall,strips:[7.0]});
+ const bunk=(x,z)=>{box(2.0,0.08,0.95,0x5a5f6b,x,0.4,z,{solid:true});box(1.9,0.14,0.85,0xd9d2c4,x,0.48,z,{round:0.05});
+   box(2.0,0.08,0.95,0x5a5f6b,x,1.45,z);box(1.9,0.14,0.85,0xd9d2c4,x,1.53,z,{round:0.05});
+   [[-0.97,-0.44],[0.97,-0.44],[-0.97,0.44],[0.97,0.44]].forEach(([dx,dz])=>box(0.06,1.75,0.06,0x3a3f4b,x+dx,0,z+dz));box(0.45,0.12,0.35,0xf2efe8,x+0.65,0.62,z,{round:0.05});};
+ bunk(6.8,3.4);
+ box(2.0,0.42,0.8,0x6a4a8a,4.6,0,4.9,{solid:true,round:0.08,r:0.55});box(2.0,0.5,0.25,0x6a4a8a,4.6,0.42,5.2,{round:0.1,r:0.55});
+ box(1.0,0.9,0.6,0xd9d2c4,7.4,0,4.9,{solid:true,round:0.02});box(0.3,0.38,0.28,0x23262f,7.3,0.9,4.9,{round:0.03});
+ signSprite('휴게실','교대로 쉬어요','#e7a868',5.4,2.0,3.2,0.75);
+ [-6.0,-2.0,2.0,6.0].forEach(x=>pool(x,D-0.25,0.7,0xffb04d,0.35));
+ stripe(-2.5,2.5,2.2);
+ siren(-2.6,2.73,-D-0.05);siren(2.6,2.73,-D-0.05);
+ r.spawn=[-W+1.1,1.0,Math.PI/2];
+ r.motes=[[-W,W,-D,D,0xa9b6d6]];}
 
 /* 떠다니는 빛 입자 (PC판 motes) */
 const moteTex=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.3,'rgba(255,255,255,0.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);});
@@ -482,7 +676,7 @@ function wakeAudio(){const a=sound.ctx();if(!a)return;
   if(a.state!=='running'){try{a.resume();}catch(e){}try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}
   if(a.state==='running')audioOn=true;else a.onstatechange=()=>{if(a.state==='running')audioOn=true;};}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,wakeAudio,{capture:true,passive:true}));
-function musicNow(){return running&&left>0?'prep':cur&&cur.id==='vault'?'bunker':'office';}
+function musicNow(){return running&&left>0?'prep':(cur&&cur.mus)||'office';}
 let lastMus=null;
 /* ================= 상태 ================= */
 const chars={};let player=null,partner=null,cur=null,fading=false,near=null,nearGear=null;
