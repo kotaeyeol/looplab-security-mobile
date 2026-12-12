@@ -76,25 +76,53 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bagList img{width:100%;height:100%;border-radius:9px;display:block}
 @keyframes bin{from{opacity:0;transform:scale(.6)}}
 #bagEmpty{padding:6px 8px;font:600 11px var(--body);color:#bdb6d6;white-space:nowrap}
-/* 60초 종료 후 장비 확인 창 */
-#review{position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;background:rgba(8,6,20,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+/* 60초 종료 후 장비 확인 창 · 게임 속 간판처럼 어두운 반투명 유리 + 방 색 테두리 */
+#review{position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,rgba(10,8,24,.25),rgba(10,8,24,.6));opacity:0;pointer-events:none;transition:opacity .35s}
 #review.on{opacity:1;pointer-events:auto}
-#review .card{width:min(640px,calc(100vw - var(--sal) - var(--sar) - 32px));max-height:calc(100% - var(--sat) - var(--sab) - 24px);display:flex;flex-direction:column;gap:9px;padding:14px 16px 14px;border-radius:22px;
-  background:linear-gradient(160deg,rgba(40,34,72,.96),rgba(22,20,44,.96));border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 40px rgba(0,0,0,.5);transform:translateY(16px) scale(.97);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+#review .card{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;width:min(660px,calc(100vw - var(--sal) - var(--sar) - 28px));max-height:calc(100% - var(--sat) - var(--sab) - 20px);
+  padding:14px;border-radius:22px;background:rgba(16,18,34,.62);backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 0 1px rgba(95,255,224,.08) inset,0 0 40px rgba(124,92,255,.12);
+  transform:translateY(14px) scale(.98);transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
 #review.on .card{transform:none}
-#review .rh span{font:700 10.5px var(--body);letter-spacing:.2em;color:#ff8a7a}
-#review .rh h2{margin:2px 0 0;font:400 21px var(--display)}
-.rsum{display:flex;gap:6px;flex-wrap:wrap}
-.rsum i{font:700 11px var(--body);font-style:normal;padding:4px 10px;border-radius:999px;color:#fff}
-.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
-.ri{display:flex;gap:8px;align-items:center;padding:6px 8px 6px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
-.ri img{flex:none;width:34px;height:34px;border-radius:9px}
-.ri b{display:block;font:700 12px var(--body)}.ri small{display:block;font:500 10px/1.3 var(--body);color:#bdb6d6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rempty{padding:10px;font:500 12.5px var(--body);color:#bdb6d6}
-.rmiss{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rmiss b{font:700 11px var(--body);color:#bdb6d6}
-#rMiss{display:flex;gap:5px;flex-wrap:wrap}#rMiss img{width:26px;height:26px;border-radius:7px;filter:grayscale(1) brightness(.6);opacity:.8}
-#rGo{border:0;cursor:pointer;padding:11px;border-radius:14px;font:400 17px var(--display);color:#fff;background:linear-gradient(180deg,#8a6cf0,#5b3fd9);box-shadow:0 6px 18px rgba(124,92,255,.45)}
+#review .card::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;background:linear-gradient(120deg,rgba(255,90,74,.7),rgba(56,224,204,.5) 45%,rgba(179,156,255,.7));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.rcol{display:flex;flex-direction:column;gap:9px;min-height:0}
+.rh{display:flex;flex-direction:column;gap:2px}
+.rh span{display:flex;align-items:center;gap:7px;font:700 10px var(--body);letter-spacing:.2em;color:#ff8a7a}
+.rh span i{width:7px;height:7px;border-radius:50%;background:#ff4a3a;box-shadow:0 0 10px #ff4a3a;animation:rb 1s ease-in-out infinite}
+@keyframes rb{50%{opacity:.25}}
+.rh h2{margin:0;font:400 20px var(--display);color:#fff;text-shadow:0 0 14px rgba(255,255,255,.15)}
+.rsum{display:flex;gap:5px;flex-wrap:wrap}
+.rsum i{display:flex;align-items:center;gap:5px;font:700 10.5px var(--body);font-style:normal;padding:3px 9px 3px 7px;border-radius:999px;color:#eae6f8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.rsum i::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.rlab{font:700 10.5px var(--body);color:#bdb6d6;letter-spacing:.04em}
+.rgrid{display:flex;flex-wrap:wrap;gap:7px}
+.rgrid button{position:relative;width:46px;height:46px;padding:4px;border-radius:13px;cursor:pointer;background:rgba(255,255,255,.06);border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);transition:transform .15s,box-shadow .2s,background .2s}
+.rgrid button img{width:100%;height:100%;border-radius:9px;display:block}
+.rgrid button.sel{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent);transform:translateY(-2px)}
+.rgrid.miss button{width:36px;height:36px;padding:3px;border-radius:10px;border:1.5px dashed rgba(255,255,255,.22)}
+.rgrid.miss button img{filter:grayscale(1) brightness(.75);opacity:.75}
+.rgrid.miss button.sel{border-style:solid;border-color:rgba(255,255,255,.55);box-shadow:none}
+.rnone{font:600 11px var(--body);color:#5ef2b0}
+/* 오른쪽: 누른 장비 설명 */
+.rdet{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);overflow-y:auto}
+.rdet .top{display:flex;align-items:center;gap:10px}
+.rdet img{flex:none;width:44px;height:44px;border-radius:12px;box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.rdet b{display:block;font:400 17px/1.25 var(--display);color:#fff;word-break:keep-all}
+.rdet em{display:inline-block;margin-top:3px;font:700 10px var(--body);font-style:normal;padding:2px 8px;border-radius:999px;color:#fff;background:color-mix(in srgb,var(--c) 70%,#000 10%)}
+.rdet p{margin:0;font:500 12.5px/1.7 var(--body);color:#e4e0f2;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+.rdet p.dim{color:#bdb6d6}
+.rdet .hint{margin:auto 0;text-align:center;font:500 12px/1.7 var(--body);color:#bdb6d6;word-break:keep-all}
+/* 내려가기: 게임 속 '계단' 간판과 같은 보라 테두리 */
+#rGo{display:flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:14px;cursor:pointer;text-align:left;color:#fff;
+  background:rgba(18,20,36,.72);border:1.5px solid #b39cff;box-shadow:0 0 18px rgba(179,156,255,.35),inset 0 0 14px rgba(179,156,255,.12);transition:transform .12s,box-shadow .2s}
+#rGo:active{transform:scale(.97)}
+#rGo svg{flex:none;width:30px;height:30px;padding:5px;border-radius:9px;background:rgba(179,156,255,.18);stroke:#d6c9ff}
+#rGo b{display:block;font:400 16px var(--display)}#rGo small{display:block;font:600 10.5px var(--body);color:#c9bdf5}
+#rGo .ar{margin-left:auto;font:400 18px var(--display);color:#d6c9ff;animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+/* 폰에서 읽기 좋게: 어절 단위 줄바꿈 */
+#toast,.chip,#ready li,#ready h2{word-break:keep-all;text-wrap:pretty}
 #bBag.open{background:rgba(255,207,106,.22);border-color:rgba(255,207,106,.6)}
 #fade{position:fixed;inset:0;z-index:8;background:#0b0a18;opacity:0;pointer-events:none;transition:opacity .24s ease}#fade.on{opacity:1}
 #toast{position:fixed;z-index:9;left:50%;top:calc(var(--sat) + 96px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;max-width:min(78vw,620px);text-align:center;line-height:1.45;
@@ -142,10 +170,18 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="fade"></div>
 <section id="bag" aria-label="가방"><div id="bagList"></div><div id="bagEmpty">가방이 비어 있어요</div></section>
 <div id="review" aria-modal="true" role="dialog"><div class="card">
-  <div class="rh"><span>TIME OVER · 1층 봉쇄</span><h2>60초 동안 챙긴 장비</h2></div>
-  <div class="rsum" id="rSum"></div>
-  <div class="rlist" id="rList"></div>
-  <div class="rmiss"><b>두고 온 장비</b><div id="rMiss"></div></div>
+  <div class="rcol">
+    <div class="rh"><span><i></i>TIME OVER · 1층 봉쇄</span><h2>60초 동안 챙긴 장비</h2></div>
+    <div class="rsum" id="rSum"></div>
+    <div class="rgrid" id="rList"></div>
+    <div class="rlab">두고 온 장비</div>
+    <div class="rgrid miss" id="rMiss"></div>
+  </div>
+  <div class="rcol">
+    <div class="rdet" id="rDet"><div class="hint">아이콘을 누르면<br>장비 설명이 나와요</div></div>
+    <button id="rGo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5v4h5v4h6M17 17l3-3-3-3"/></svg><span><b>지하 벙커로</b><small>계단으로 내려가요</small></span><span class="ar">›</span></button>
+  </div>
+</div></div>
   <button id="rGo" type="button">지하 벙커로 내려가기</button>
 </div></div>
 <div id="ready" class="off"><div class="card">

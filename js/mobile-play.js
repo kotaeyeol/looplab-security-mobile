@@ -780,12 +780,21 @@ $('bBag').onclick=()=>{sound.play('page');bagOpen(!$('bag').classList.contains('
 /* ===== 60초 끝 → 챙긴 장비 확인 창 → 지하 벙커 ===== */
 let reviewed=false;
 function showReview(){if(reviewed)return;reviewed=true;started=false;bagOpen(false);
-  const all=Object.values(ROOMS).flatMap(r=>r.gear),got=BAG.map(id=>GEAR[id]),miss=all.filter(g=>!g.taken);
-  const cnt={};got.forEach(g=>cnt[g.concept]=(cnt[g.concept]||0)+1);
-  $('rSum').innerHTML=`<i style="background:#5b3fd9">총 ${got.length}개</i>`+Object.keys(CONCEPT).filter(k=>cnt[k]).map(k=>`<i style="background:${CONCEPT[k].color}">${CONCEPT[k].label} ${cnt[k]}</i>`).join('');
-  $('rList').innerHTML=got.length?BAG.map(id=>{const g=GEAR[id];return `<div class="ri"><img src="${gearIcon(id)}" alt=""><div><b>${g.name}</b><small>${g.desc}</small></div></div>`;}).join(''):'<div class="rempty">아무것도 챙기지 못했어요.</div>';
-  $('rMiss').innerHTML=miss.map(g=>`<img src="${gearIcon(g.id)}" alt="${g.name}" title="${g.name}">`).join('')||'<span style="font:600 11px var(--body);color:#5ef2b0">없음 · 모두 챙겼어요!</span>';
+  const all=Object.values(ROOMS).flatMap(r=>r.gear),miss=all.filter(g=>!g.taken);
+  const cnt={};BAG.forEach(id=>{const c=GEAR[id].concept;cnt[c]=(cnt[c]||0)+1;});
+  $('rSum').innerHTML=`<i style="--c:#ffffff">챙김 ${BAG.length} · 두고 옴 ${miss.length}</i>`+Object.keys(CONCEPT).filter(k=>cnt[k]).map(k=>`<i style="--c:${CONCEPT[k].color}">${CONCEPT[k].label} ${cnt[k]}</i>`).join('');
+  const tile=id=>`<button type="button" data-id="${id}" style="--c:${CONCEPT[GEAR[id].concept].color}" aria-label="${GEAR[id].name}"><img src="${gearIcon(id)}" alt=""></button>`;
+  $('rList').innerHTML=BAG.length?BAG.map(tile).join(''):'<span class="rnone" style="color:#bdb6d6">아무것도 챙기지 못했어요</span>';
+  $('rMiss').innerHTML=miss.length?miss.map(g=>tile(g.id)).join(''):'<span class="rnone">없음 · 모두 챙겼어요!</span>';
+  if(BAG.length)showDet(BAG[0],false);
   sound.play('alert');setTimeout(()=>$('review').classList.add('on'),500);}
+/* 문장 단위로 줄을 나눠 읽기 좋게 */
+const lines=t=>t.split(/(?<=[.!?])\s+/).map(x=>`<span style="display:block">${x}</span>`).join('');
+function showDet(id,missed){const g=GEAR[id],c=CONCEPT[g.concept];
+  document.querySelectorAll('#review .rgrid button').forEach(b=>b.classList.toggle('sel',b.dataset.id===id&&b.closest('.rgrid').classList.contains('miss')===missed));
+  $('rDet').style.setProperty('--c',c.color);
+  $('rDet').innerHTML=`<div class="top"><img src="${gearIcon(id)}" alt=""><div><b>${g.name}</b><em>${c.label}</em></div></div><p>${lines(g.desc)}</p>${missed?'<p class="dim">1층에 두고 와서 이번에는 쓸 수 없어요.</p>':''}`;}
+['rList','rMiss'].forEach(k=>$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sound.play('click');showDet(b.dataset.id,k==='rMiss');}));
 $('rGo').onclick=()=>{sound.play('click');$('review').classList.remove('on');
   fadeDo(()=>{for(const ch of [player,partner])placeAt(ch,'bunker','lobby');partner.root.position.x+=1.2;showRoom('bunker');},()=>{started=true;toast('지하 비상 관제실 · 7일을 버텨요');});};
 $('bPause').onclick=()=>toast('일시정지 · 곧 연결할게요');
