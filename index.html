@@ -146,7 +146,7 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 #gsMaker svg{width:62px;height:62px;filter:drop-shadow(0 0 14px rgba(95,255,224,.55))}
 #gsMaker svg .spin{transform-origin:32px 32px;animation:gspin 6s linear infinite}
 @keyframes gspin{to{transform:rotate(360deg)}}
-#gsMaker b{display:block;font:400 30px/1.05 var(--display);color:#fff;letter-spacing:.01em}
+#gsMaker b{display:block;font:400 clamp(28px,5vw,38px)/1.1 var(--display);color:#fff;letter-spacing:.04em}
 #gsMaker small{display:block;margin-top:5px;font:700 11px var(--body);letter-spacing:.32em;color:#5fffe0}
 #gsMaker p{margin:18px 0 0;font:500 11px var(--body);letter-spacing:.3em;color:rgba(232,226,248,.45)}
 /* ② 게임 로고 */
@@ -303,9 +303,7 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 </div></div>
 <div id="gate" role="button" aria-label="사원증을 찍어 출근하기">
   <div id="doors"><div class="dr" id="drL"></div><div class="dr" id="drR"></div></div>
-  <div class="gs" id="gsMaker"><div class="mk">
-    <svg viewBox="0 0 64 64" fill="none" stroke="#5fffe0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="spin"><circle cx="32" cy="32" r="11"/><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/></g><circle cx="32" cy="32" r="3.5" fill="#5fffe0"/></svg>
-    <div><b>공학하는 기술쌤</b><small>TECH ENGINEER AI</small></div></div><p>PRESENTS</p></div>
+  <div class="gs" id="gsMaker"><div class="mk"><b>공학하는 기술쌤</b></div></div>
   <div class="gs" id="gsGame"><span>LOOPLAB SECURITY TEAM</span><h2>루프랩 보안팀,<br><b>7일의 방어</b></h2></div>
   <div class="gs" id="gsBadge">
     <div class="sign"><small id="gSignK">SECURITY CHECK-IN</small><b id="gSign">사원증을 찍어 출근하세요</b></div>
