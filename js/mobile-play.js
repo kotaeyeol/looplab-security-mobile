@@ -416,6 +416,12 @@ function door(d){B.doors.push(d);const col=new THREE.Color(d.col).getHex();
  r.motes=[[-6,1,-4,2.5,0x46f0dc],[1.5,6,-4,2.5,0xb39cff]];}
 
 
+
+/* 꾸밈 소품: 돔 CCTV · 벽 표지판 */
+function domeCam(x,y,z,ry=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;world.add(g);
+  box(0.22,0.06,0.22,0xe9e6e1,0,0,0,{parent:g,cast:false});const d=new THREE.Mesh(new THREE.SphereGeometry(0.1,16,10,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(0x1b1f2c,{r:0.2,m:0.4}));g.add(d);
+  const led=new THREE.Mesh(new THREE.SphereGeometry(0.015,8,6),glow(0xff3b30,3));led.position.set(0,-0.05,0.08);g.add(led);return g;}
+function wallSign(x,y,z,ry,w,h,draw){const t=canvasTex(512,Math.round(512*h/w),draw);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:0.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.25}));m.position.set(x,y,z);m.rotation.y=ry;world.add(m);return m;}
 /* 공통: 작은 방 껍데기 (뒤 높은 벽, 옆 벽, 앞 낮은 벽 + 가운데 나가는 문) */
 function shell(W,D,col,o={}){floorRect(-W-.2,W+.2,-D-.2,D+.2,o.floor);
   wall(-W,-D,W,-D,2.6,{color:o.wall});wall(-W,-D,-W,D,2.3,{color:o.side||C.wallSide});wall(W,-D,W,D,2.3,{color:o.side||C.wallSide});
@@ -448,6 +454,35 @@ function shell(W,D,col,o={}){floorRect(-W-.2,W+.2,-D-.2,D+.2,o.floor);
  plant(-W+0.5,D-1.6,0.85);plant(1.0,-D+0.5,0.8);plant(W-0.5,D-1.4,0.8);
  {const p=new THREE.PointLight(0x4d8bff,13,9,1.5);p.position.set(1.6,2.2,-1.6);world.add(p);}pool(1.7,-1.8,2.8,0x3d7fe0,0.35);
  [[-4.3,3.75],[-3,3.75],[3,3.75],[4.3,3.75]].forEach(([x,z])=>pool(x,z,0.7,0xffb04d,0.4));
+ /* --- 꾸밈: 출입 게이트(스피드 게이트) · 얼굴 인식 키오스크 · 사원증 발급기 · 열쇠함 · 대기선 --- */
+ [-1.95,-0.65,0.65,1.95].forEach(x=>{box(0.26,1.0,1.0,0xdfe3ec,x,0,0.9,{solid:true,round:0.05});box(0.28,0.03,1.02,glow(0x6aa7ff,1.3),x,1.0,0.9,{cast:false});
+   box(0.27,0.18,0.3,0x1b1f2c,x,0.82,1.25,{cast:false});
+   [-1,1].forEach(sd=>{if((x===-1.95&&sd<0)||(x===1.95&&sd>0))return;const f=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.5,0.03),glassMat);f.position.set(x+sd*0.29,0.72,0.75);f.rotation.y=sd*1.2;f.renderOrder=2;world.add(f);});});
+ {const t=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#0d1830';c.fillRect(0,0,w,h);c.fillStyle='#7fb0ff';c.font='bold 30px "Noto Sans KR",sans-serif';c.fillText('사원증을 대 주세요',14,44);});
+  [-1.95,-0.65,0.65,1.95].forEach(x=>plane(0.25,0.07,t,x,0.93,1.405,0));}
+ {const y0=0.02;for(let x=-2.6;x<2.6;x+=0.36)box(0.2,0.005,0.05,0xffcc1f,x+0.1,y0,2.05,{cast:false});}
+ /* 얼굴 인식 키오스크 */
+ {const g=new THREE.Group();g.position.set(-3.3,0,0.2);g.rotation.y=0.5;world.add(g);cyl(0.05,0.05,1.25,0x3a3f4b,0,0,0,{parent:g});cyl(0.22,0.26,0.04,0x3a3f4b,0,0,0,{parent:g});
+  box(0.5,0.68,0.05,0x1b1f2c,0,1.18,0,{parent:g,round:0.03});
+  const t=canvasTex(160,220,(c,w,h)=>{c.fillStyle='#0b1428';c.fillRect(0,0,w,h);c.strokeStyle='#5ac8ff';c.lineWidth=5;c.beginPath();c.ellipse(80,98,46,58,0,0,7);c.stroke();
+    c.lineWidth=4;[[22,26,1,1],[138,26,-1,1],[22,176,1,-1],[138,176,-1,-1]].forEach(([x,y,a,b])=>{c.beginPath();c.moveTo(x,y+b*24);c.lineTo(x,y);c.lineTo(x+a*24,y);c.stroke();});
+    c.fillStyle='#5ac8ff';c.font='bold 22px "Noto Sans KR",sans-serif';c.fillText('얼굴 인식',30,206);});
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(0.44,0.6),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.4,1.4,1.5)}));sc.position.set(0,1.52,0.03);g.add(sc);
+  const cam=new THREE.Mesh(new THREE.SphereGeometry(0.025,10,8),glow(0x5ac8ff,3));cam.position.set(0,1.88,0.03);g.add(cam);solid(-3.5,-3.1,0,0.4);}
+ /* 사원증 발급 책상 */
+ box(1.3,0.75,0.6,0xe6cfa3,-4.6,0,2.4,{solid:true,round:0.02});box(0.42,0.26,0.36,0xe9e6e1,-4.85,0.75,2.35,{round:0.04});box(0.3,0.02,0.04,0x1b1f2c,-4.85,0.88,2.54,{cast:false});
+ for(let i=0;i<5;i++)box(0.16,0.006,0.1,i%2?0xf3f0ff:0xdfe9ff,-4.3,0.76+i*0.008,2.35,{cast:false});box(0.14,0.03,0.09,0x6aa7ff,-4.12,0.76,2.48,{cast:false});
+ chair(-4.6,3.1,Math.PI,0x2d3a5a);
+ /* 열쇠 보관함 (왼쪽 벽) */
+ {const g=new THREE.Group();g.position.set(-W+0.2,1.25,-2.7);g.rotation.y=Math.PI/2;world.add(g);box(0.9,0.7,0.12,0x3a3f52,0,-0.35,0,{parent:g,round:0.02});
+  for(let i=0;i<8;i++){const k=box(0.035,0.12,0.02,[0xffcf6a,0x6aa7ff,0xff8a7a,0x5ef2b0][i%4],-0.33+(i%4)*0.22,i<4?0.12:-0.16,0.08,{parent:g,cast:false});}
+  box(0.86,0.03,0.04,glow(0x6aa7ff,2),0,0.33,0.07,{parent:g,cast:false});}
+ /* 벽 포스터 · 대기 의자 · CCTV */
+ wallSign(3.4,1.6,-D+0.17,0,1.1,0.8,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#e2553f';g.fillRect(0,0,w,84);g.fillStyle='#fff';g.font='bold 46px "Noto Sans KR",sans-serif';g.fillText('비밀번호 수칙',30,58);
+   g.fillStyle='#2c2733';g.font='bold 30px "Noto Sans KR",sans-serif';['12자 이상, 길게','다른 사이트와 같게 X','메모·공유 금지'].forEach((t,i)=>g.fillText('· '+t,30,140+i*56));});
+ box(1.5,0.42,0.48,0x2e4f9a,3.4,0,3.35,{solid:true,round:0.06,r:0.6});box(1.5,0.4,0.12,0x2e4f9a,3.4,0.42,3.55,{round:0.05,r:0.6});
+ domeCam(-W+0.35,2.55,-D+0.35,Math.PI/4);domeCam(W-0.35,2.55,-D+0.35,-Math.PI/4);
+ plant(5.4,-3.4,0.7);
  siren(-2.8,2.73,-D-0.05);
  r.spawn=[0,2.9,Math.PI];r.motes=[[-W,W,-D,D-1,0x7fb0ff]];}
 
@@ -472,6 +507,35 @@ function shell(W,D,col,o={}){floorRect(-W-.2,W+.2,-D-.2,D+.2,o.floor);
  pool(0,-1.8,2.6,0x3d7fff,0.45);
  {const p=new THREE.PointLight(0x4d8bff,14,9,1.6);p.position.set(0,1.9,-1.8);world.add(p);}
  {const p=new THREE.PointLight(0x4d8bff,8,7,1.6);p.position.set(-4,2,-2.6);world.add(p);}
+ /* --- 꾸밈: 가운데 랙 줄 · 통풍 바닥 · 배선반 · 냉각기 · 소화 설비 · UPS · 늘어진 케이블 · 깜빡이는 LED --- */
+ const LED=[];
+ [-2.6,-1.75,1.75,2.6].forEach((x,i)=>{rack(x,-1.2,0,i%2?1.6:1.75);for(let k=0;k<5;k++){const l=new THREE.Mesh(new THREE.PlaneGeometry(0.06,0.03),glow([0x5ef2b0,0x4da3ff,0xffb84d][(i+k)%3],3));l.position.set(x-0.2+k*0.1,0.35+k*0.24,-0.84);world.add(l);LED.push(l);}});
+ const grille=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#0d1830';c.fillRect(0,0,w,h);c.fillStyle='#3d7fff';for(let i=0;i<8;i++)for(let j=0;j<8;j++){c.beginPath();c.arc(8+i*16,8+j*16,4,0,7);c.fill();}});
+ [-3.75,-1.9,0,1.9,3.75].forEach(x=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.9),new THREE.MeshBasicMaterial({map:grille,color:new THREE.Color(1.4,1.4,1.6),transparent:true,opacity:0.85}));m.rotation.x=-Math.PI/2;m.position.set(x,0.014,-2.35);world.add(m);});
+ /* 찬 공기 입자 */
+ {const n=40,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=-4.5+Math.random()*9;pos[i*3+1]=Math.random()*1.6;pos[i*3+2]=-2.35+(Math.random()-0.5)*0.8;}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:0.05,color:0x9fd0ff,transparent:true,opacity:0.6,depthWrite:false,blending:THREE.AdditiveBlending}));world.add(pts);
+  r.tick.push(dt=>{for(let i=0;i<n;i++){let y=pos[i*3+1]+dt*0.5;if(y>1.8)y=0;pos[i*3+1]=y;}geo.attributes.position.needsUpdate=true;});}
+ r.tick.push((dt,t)=>{LED.forEach((l,i)=>{l.visible=Math.sin(t*(3+i%5)+i*1.7)>-0.3;});});
+ /* 배선반(뒤 벽 가운데) */
+ wallSign(0,0.95,-D+0.17,0,2.6,0.9,(g,w,h)=>{g.fillStyle='#1b1f2c';g.fillRect(0,0,w,h);for(let r0=0;r0<4;r0++){g.fillStyle='#2a2f3c';g.fillRect(16,14+r0*42,w-32,32);
+   for(let k=0;k<22;k++){g.fillStyle='#0b0d14';g.fillRect(26+k*21,22+r0*42,13,14);g.strokeStyle=['#ffcf6a','#4da3ff','#5ef2b0','#ff7a6a','#c9b8ff'][(k+r0)%5];g.lineWidth=3;g.beginPath();g.moveTo(32+k*21,36+r0*42);g.quadraticCurveTo(32+k*21+(k%3-1)*10,46+r0*42,34+k*21,56+r0*42);g.stroke();}}});
+ /* 천장 트레이에서 랙으로 늘어진 케이블 */
+ [-4.6,-3.75,-2.9,2.9,3.75,4.6].forEach((x,i)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.4,8),mat([0x4da3ff,0xffb84d,0x5ef2b0][i%3],{r:0.6}));c.position.set(x,2.12,-3.1);world.add(c);});
+ /* 항온항습기(냉각기) */
+ {box(0.85,2.0,0.8,0xe9ecf2,-5.35,0,2.1,{solid:true,round:0.03});const t=canvasTex(128,256,(c,w,h)=>{c.fillStyle='#d7dbe4';c.fillRect(0,0,w,h);c.fillStyle='#9aa3b2';for(let i=0;i<14;i++)c.fillRect(14,70+i*12,w-28,5);
+   c.fillStyle='#0d1830';c.fillRect(24,16,80,40);c.fillStyle='#5ac8ff';c.font='bold 22px monospace';c.fillText('18°C',34,44);});
+  plane(0.62,1.6,t,-4.92,1.05,2.1,Math.PI/2,{lit:true});}
+ /* 소화 설비 (가스 실린더) */
+ [[5.15,2.3],[5.45,2.6],[5.15,2.9]].forEach(([x,z])=>{cyl(0.15,0.15,1.25,0xd9473a,x,0,z,{solid:true,r:0.5,m:0.3});cyl(0.05,0.07,0.14,0x8f97a5,x,1.25,z,{m:0.8});});
+ wallSign(W-0.17,1.7,2.6,-Math.PI/2,0.9,0.5,(g,w,h)=>{g.fillStyle='#d9473a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 52px "Noto Sans KR",sans-serif';g.fillText('소화 설비',120,110);g.font='bold 30px "Noto Sans KR",sans-serif';g.fillText('가스 방출 시 대피',150,170);});
+ /* UPS */
+ box(0.7,1.25,0.6,0x2a2f3c,4.5,0,0.9,{solid:true,round:0.03,m:0.3,r:0.45});
+ {const t=canvasTex(128,64,(c,w,h)=>{c.fillStyle='#0d1a14';c.fillRect(0,0,w,h);c.fillStyle='#5ef2b0';c.font='bold 26px monospace';c.fillText('UPS',10,30);c.font='bold 18px monospace';c.fillText('100%',10,54);});plane(0.3,0.15,t,4.5,1.0,1.205,0);}
+ /* 출입 금지 표지 · CCTV */
+ wallSign(-W+0.17,1.6,-2.3,Math.PI/2,0.9,0.6,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#d9473a';g.lineWidth=18;g.strokeRect(9,9,w-18,h-18);g.fillStyle='#d9473a';g.font='bold 56px "Noto Sans KR",sans-serif';g.fillText('관계자 외',125,140);g.fillText('출입 금지',125,215);});
+ domeCam(-W+0.35,2.55,-D+0.35,Math.PI/4);domeCam(W-0.35,2.55,-D+0.35,-Math.PI/4);
  siren(3.0,2.73,-D-0.05);
  r.spawn=[0,2.9,Math.PI];r.motes=[[-W,W,-D,D-1,0x6aa7ff]];}
 
@@ -695,7 +759,7 @@ function go(id){const from=player.room;sound.play('door');fadeDo(()=>{placeAt(pl
 
 /* ================= 버튼 ================= */
 $('act').onclick=()=>{if(!player||fading||player.busy>0||!started)return;if(navigator.vibrate)navigator.vibrate(10);
-  if(nearGear){const g=nearGear;sound.play('get');startReach(player,g,()=>{g.taken=true;sound.play('store');g.g.visible=false;BAG.push(g.id);$('bBag').querySelector('.n').textContent=BAG.length;refreshBadges();
+  if(nearGear){const g=nearGear;sound.play('get');startReach(player,g,()=>{g.taken=true;sound.play('store');g.g.visible=false;BAG.push(g.id);$('bBag').querySelector('.n').textContent=BAG.length;if($('bag').classList.contains('on'))renderBag();refreshBadges();
       toast(g.name+' 챙김 · '+g.desc);});return;}
   if(!near)return toast('주변에 조사할 것이 없어요');
   if(near.lock&&!player.info.admin){sound.play('page');return toast('서버실은 관리자만 들어갈 수 있어요. 홍 팀장으로 바꿔 보세요');}
@@ -705,7 +769,14 @@ $('swap').onclick=()=>{if(!player||fading)return;sound.play('cctv');const next=p
   const apply=()=>{player.ring.visible=true;partner.ring.visible=false;$('swapImg').src='assets/face/'+partner.info.ck+'.webp';};
   if(player.room!==cur.id)fadeDo(()=>{showRoom(player.room);apply();},()=>toast(player.info.name+' · '+cur.name));
   else{apply();toast(player.info.name+(player.info.admin?' · 관리자 권한':' · 일반 출입증'));}};
-$('bBag').onclick=()=>{sound.play('click');toast(BAG.length?'가방 · '+BAG.map(id=>GEAR[id].name).join(', '):'가방이 비어 있어요');};
+/* 가방 창: 누르면 펼치고, 다시 누르거나 접기 버튼으로 닫음 */
+const iconURL={};const gearIcon=id=>iconURL[id]||(iconURL[id]=iconCanvas(GEAR[id].icon,CONCEPT[GEAR[id].concept].color,96,true).toDataURL());
+function renderBag(){$('bagCnt').textContent='챙긴 장비 '+BAG.length+'개';$('bagEmpty').style.display=BAG.length?'none':'';
+  $('bagList').innerHTML=BAG.slice().reverse().map(id=>{const g=GEAR[id],c=CONCEPT[g.concept];
+    return `<div class="bi"><img src="${gearIcon(id)}" alt=""><div><b>${g.name}<em style="background:${c.color};color:#fff">${c.label}</em></b><small>${g.desc}</small></div></div>`;}).join('');}
+function bagOpen(on){$('bag').classList.toggle('on',on);$('bBag').classList.toggle('open',on);if(on)renderBag();}
+$('bBag').onclick=()=>{sound.play('page');bagOpen(!$('bag').classList.contains('on'));};
+$('bagX').onclick=()=>{sound.play('click');bagOpen(false);};
 $('bPause').onclick=()=>toast('일시정지 · 곧 연결할게요');
 
 /* ================= 이동 ================= */
