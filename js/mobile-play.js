@@ -15,6 +15,7 @@ import { DAY2 } from './day2.js';
 import { DAY3 } from './day3.js';
 import { DAY4 } from './day4.js';
 import { DAY5 } from './day5.js';
+import { DAY6 } from './day6.js';
 import { runRound } from './mg-account.js';
 
 (function(){const m=/[?&]sa=([\d,]+)/.exec(location.search);if(!m)return;const v=m[1].split(',').map(n=>n+'px'),r=document.documentElement.style;
@@ -888,7 +889,7 @@ $('pHome').onclick=()=>{if($('pHome').dataset.sure){location.href='index.html';r
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(started||running)&&!paused)setPause(true);});
 
 /* ================= 1일차: 지하 벙커 · NPC · 대화 · 선택 · 결과 ================= */
-let phase='prep',talking=false,alarm=false,focus=null,nearNPC=null,DAYN=1,D=null;const DAYS={1:DAY1,2:DAY2,3:DAY3,4:DAY4,5:DAY5},MG={};
+let phase='prep',talking=false,alarm=false,focus=null,nearNPC=null,DAYN=1,D=null;const DAYS={1:DAY1,2:DAY2,3:DAY3,4:DAY4,5:DAY5,6:DAY6},MG={};
 const needLobby=()=>phase==='day'&&D&&D.events.some(e=>e.room==='lobby'&&!e.done);
 const ST={...START},FL={},LOG=[],USED={},NPCS={};let AI=0,patted=false;
 /* ---- 얼굴 그림 ---- */
