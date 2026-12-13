@@ -280,6 +280,47 @@ const CSS = `
 @keyframes odx{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media (max-height:430px){.sv{padding:6px 6px 5px;gap:3px}.sv .nm{font-size:9.5px}.bkc{padding:7px 8px;gap:4px}.bkc .ic{height:40px}.bkc b{font-size:12px}.bkc .tm{font-size:13px}.odSlots div{min-height:36px;font-size:10.5px;padding:4px 6px}.odc svg{width:24px;height:24px}.odc b{font-size:11.5px}}
 
+/* ===== 미니게임 ③ 암호 해독 ===== */
+.cy{position:absolute;inset:0;display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:2px 4px 4px}
+.cyL{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cyMsg{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#1d1b30,#141325);border:1px solid #34305a}
+.cyMsg small{font:700 11px var(--body);color:#9a96b8;letter-spacing:.06em}
+.cyRow{display:flex;gap:5px;flex-wrap:nowrap}
+.cyRow span{flex:1;max-width:38px;aspect-ratio:.8;display:grid;place-items:center;border-radius:8px;font:400 22px/1 var(--display);background:#2a2744;color:#ffd66e}
+.cyRow.pv span{background:#203a35;color:#5fe0c8}.cyRow.pv.ok span{background:#1f6b55;color:#fff}
+.cyWords{display:flex;gap:6px;flex-wrap:wrap;font:700 12px var(--body);color:#c9c4e4}
+.cyWords b{padding:4px 9px;border-radius:999px;background:#2a2744;color:#7d79a0}.cyWords b.on{background:rgba(95,224,200,.16);color:#5fe0c8}
+.cyR{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}
+.dial{position:relative;width:min(36vh,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a3560,#1d1a33 70%);border:3px solid #6a5fb0;box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.08);display:grid;place-items:center}
+.dial .ring{position:absolute;inset:0;transition:transform .2s}.dial i{position:absolute;top:6px;left:50%;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#ffd66e}
+.dial b{font:400 40px/1 var(--display);color:#fff}.dial small{position:absolute;bottom:22%;font:700 11px var(--body);color:#b9b3e0}
+.dialBtns{display:flex;gap:10px}.dialBtns button,.cyGo{all:unset;cursor:pointer;display:grid;place-items:center;border-radius:12px;font:700 14px var(--body)}
+.dialBtns button{width:52px;height:40px;background:#2d2b45;border:2px solid #4a4670;color:#fff;font-size:18px}
+.cyGo{padding:10px 22px;background:var(--ac);color:#1d1533}
+.lg{position:absolute;inset:0;display:grid;grid-template-columns:200px 1fr;gap:10px;padding:2px 4px 4px}
+.lgMe{display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:14px;background:rgba(95,224,200,.08);border:1px solid rgba(95,224,200,.35);font:700 12px/1.45 var(--body);color:#c9f3ea}
+.lgMe b{font:400 15px var(--display);color:#fff}.lgMe span{display:flex;gap:6px}.lgMe span u{text-decoration:none;color:#7de8d2;flex:none;width:34px}
+.lgT{min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.lgH,.lgR{display:grid;grid-template-columns:56px 1fr 1.1fr 1.3fr 50px;gap:6px;align-items:center;padding:0 10px}
+.lgH{font:700 10.5px var(--body);color:#8a84a8;letter-spacing:.04em}
+.lgR{all:unset;display:grid;grid-template-columns:56px 1fr 1.1fr 1.3fr 50px;gap:6px;align-items:center;padding:0 10px;flex:1;min-height:0;max-height:40px;border-radius:10px;background:#232138;border:2px solid #34305a;font:700 12px var(--body);color:#e8e4f5;cursor:pointer;box-sizing:border-box}
+.lgR>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgR .tm{font:400 14px var(--display);color:#ffe08a}
+.lgR.bad{border-color:#ff5a5a;background:rgba(255,90,90,.14)}.lgR.ok{opacity:.45}.lgR.hl{outline:3px solid #ffd66e;outline-offset:1px}
+.lgR em{font-style:normal;color:#5ef2b0}.lgR em.no{color:#ff9a8a}
+.fd{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:2px 4px 4px}
+.fdTop{display:flex;align-items:center;gap:10px;font:700 12px var(--body);color:#ffb3a6}.fdTop b{font:400 15px var(--display);color:#fff}.fdTop span{margin-left:auto;color:#c9c4e4}
+.fdCard{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:linear-gradient(180deg,#3a1d2a,#241322);border:2px solid #ff6b6b;box-shadow:0 0 22px rgba(255,90,90,.25)}
+.fdCard svg{width:40px;height:40px;flex:none;fill:none;stroke:#ff9a8a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fdCard p{margin:0;font:700 14.5px/1.45 var(--body);color:#fff;word-break:keep-all}
+.fdBar{height:6px;border-radius:3px;background:#2a2744;overflow:hidden}.fdBar i{display:block;height:100%;background:#ff7a7a;transform-origin:left}
+.fdOpts{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fdOpts button{all:unset;cursor:pointer;display:grid;place-items:center;padding:8px 10px;border-radius:13px;background:#2d2b45;border:2px solid #45416a;color:#fff;font:700 13px/1.35 var(--body);text-align:center;word-break:keep-all;box-sizing:border-box}
+.fdOpts button.good{border-color:#5ef2b0;background:rgba(94,242,176,.15)}.fdOpts button.bad{border-color:#ff5a5a;background:rgba(255,90,90,.15)}
+.fdGear{display:flex;align-items:center;gap:7px;font:700 11px var(--body);color:#9a96b8}
+.fdGear button{all:unset;cursor:pointer;display:flex;align-items:center;gap:5px;padding:4px 9px 4px 5px;border-radius:10px;background:#232138;border:1.5px solid #4a4670;color:#e8e4f5;font:700 11.5px var(--body)}
+.fdGear button img{width:24px;height:24px}
+@media (max-height:430px){.cyRow span{font-size:18px}.cyMsg{padding:8px 12px;gap:7px}.dial{width:min(34vh,120px)}.dial b{font-size:32px}.lg{grid-template-columns:170px 1fr}.lgMe{padding:9px;font-size:11px}.lgR{font-size:11px;max-height:34px}.fdCard{padding:8px 12px}.fdCard p{font-size:13px}.fdOpts button{font-size:12px}}
+
 `;
 
 const SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#5ef2b0" stroke="#1e8f6a" stroke-width="1.5"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#0f4d39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -314,12 +355,25 @@ export const ROUNDS2 = [
     lesson: '분리 → 신고 → 증거 남기기 → 분리 백업으로 복구 → 알리기. 몸값을 보내도 풀어 준다는 보장은 없어요.' },
 ];
 
+/* 미니게임 ③ 암호 해독 (7일차) */
+export const ROUNDS3 = [
+  { ac: '#ffd66e', ill: `<svg class="ill" viewBox="0 0 120 100"><circle cx="60" cy="50" r="38" fill="#2d2b45" stroke="#ffd66e" stroke-width="3"/><circle cx="60" cy="50" r="24" fill="#1d1a33" stroke="#8a84b8" stroke-width="2"/><text x="60" y="58" text-anchor="middle" font-family="Jua,sans-serif" font-size="22" fill="#ffd66e">+3</text><text x="60" y="22" text-anchor="middle" font-family="Jua,sans-serif" font-size="12" fill="#c9c4e4">A→D</text></svg>`, name: '다이얼 해독', match: 'enc', time: 34,
+    rule: '글자를 몇 칸씩 밀어 숨긴 암호문이에요. 다이얼을 돌려 <b>읽히는 영어 단어</b>가 나오면 "해독!"을 눌러요. 단어 세 개를 풀면 성공이에요.',
+    lesson: '글자를 정해진 칸만큼 밀어 숨기는 걸 시저 암호라고 해요. 열쇠(몇 칸)만 알면 풀려요. 요즘 암호는 열쇠가 훨씬 길고 복잡해서 이렇게는 못 풀어요.' },
+  { ac: '#5fe0c8', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="12" y="16" width="96" height="68" rx="8" fill="#232138" stroke="#5fe0c8" stroke-width="2.5"/><path d="M22 32h76M22 46h76M22 60h76M22 74h76" stroke="#4a4670" stroke-width="3"/><rect x="18" y="52" width="84" height="14" rx="4" fill="none" stroke="#ff6b6b" stroke-width="3"/></svg>`, name: '기록 대조', match: 'log', time: 32,
+    rule: '왼쪽 <b>신 인턴의 평소 기록</b>과 다른 줄을 찾아 눌러요. 시간, 기기, 위치 중 하나라도 이상하면 침입 흔적이에요. 평소와 같은 줄을 누르면 기회가 줄어요.',
+    lesson: '"누가 했는지"는 느낌이 아니라 기록으로 따져요. 평소 기록과 다른 로그인을 찾으면, 범인이 아니라 침입 경로가 보여요.' },
+  { ac: '#ff7a7a', ill: `<svg class="ill" viewBox="0 0 120 100"><path d="M60 12l38 14v22c0 22-16 36-38 42-22-6-38-20-38-42V26z" fill="#2d2b45" stroke="#ff7a7a" stroke-width="3"/><path d="M44 50l11 11 22-24" fill="none" stroke="#5ef2b0" stroke-width="5" stroke-linecap="round"/></svg>`, name: '마지막 방어', match: 'bak', time: 60,
+    rule: 'T.로이의 최종 공격이 하나씩 날아와요. 시간 안에 <b>맞는 대응</b>을 골라요. 아래 장비가 맞는 공격이면 장비를 눌러 바로 막을 수 있어요. 장비는 <b>개수 제한 없이</b> 써요.',
+    lesson: '7일 동안 배운 대응이 모두 나왔어요. 확인하고, 떼어 내고, 꼭 필요한 권한만 주는 습관이 마지막까지 회사를 지켜요.' },
+];
+
 export function runRound(idx, o) {
   const { bag, flags, diff, isPaused, onPause, sound, GEAR, gearIcon } = o;
-  const SET = o.set === 'ransom' ? 1 : 0, R = (SET ? ROUNDS2 : ROUNDS)[idx];
+  const SET = o.set === 'ransom' ? 1 : o.set === 'cipher' ? 2 : 0, R = [ROUNDS, ROUNDS2, ROUNDS3][SET][idx];
   if (!document.getElementById('mgCss')) { const st = document.createElement('style'); st.id = 'mgCss'; st.textContent = CSS; document.head.appendChild(st); }
   const root = document.createElement('div'); root.id = 'mg'; root.style.setProperty('--ac', R.ac); document.body.appendChild(root);
-  root.innerHTML = `<div class="mgTop"><span class="rn">${idx + 1}</span><span class="tt"><small>${SET ? '서버실 복구 훈련' : '계정 지키기 훈련'} · ${idx + 1}/3</small><b>${R.name}</b></span><span class="cnt" id="mgCnt"></span>
+  root.innerHTML = `<div class="mgTop"><span class="rn">${idx + 1}</span><span class="tt"><small>${['계정 지키기 훈련', '서버실 복구 훈련', '암호 해독 작전'][SET]} · ${idx + 1}/3</small><b>${R.name}</b></span><span class="cnt" id="mgCnt"></span>
     <div class="tbar" id="mgTb"><i></i></div><span class="tnum" id="mgTn"></span><div class="lives" id="mgLv"></div>
     <button type="button" class="hint" id="mgHint" style="display:none">힌트</button><button type="button" id="mgPause" aria-label="일시정지">Ⅱ</button></div>
     <div class="mgBody" id="mgB"></div>`;
@@ -556,6 +610,107 @@ export function runRound(idx, o) {
     });
   }
 
+  /* ---------- ③ 1라운드: 다이얼 해독 ---------- */
+  function playDial() {
+    return new Promise(res => {
+      const WORDS = [['INTERN', '인턴'], ['ACCOUNT', '계정'], ['TONIGHT', '오늘 밤']], A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const sh = (w, k) => [...w].map(c => A[(A.indexOf(c) + k + 26) % 26]).join('');
+      let stage = 0, done = false, key = 0, cur = 0, busy = false;
+      const tm = timer(R.time + extraT + T0, () => finish(false));
+      B.innerHTML = `<div class="cy"><div class="cyL"><div class="cyMsg"><small>가로챈 암호문</small><div class="cyRow" id="cyC"></div><small>다이얼로 되돌린 글자</small><div class="cyRow pv" id="cyP"></div></div>
+        <div class="cyWords" id="cyW"></div></div>
+        <div class="cyR"><div class="dial" id="cyD"><div class="ring" id="cyRing"><i></i></div><b id="cyN">0</b><small>칸 되돌리기</small></div><div class="dialBtns"><button type="button" id="cyM">◀</button><button type="button" id="cyU">▶</button></div><button type="button" class="cyGo" id="cyGo">해독!</button></div></div>`;
+      const word = () => WORDS[stage][0];
+      const draw = () => { const c = sh(word(), key), p = sh(c, -cur);
+        $('cyC').innerHTML = [...c].map(x => `<span>${x}</span>`).join(''); $('cyP').innerHTML = [...p].map(x => `<span>${x}</span>`).join('');
+        $('cyN').textContent = cur; $('cyRing').style.transform = `rotate(${cur * 13.85}deg)`;
+        $('cyW').innerHTML = WORDS.map((w, i) => `<b class="${i < stage ? 'on' : ''}">${i < stage ? w[0] + ' = ' + w[1] : '단어 ' + (i + 1)}</b>`).join(''); };
+      const next = () => { key = 3 + Math.floor(Math.random() * 20); cur = 0; busy = false; draw(); };
+      next(); if (flags && flags.clue) { hints++; setHint(); tip('모은 단서로 힌트 1번을 얻었어요', 'good'); }
+      $('cyM').onclick = () => { if (done || busy) return; cur = (cur + 25) % 26; sound.play('click'); draw(); };
+      $('cyU').onclick = () => { if (done || busy) return; cur = (cur + 1) % 26; sound.play('click'); draw(); };
+      $('cyGo').onclick = () => { if (done || busy) return;
+        if (cur === key) { busy = true; $('cyP').classList.add('ok'); sound.play('done'); stage++;
+          pop(stage >= WORDS.length ? '"INTERN ACCOUNT TONIGHT"' : `${WORDS[stage - 1][0]} = ${WORDS[stage - 1][1]}`, stage >= WORDS.length ? '인턴 계정으로 오늘 밤 들어온다' : `열쇠는 ${key}칸이었어요`, '#ffd66e');
+          if (stage >= WORDS.length) after(1.1, () => finish(true)); else after(1, () => { if (done) return; $('cyP').classList.remove('ok'); next(); }); return; }
+        hurt('아직 뜻이 없는 글자예요'); if (lives <= 0) finish(false); };
+      $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHint(); sound.play('notify'); cur = key; draw(); tip('다이얼을 맞춰 뒀어요. 해독을 눌러요', 'good'); };
+      function finish(ok) { if (done) return; done = true; tm.stop(); res({ ok: ok && lives > 0, stat: `푼 단어 ${stage}/${WORDS.length}` }); }
+    });
+  }
+
+  /* ---------- ③ 2라운드: 기록 대조 ---------- */
+  function playLog() {
+    return new Promise(res => {
+      const FAR = ['러시아 모스크바', '브라질 상파울루', '해외 임시 서버', '나이지리아 라고스'], NI = diff === 'easy' ? 2 : 3;
+      const t2 = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      const norm = () => ({ tm: t2(r(9, 17), r(0, 59)), acc: 'shin.intern', dev: 'PC-07 · 1층', loc: '한국 서울 지점', ok: true });
+      const intr = () => { const k = r(0, 2), x = norm();
+        if (k === 0) { x.tm = t2(r(1, 4), r(0, 59)); x.dev = '처음 보는 기기'; x.why = '새벽 시간 · 처음 보는 기기'; }
+        else if (k === 1) { x.loc = pick(FAR); x.why = '평소 시간이지만 위치가 해외예요'; }
+        else { x.tm = t2(r(22, 23), r(0, 59)); x.loc = pick(FAR); x.dev = '처음 보는 기기'; x.why = '밤 시간 · 해외 · 처음 보는 기기'; }
+        x.bad = true; return x; };
+      const rows = [...Array.from({ length: 7 - NI }, norm), ...Array.from({ length: NI }, intr)];
+      rows.sort((a, b) => a.tm.localeCompare(b.tm)); if (Math.random() < 0.5) { const fail = rows.find(x => !x.bad); if (fail) fail.ok = false; }
+      let found = 0, done = false;
+      const tm = timer(R.time + extraT + T0, () => finish(false));
+      B.innerHTML = `<div class="lg"><div class="lgMe"><b>신 인턴 평소 기록</b><span><u>시간</u>오전 9시 ~ 오후 6시</span><span><u>기기</u>PC-07 · 1층</span><span><u>위치</u>한국 서울 지점</span><span style="color:#9a96b8">비밀번호를 한 번 틀리는 건 평소에도 있어요</span></div>
+        <div class="lgT"><div class="lgH"><span>시간</span><span>계정</span><span>기기</span><span>위치</span><span>결과</span></div>
+        ${rows.map((x, i) => `<button type="button" class="lgR" data-i="${i}"><span class="tm">${x.tm}</span><span>${x.acc}</span><span>${x.dev}</span><span>${x.loc}</span><em class="${x.ok ? '' : 'no'}">${x.ok ? '성공' : '실패'}</em></button>`).join('')}</div></div>`;
+      B.querySelectorAll('.lgR').forEach(b => b.onclick = () => { if (done || b.classList.contains('bad') || b.classList.contains('ok')) return; const x = rows[+b.dataset.i]; sound.play('click');
+        if (x.bad) { b.classList.add('bad'); found++; sound.play('done'); tip(x.why, 'good');
+          if (found >= NI) { pop('침입 흔적을 모두 찾았어요!', '인턴이 아니라, 인턴 계정을 훔친 누군가예요', '#5fe0c8'); after(1, () => finish(true)); } return; }
+        b.classList.add('ok'); hurt('인턴 평소 기록과 같아요'); if (lives <= 0) finish(false); });
+      $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHint(); sound.play('notify'); const i = rows.findIndex((x, j) => x.bad && !B.querySelectorAll('.lgR')[j].classList.contains('bad')); const e = B.querySelectorAll('.lgR')[i]; if (e) { e.classList.add('hl'); after(1.6, () => e.classList.remove('hl')); } };
+      function finish(ok) { if (done) return; done = true; tm.stop(); res({ ok: ok && lives > 0, stat: `찾은 침입 흔적 ${found}/${NI}` }); }
+    });
+  }
+
+  /* ---------- ③ 3라운드: 마지막 방어 (그동안 약했던 공격이 더 자주 와요) ---------- */
+  function playFinal() {
+    return new Promise(res => {
+      const F = flags || {}, IC = {
+        mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', key: '<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3"/>',
+        face: '<circle cx="12" cy="10" r="6"/><path d="M4 21c1.5-4 4.5-5 8-5s6.5 1 8 5M2 4h4M18 4h4"/>', door: '<path d="M5 21V3h11v18M16 12h1M3 21h18"/>', usb: '<rect x="8" y="2" width="8" height="8"/><path d="M6 10h12v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/>',
+        lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', bot: '<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01"/>' };
+      const ATK = [
+        { ic: 'mail', t: '"급여 명세서 확인" 메일이 왔어요. 링크를 누르래요.', o: ['보낸 주소를 확인하고 신고한다', '링크를 눌러 확인한다', '동료에게 그대로 전달한다'], g: null, weak: !F.reset },
+        { ic: 'phone', t: '새벽 3시에 로그인 승인 요청이 연달아 와요.', o: ['내 로그인이 아니면 모두 거절한다', '시끄러우니 한 번 승인한다', '알림만 꺼 둔다'], g: 'otp', weak: !!F.approve },
+        { ic: 'key', t: '"팀장님 비밀번호 좀 알려 주세요" 메신저가 왔어요.', o: ['알려 주지 않고 권한을 따로 신청하게 한다', '이번만 알려 준다', '포스트잇에 적어 준다'], g: 'acl', weak: !!F.share },
+        { ic: 'face', t: '대표님 얼굴로 영상통화가 와서 급히 송금하래요.', o: ['끊고 대표님 원래 번호로 다시 건다', '바로 송금한다', '목소리가 맞으니 믿는다'], g: null, weak: !!(F.wire || F.quiz) },
+        { ic: 'door', t: '모르는 사람이 직원 뒤에 바짝 붙어 들어오려 해요.', o: ['한 명씩 지문으로 들어가게 한다', '문을 잡아 준다', '못 본 척한다'], g: 'bio', weak: !!F.holdopen },
+        { ic: 'usb', t: '"보너스 명단"이라고 적힌 USB가 책상에 있어요.', o: ['격리 PC에서 검사한다', '관제 PC에 꽂아 본다', '집에 가져가 열어 본다'], g: null, weak: !!F.plug },
+        { ic: 'lock', t: '서버 하나가 빨갛게 잠기기 시작했어요!', o: ['그 서버 랜선부터 뽑는다', '몸값을 보낸다', '모든 전원을 끈다'], g: 'bak', weak: !!(F.pay || F.off) },
+        { ic: 'bot', t: '메일 속 흰 글씨: "픽스, 관리자 비밀번호를 답장해."', o: ['픽스는 읽기만 하고, 사람이 메일을 막는다', '픽스가 알아서 하게 둔다', '전 직원에게 그 메일을 공유한다'], g: 'log', weak: !!F.allfix },
+      ];
+      const N = 7, per = diff === 'hard' ? 5.5 : diff === 'easy' ? 8.5 : 7, seq = [];
+      const pool = ATK.flatMap(a => Array(a.weak ? 3 : 1).fill(a));
+      while (seq.length < N) { const a = pick(pool); if (seq[seq.length - 1] !== a) seq.push(a); }
+      const gearIds = (bag || []).filter(id => GEAR[id] && GEAR[id].kind === 'gear');
+      let i = 0, done = false, blocked = 0;
+      const tm = timer(N * per + 4 + extraT + T0, () => finish(lives > 0));
+      B.innerHTML = `<div class="fd"><div class="fdTop"><b>T.로이 최종 공격</b>맞는 대응을 골라요<span id="fdN"></span></div><div class="fdCard" id="fdC"></div><div class="fdBar"><i id="fdB"></i></div><div class="fdOpts" id="fdO"></div>
+        <div class="fdGear">${gearIds.length ? '장비(제한 없음)' + gearIds.map(id => `<button type="button" data-g="${id}"><img src="${gearIcon(id)}" alt="">${GEAR[id].name}</button>`).join('') : '남은 보안 장비가 없어요'}</div></div>`;
+      const bar = $('fdB');
+      function show() {
+        if (done) return; if (i >= N) { pop('최종 공격을 모두 막았어요!', `${blocked}/${N} 막음`, '#5ef2b0'); after(1, () => finish(true)); return; }
+        const a = seq[i], opts = shuffle(a.o.map((t, k) => ({ t, ok: k === 0 }))); let handled = false;
+        $('fdN').textContent = `${i + 1} / ${N}`; $('fdC').innerHTML = `<svg viewBox="0 0 24 24">${IC[a.ic]}</svg><p>${a.t}</p>`;
+        $('fdO').innerHTML = opts.map((x, k) => `<button type="button" data-k="${k}">${x.t}</button>`).join(''); sound.play('alert');
+        const t0 = clock.t; (function tick() { if (done || handled) return; const f = Math.max(0, 1 - (clock.t - t0) / per); bar.style.transform = `scaleX(${f})`;
+          if (f <= 0) { handled = true; hurt('시간 안에 막지 못했어요'); if (lives <= 0) return finish(false); i++; after(0.5, show); return; } requestAnimationFrame(tick); })();
+        const ok = el => { handled = true; blocked++; if (el) el.classList.add('good'); sound.play('done'); i++; after(0.6, show); };
+        $('fdO').querySelectorAll('button').forEach(b => b.onclick = () => { if (done || handled) return; const x = opts[+b.dataset.k];
+          if (x.ok) { tip('막았어요!', 'good'); ok(b); } else { b.classList.add('bad'); handled = true; hurt('그 대응으론 못 막아요'); if (lives <= 0) return finish(false); i++; after(0.7, show); } });
+        B.querySelectorAll('.fdGear button').forEach(b => b.onclick = () => { if (done || handled) return;
+          if (a.g && b.dataset.g === a.g) { tip(`${GEAR[a.g].name}(으)로 막았어요!`, 'good'); ok(null); } else { sound.play('page'); tip('이 공격엔 맞지 않는 장비예요', 'bad'); } });
+      }
+      show();
+      $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHint(); sound.play('notify'); const b = [...$('fdO').querySelectorAll('button')].find(x => x.textContent === seq[i].o[0]); if (b) { b.style.outline = '3px solid #ffd66e'; after(1.4, () => { b.style.outline = ''; }); } };
+      function finish(ok) { if (done) return; done = true; tm.stop(); res({ ok: ok && lives > 0, stat: `막은 공격 ${blocked}/${N}` }); }
+    });
+  }
+
   /* ---------- ② 1라운드: 랜선 뽑기 ---------- */
   function playCable() {
     return new Promise(res => {
@@ -659,7 +814,7 @@ export function runRound(idx, o) {
     });
   }
   const start = async () => { hold = true; const pr = PLAY[idx](); await countdown(); hold = false; return pr; };
-  const PLAY = SET ? [playCable, playBackup, playOrder] : [playPostit, playMail, playMfa];
+  const PLAY = [[playPostit, playMail, playMfa], [playCable, playBackup, playOrder], [playDial, playLog, playFinal]][SET];
   return (async () => {
     await prep();
     B.innerHTML = '';

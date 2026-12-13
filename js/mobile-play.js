@@ -16,6 +16,8 @@ import { DAY3 } from './day3.js';
 import { DAY4 } from './day4.js';
 import { DAY5 } from './day5.js';
 import { DAY6 } from './day6.js';
+import { DAY7 } from './day7.js';
+import { ENDINGS } from './endings.js';
 import { runRound } from './mg-account.js';
 
 (function(){const m=/[?&]sa=([\d,]+)/.exec(location.search);if(!m)return;const v=m[1].split(',').map(n=>n+'px'),r=document.documentElement.style;
@@ -889,7 +891,7 @@ $('pHome').onclick=()=>{if($('pHome').dataset.sure){location.href='index.html';r
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(started||running)&&!paused)setPause(true);});
 
 /* ================= 1일차: 지하 벙커 · NPC · 대화 · 선택 · 결과 ================= */
-let phase='prep',talking=false,alarm=false,focus=null,nearNPC=null,DAYN=1,D=null;const DAYS={1:DAY1,2:DAY2,3:DAY3,4:DAY4,5:DAY5,6:DAY6},MG={};
+let phase='prep',talking=false,alarm=false,focus=null,nearNPC=null,DAYN=1,D=null;const DAYS={1:DAY1,2:DAY2,3:DAY3,4:DAY4,5:DAY5,6:DAY6,7:DAY7},MG={};
 const needLobby=()=>phase==='day'&&D&&D.events.some(e=>e.room==='lobby'&&!e.done);
 const ST={...START},FL={},LOG=[],USED={},NPCS={};let AI=0,patted=false;
 /* ---- 얼굴 그림 ---- */
@@ -1117,7 +1119,7 @@ function dayCard(n){return new Promise(res=>{const el=document.createElement('di
   setTimeout(()=>res(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),500);}),2000);});}
 function moveRigs(){if(!D)return;for(const ev of D.events){const r=NPCS[ev.npc];if(!r||r.room===ev.room||!ROOMS[ev.room]||r===NPCS.fix)continue;
   ROOMS[ev.room].g.add(r.root);r.room=ev.room;r.path=[];const f=ev.auto&&ev.auto.from;if(f){r.root.visible=false;r.root.position.set(f[0],0,f[1]);}}}
-function loadDayRigs(){for(const [k,room,pos,o] of (D.rigs||[])){if(!rigP[k])rigP[k]=loadRig(k,room,pos,o||{}).catch(()=>null).then(rigDone(k));
+function loadDayRigs(){for(const [k,room,pos,o] of (D.rigs||[])){if(NPCS[k]&&!rigP[k])rigP[k]=Promise.resolve(NPCS[k]);if(!rigP[k])rigP[k]=loadRig(k,room,pos,o||{}).catch(()=>null).then(rigDone(k));
   else rigP[k].then(r=>{if(!r)return;if(r.room!==room){ROOMS[room].g.add(r.root);r.room=room;}r.path=[];r.root.position.set(pos[0],0,pos[1]);r.root.visible=!(o&&o.hidden);});}}
 async function startDay(n){dayReset(n);
   if(n===1)return startDay1();
@@ -1158,7 +1160,7 @@ async function playRound(k,set){started=false;
 async function endOfDay(){if(phase!=='day')return;started=false;
   const M=MG[D.n];if(M&&M.rounds.length){const rs=M.rounds.filter(Boolean),cleared=rs.filter(r=>r.ok).length,lost=rs.reduce((a,r)=>a+r.lost,0);
     M.cleared=cleared;M.grade=cleared===3&&lost===0?'S':cleared===3?'A':cleared===2?'B':'C';
-    LOG.push({day:D.n,concept:D.events.some(e=>e.mgSet==='ransom')?'서버실 복구 훈련':'계정 지키기 훈련',choice:`${M.grade}등급 · ${cleared}/3 라운드 성공`,v:M.grade==='S'||M.grade==='A'?'good':M.grade==='B'?'mid':'bad'});}
+    LOG.push({day:D.n,concept:({ransom:'서버실 복구 훈련',cipher:'암호 해독 작전'})[(D.events.find(e=>e.mgSet)||{}).mgSet]||'계정 지키기 훈련',choice:`${M.grade}등급 · ${cleared}/3 라운드 성공`,v:M.grade==='S'||M.grade==='A'?'good':M.grade==='B'?'mid':'bad'});}
   dusk();}
 /* ---- 밤 ---- */
 async function dusk(){if(phase!=='day')return;started=false;
@@ -1175,16 +1177,29 @@ async function dusk(){if(phase!=='day')return;started=false;
     <h3><small>${nt}</small>${ns}</h3>
     <div class="nrow${rows.length>2?' two':''}">${rows.map(r=>`<div style="--v:${VERDICT[r.v].color}"><b>${r.h}<em>${VERDICT[r.v].label}</em></b>${r.why.map(w=>`<span style="display:block;font:500 12.5px/1.65 var(--body);color:#e8e4f5;word-break:keep-all">${w}</span>`).join('')}</div>`).join('')}</div>
     ${chipsHTML(tot)}<p class="next">밤을 새우느라 체력이 조금 줄었어요.</p>`,VERDICT[worst].color,['아침까지 버티기']);
-  alarm=false;$('night').classList.remove('on');renderer.toneMappingExposure=1.2;report();}
+  alarm=false;$('night').classList.remove('on');renderer.toneMappingExposure=1.2;
+  if(ST.S<=0||ST.E<=0)return showEnding('E0');report();}
 function report(){phase='end';const L=LOG.filter(l=>l.day===D.n);
   const bars=[['S','보안','#5aa8ff'],['T','신뢰','#ffcf6a'],['E','체력','#5ef2b0']].map(([k,n,c])=>`<div style="--c:${c}">${n}<u>${ST[k]}</u><em><i style="width:${ST[k]}%"></i></em></div>`).join('');
   const list=L.map(l=>`<div style="--v:${VERDICT[l.v].color}"><em>${VERDICT[l.v].label}</em><span>${l.concept} · ${l.choice}</span></div>`).join('');
-  const good=L.filter(l=>l.v==='good').length,first=D.n===1,hasNext=!!DAYS[D.n+1];
+  const good=L.filter(l=>l.v==='good').length,first=D.n===1,hasNext=!!DAYS[D.n+1],fin=!!D.final;
   card('report',`<div class="vtop"><span class="vb" style="--v:#b39cff">${D.n}일차 끝</span><span class="vc">${D.title.split('·')[1].trim()}</span></div>
     <h3><small>오늘의 보고</small>${good===L.length?(first?'첫날을 깔끔하게 지켜 냈어요':'오늘도 깔끔하게 지켜 냈어요'):good?(first?'첫날을 무사히 넘겼어요':'오늘도 무사히 넘겼어요'):(first?'첫날부터 아슬아슬했어요':'아슬아슬한 하루였어요')}</h3>
     <div class="sbars">${bars}</div><div class="slist">${list}</div>
-    <p class="next">${hasNext?(D.n+1)+'일차 「'+DAYS[D.n+1].title.split('·')[1].trim()+'」로 이어져요.':(D.next||'')+' 다시 하면 대사와 선택지 순서, 패치가 있는 자리가 바뀌어요.'}</p>`,'#b39cff',hasNext?['처음 화면',(D.n+1)+'일차로']:['처음 화면','다시 하기'],{0:'한 번 더 누르면 처음 화면'})
-  .then(i=>{if(i===0)location.href='index.html';else if(hasNext)startDay(D.n+1);else location.reload();});}
+    <p class="next">${fin?'7일 동안의 선택으로 엔딩이 정해졌어요.':hasNext?(D.n+1)+'일차 「'+DAYS[D.n+1].title.split('·')[1].trim()+'」로 이어져요.':(D.next||'')+' 다시 하면 대사와 선택지 순서, 패치가 있는 자리가 바뀌어요.'}</p>`,'#b39cff',fin?['처음 화면','엔딩 보기']:hasNext?['처음 화면',(D.n+1)+'일차로']:['처음 화면','다시 하기'],{0:'한 번 더 누르면 처음 화면'})
+  .then(i=>{if(i===0)location.href='index.html';else if(fin)showEnding(pickEnding());else if(hasNext)startDay(D.n+1);else location.reload();});}
+/* ---- 엔딩: 위에서부터 먼저 맞는 조건 ---- */
+function pickEnding(){const S=ST.S,T=ST.T,E=ST.E,ctrl=['scold','ignore','fire'].filter(f=>FL[f]).length;
+  if(S<=0||E<=0)return 'E0';if(S<35)return 'E5';if(FL.wire||FL.pay)return 'E6';
+  if((FL.share||FL.allaccess)&&(FL.plug||BAG.includes('memo'))&&S<70)return 'E7';
+  if(E<20)return 'E9';if(AI>=5)return 'E3';if(ctrl>=3&&T<55)return 'E8';
+  if(S>=75&&T>=70&&E>=30)return 'E1';if(T>=65)return 'E2';return 'E4';}
+function showEnding(id){phase='end';started=false;const e=ENDINGS.find(x=>x.id===id)||ENDINGS[3];store.seeEnding(id);
+  const n=store.endings().length;sound.play(['E1','E2','E4'].includes(id)?'win':'lose');
+  const bars=[['S','보안','#5aa8ff'],['T','신뢰','#ffcf6a'],['E','체력','#5ef2b0']].map(([k,nm,c])=>`<div style="--c:${c}">${nm}<u>${ST[k]}</u><em><i style="width:${ST[k]}%"></i></em></div>`).join('');
+  card('report',`<div class="endv"><img src="${e.img}" alt=""><div><div class="vtop"><span class="vb" style="--v:#ffd66e">엔딩</span><span class="vc">${id==='E0'?D.n+'일차에서 멈췄어요':'7일 동안의 선택'} · 도감 ${n}/10</span></div>
+    <h3>${e.title}</h3><p class="etx">${e.text}</p><div class="sbars">${bars}</div>${AI?`<p class="next">AI에 맡긴 결정 ${AI}번</p>`:''}</div></div>`,'#ffd66e',['처음 화면','처음부터 다시'])
+  .then(i=>{if(i===0)location.href='index.html';else location.reload();});}
 /* ---- 가방에서 바로 쓰기 ---- */
 function popClose(){$('itemPop').classList.remove('on');}
 function nearSpot(kind){const p=player.root.position;if(player.room!=='bunker')return null;

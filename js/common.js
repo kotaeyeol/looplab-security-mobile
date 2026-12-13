@@ -162,6 +162,7 @@ export const store = {
   settings: () => Object.assign({ sound: true, bigText: false, funding: 'stable', vol: 0.8, volMusic: 0.8, diff: 'normal' }, lsGet(SET_KEY) || {}),
   setSettings: v => lsSet(SET_KEY, v),
   endings: () => lsGet(SEEN_KEY) || [],
+  seeEnding: id => { const a = lsGet(SEEN_KEY) || []; if (!a.includes(id)) { a.push(id); lsSet(SEEN_KEY, a); } },
 };
 export function newCampaign(bags) {
   const st = store.settings();
