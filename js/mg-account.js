@@ -231,6 +231,55 @@ const CSS = `
 .mgCd span.go{font-size:72px;color:var(--ac)}
 @keyframes cdp{0%{opacity:0;transform:scale(1.8)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.85)}}
 @media (max-height:430px){.mgArt h2{font-size:23px}.mgArt .ill{width:120px;height:100px}.mapp{grid-template-columns:40px 140px 1fr}.mview2{padding:9px 13px 0}.msub{font-size:14.5px;margin:6px 0 4px}.mbd{font-size:12.5px;line-height:1.7}.lap2 .scr .num{font-size:34px}.lap2 .scr{gap:2px;padding:6px}.lap2 .wmap{max-width:118px}.lap2 .scr .st{font-size:10.5px}}
+/* ===== 미니게임 ② 서버실 복구 ===== */
+.rk{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:2px 4px 4px}
+.rkHead{display:flex;align-items:center;gap:10px;font:700 12px var(--body);color:#c9c4e4}
+.rkHead b{font:400 15px var(--display);color:#fff;letter-spacing:.02em}.rkHead span{margin-left:auto;padding:4px 10px;border-radius:999px;background:rgba(255,90,90,.14);color:#ff9a8a}
+.rkHead span.ok{background:rgba(95,224,200,.12);color:#5fe0c8}
+.rkGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:9px;padding:10px;border-radius:16px;background:linear-gradient(180deg,#1b1a2c,#12111f);border:1px solid #2e2c48;box-shadow:inset 0 2px 0 rgba(255,255,255,.04),0 10px 24px rgba(0,0,0,.35)}
+.sv{position:relative;display:flex;flex-direction:column;gap:5px;padding:8px 8px 6px;border-radius:12px;background:linear-gradient(180deg,#2e3046,#202233);border:2px solid #40435e;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;min-height:0}
+.sv:active{transform:scale(.97)}
+.sv .sf{flex:1;min-height:0;position:relative;border-radius:7px;background:#14151f;padding:6px;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden}
+.sv .sf i{display:block;height:5px;border-radius:3px;background:#2c3146}.sv .sf i:nth-child(2){width:78%}.sv .sf i:nth-child(3){width:56%}
+.sv .sf em{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:#5ef2b0;box-shadow:0 0 8px #5ef2b0;animation:led 1.6s infinite}
+@keyframes led{50%{opacity:.45}}
+.sv .lk{position:absolute;inset:0;display:none;place-items:center;background:rgba(120,20,30,.55)}
+.sv .lk svg{width:30%;max-width:34px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.sv .nm{font:700 10.5px var(--body);color:#9a96b8;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.sv .pl{all:unset;margin-left:auto;display:flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;background:#2a3d55;color:#9fd2ff;font:700 10px var(--body);cursor:pointer}
+.sv .pl svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.sv.warn{border-color:#ffb84d;animation:svw .45s steps(2) infinite}.sv.warn .sf em{background:#ffb84d;box-shadow:0 0 8px #ffb84d}
+@keyframes svw{50%{border-color:#7a5a2a}}
+.sv.inf{border-color:#ff5a5a;background:linear-gradient(180deg,#4a1f2a,#2b1219);box-shadow:0 0 18px rgba(255,80,80,.45)}
+.sv.inf .lk{display:grid}.sv.inf .sf em{background:#ff5a5a;box-shadow:0 0 8px #ff5a5a}.sv.inf .pl{background:#ff5a5a;color:#fff}
+.sv.cut{border-color:#55597a;border-style:dashed;opacity:.62;filter:grayscale(.5)}.sv.cut .sf em{background:#555;box-shadow:none;animation:none}.sv.cut .pl{background:#3a3d55;color:#b9b6d0}
+.sv.cut.was .lk{display:grid;background:rgba(60,60,80,.55)}
+.sv.hl{outline:3px solid #ffd66e;outline-offset:2px}
+.bk{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;padding:2px 4px 4px}
+.bkHead{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,90,90,.1);border:1px solid rgba(255,90,90,.35);font:700 12.5px var(--body);color:#ffb3a6}
+.bkHead b{font:400 16px var(--display);color:#fff}.bkHead span{margin-left:auto;color:#c9c4e4;font-weight:700}
+.bkGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.bkc{all:unset;position:relative;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:10px 10px 9px;border-radius:14px;background:linear-gradient(180deg,#2b2d43,#1e2031);border:2px solid #40435e;cursor:pointer;min-width:0;box-sizing:border-box;transition:transform .1s,border-color .2s}
+.bkc:active{transform:scale(.97)}.bkc.bad{border-color:#ff5a5a;opacity:.5}.bkc.good{border-color:#5ef2b0;box-shadow:0 0 16px rgba(94,242,176,.35)}
+.bkc .ic{height:54px;display:grid;place-items:center;margin-bottom:4px}.bkc .ic svg{height:100%}
+.bkc b{font:700 13px/1.25 var(--body);color:#fff;word-break:keep-all}
+.bkc .tm{font:400 15px var(--display);color:#ffe08a}
+.bkc .st{display:flex;align-items:center;gap:5px;font:700 11px/1.3 var(--body);color:#9fd2ff;word-break:keep-all}
+.bkc .st.on{color:#ffb84d}.bkc .st svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.bkc.hl{outline:3px solid #ffd66e;outline-offset:2px}
+.od{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;padding:2px 4px 4px}
+.odSlots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.odSlots div{min-height:42px;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:11px;border:2px dashed #4a4766;color:#7d79a0;font:700 11px/1.25 var(--body);word-break:keep-all}
+.odSlots div u{text-decoration:none;flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#33304d;color:#c9c4e4;font:400 12px var(--display)}
+.odSlots div.on{border-style:solid;border-color:var(--ac);background:rgba(201,166,255,.1);color:#fff}.odSlots div.on u{background:var(--ac);color:#1d1533}
+.odGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:9px}
+.odc{all:unset;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:8px;border-radius:14px;text-align:center;background:linear-gradient(180deg,#2d2b45,#1f1d33);border:2px solid #45416a;cursor:pointer;box-sizing:border-box;min-width:0}
+.odc:active{transform:scale(.97)}.odc svg{width:30px;height:30px;fill:none;stroke:#c9a6ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.odc b{font:700 12.5px/1.3 var(--body);color:#fff;word-break:keep-all}
+.odc.used{opacity:.25;pointer-events:none}.odc.bad{border-color:#ff5a5a;animation:odx .3s}.odc.hl{outline:3px solid #ffd66e;outline-offset:2px}
+@keyframes odx{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (max-height:430px){.sv{padding:6px 6px 5px;gap:3px}.sv .nm{font-size:9.5px}.bkc{padding:7px 8px;gap:4px}.bkc .ic{height:40px}.bkc b{font-size:12px}.bkc .tm{font-size:13px}.odSlots div{min-height:36px;font-size:10.5px;padding:4px 6px}.odc svg{width:24px;height:24px}.odc b{font-size:11.5px}}
+
 `;
 
 const SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#5ef2b0" stroke="#1e8f6a" stroke-width="1.5"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#0f4d39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -252,12 +301,25 @@ export const ROUNDS = [
     lesson: '내가 하지 않은 로그인 요청은 절대 승인하지 않아요. 번호와 로그인 위치를 함께 확인하면, 번호를 몰래 알아낸 공격자도 걸러 낼 수 있어요.' },
 ];
 
+/* 미니게임 ② 서버실 복구 (5일차) */
+export const ROUNDS2 = [
+  { ac: '#ff7a7a', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="14" y="10" width="62" height="80" rx="6" fill="#2a2c40" stroke="#5a5e80" stroke-width="2.5"/><rect x="21" y="18" width="48" height="16" rx="3" fill="#ff5a5a"/><rect x="21" y="40" width="48" height="16" rx="3" fill="#3a3e58"/><rect x="21" y="62" width="48" height="16" rx="3" fill="#3a3e58"/><circle cx="62" cy="26" r="3" fill="#fff"/><path d="M76 26h14c8 0 8 12 16 12" fill="none" stroke="#ffb84d" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/><rect x="98" y="32" width="16" height="12" rx="2" fill="#ffb84d"/></svg>`, name: '랜선 뽑기', match: 'log', time: 24,
+    rule: '빨갛게 잠기는 <b>감염 서버의 랜선을 뽑아</b> 떼어 내요. 노랗게 깜빡이면 곧 감염돼요. 미리 뽑으면 막을 수 있어요. <b>멀쩡한 서버</b>를 끊으면 기회가 줄어요. 서버 절반이 잠기면 실패예요.',
+    lesson: '랜섬웨어가 퍼지면 가장 먼저 감염된 기기를 망에서 떼어 내요. 전원을 끄기보다 랜선부터 뽑아야 퍼지는 걸 막고 기록도 남아요.' },
+  { ac: '#7fb4ff', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="10" y="30" width="44" height="54" rx="6" fill="#2a3d55" stroke="#7fb4ff" stroke-width="2.5"/><rect x="18" y="40" width="28" height="6" rx="3" fill="#7fb4ff"/><circle cx="32" cy="66" r="8" fill="none" stroke="#7fb4ff" stroke-width="3"/><rect x="66" y="30" width="44" height="54" rx="6" fill="#2b2d43" stroke="#5a5e80" stroke-width="2.5"/><path d="M78 50l20 20M98 50L78 70" stroke="#ff7a7a" stroke-width="4" stroke-linecap="round"/><path d="M58 18h4M60 16v4" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/></svg>`, name: '백업 고르기', match: 'bak', time: 32,
+    rule: '<b>감염되기 전에</b> 만든 백업 가운데, 망과 <b>떨어져 보관한</b> 백업을 골라요. 세 번 맞히면 성공이에요. 망에 연결된 백업은 같이 잠겼을 수 있어요.',
+    lesson: '백업은 망과 떨어진 곳에 따로 보관해야 랜섬웨어에 함께 잠기지 않아요. 복구할 땐 감염 전 시점의 백업을 골라요.' },
+  { ac: '#c9a6ff', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="8" y="18" width="30" height="64" rx="6" fill="#2d2b45" stroke="#c9a6ff" stroke-width="2.5"/><text x="23" y="56" text-anchor="middle" font-family="Jua,sans-serif" font-size="22" fill="#c9a6ff">1</text><rect x="45" y="18" width="30" height="64" rx="6" fill="#2d2b45" stroke="#8a84b8" stroke-width="2.5"/><text x="60" y="56" text-anchor="middle" font-family="Jua,sans-serif" font-size="22" fill="#8a84b8">2</text><rect x="82" y="18" width="30" height="64" rx="6" fill="#2d2b45" stroke="#5a5680" stroke-width="2.5"/><text x="97" y="56" text-anchor="middle" font-family="Jua,sans-serif" font-size="22" fill="#5a5680">3</text></svg>`, name: '대응 순서', match: 'acl', time: 26,
+    rule: '랜섬웨어 사고가 났을 때 할 일을 <b>순서대로</b> 눌러요. 다섯 가지 중에 함정 카드도 섞여 있어요. 순서가 틀리거나 함정을 누르면 기회가 줄어요.',
+    lesson: '분리 → 신고 → 증거 남기기 → 분리 백업으로 복구 → 알리기. 몸값을 보내도 풀어 준다는 보장은 없어요.' },
+];
+
 export function runRound(idx, o) {
   const { bag, flags, diff, isPaused, onPause, sound, GEAR, gearIcon } = o;
-  const R = ROUNDS[idx];
+  const SET = o.set === 'ransom' ? 1 : 0, R = (SET ? ROUNDS2 : ROUNDS)[idx];
   if (!document.getElementById('mgCss')) { const st = document.createElement('style'); st.id = 'mgCss'; st.textContent = CSS; document.head.appendChild(st); }
   const root = document.createElement('div'); root.id = 'mg'; root.style.setProperty('--ac', R.ac); document.body.appendChild(root);
-  root.innerHTML = `<div class="mgTop"><span class="rn">${idx + 1}</span><span class="tt"><small>계정 지키기 훈련 · ${idx + 1}/3</small><b>${R.name}</b></span><span class="cnt" id="mgCnt"></span>
+  root.innerHTML = `<div class="mgTop"><span class="rn">${idx + 1}</span><span class="tt"><small>${SET ? '서버실 복구 훈련' : '계정 지키기 훈련'} · ${idx + 1}/3</small><b>${R.name}</b></span><span class="cnt" id="mgCnt"></span>
     <div class="tbar" id="mgTb"><i></i></div><span class="tnum" id="mgTn"></span><div class="lives" id="mgLv"></div>
     <button type="button" class="hint" id="mgHint" style="display:none">힌트</button><button type="button" id="mgPause" aria-label="일시정지">Ⅱ</button></div>
     <div class="mgBody" id="mgB"></div>`;
@@ -494,6 +556,96 @@ export function runRound(idx, o) {
     });
   }
 
+  /* ---------- ② 1라운드: 랜선 뽑기 ---------- */
+  function playCable() {
+    return new Promise(res => {
+      const N = 8, LOCK = 'M8 10V7a4 4 0 0 1 8 0v3', PLUG = '<svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>';
+      B.innerHTML = `<div class="rk"><div class="rkHead"><b>서버실 · 운영망</b>감염되면 빨갛게 잠겨요<span id="rkLk">잠긴 서버 0 / ${N}</span></div><div class="rkGrid">${Array.from({ length: N }, (_, i) => `<div class="sv" data-i="${i}"><div class="sf"><i></i><i></i><i></i><em></em><span class="lk"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="${LOCK}"/></svg></span></div><div class="nm">SRV-0${i + 1}<span class="pl">${PLUG}<b>랜선</b></span></div></div>`).join('')}</div></div>`;
+      const els = [...B.querySelectorAll('.sv')], st = Array(N).fill('ok'), sick = Array(N).fill(false);
+      let done = false, locked = 0, cutOk = 0, waves = 0; const W = diff === 'hard' ? 5 : diff === 'easy' ? 3 : 4;
+      const warnT = diff === 'hard' ? 0.85 : diff === 'easy' ? 1.4 : 1.1, spreadT = diff === 'hard' ? 1.9 : diff === 'easy' ? 2.8 : 2.3;
+      const nb = i => [i % 4 ? i - 1 : -1, i % 4 < 3 ? i + 1 : -1, i - 4, i + 4].filter(j => j >= 0 && j < N);
+      const draw = () => { els.forEach((e, i) => { e.className = 'sv ' + (st[i] === 'ok' ? '' : st[i]) + (st[i] === 'cut' && sick[i] ? ' was' : ''); e.querySelector('.pl b').textContent = st[i] === 'cut' ? '분리됨' : '랜선'; });
+        const lk = $('rkLk'); lk.textContent = `잠긴 서버 ${locked} / ${N}`; lk.classList.toggle('ok', locked === 0); };
+      const warn = i => { if (done || st[i] !== 'ok') return; st[i] = 'warn'; draw(); sound.play('notify');
+        after(warnT, () => { if (done || st[i] !== 'warn') return; st[i] = 'inf'; sick[i] = true; locked++; draw(); sound.play('alert'); if (navigator.vibrate) navigator.vibrate(30);
+          if (locked >= N / 2 + 1) finish(false, '서버 절반 넘게 잠겼어요'); }); };
+      const seed = () => { if (done) return; const ok = st.map((v, i) => v === 'ok' ? i : -1).filter(i => i >= 0); if (ok.length) warn(pick(ok)); waves++;
+        if (waves < W) after(3.6 + Math.random() * 2.2, seed); };
+      (function spread() { if (done) return; st.forEach((v, i) => { if (v !== 'inf') return; const c = nb(i).filter(j => st[j] === 'ok'); if (c.length) warn(pick(c)); }); after(spreadT, spread); })();
+      after(0.6, seed);
+      const active = () => st.some(v => v === 'warn' || v === 'inf');
+      (function chk() { if (done) return; if (waves >= W && !active()) { pop('감염 서버를 모두 떼어 냈어요!', `잠긴 서버 ${locked}개로 막았어요`); after(0.9, () => finish(true)); return; } after(0.3, chk); })();
+      els.forEach((e, i) => e.onclick = () => { if (done || st[i] === 'cut') return; sound.play('click');
+        if (st[i] === 'ok') { st[i] = 'cut'; cutOk++; draw(); hurt('멀쩡한 서버를 끊었어요'); if (lives <= 0) finish(false); return; }
+        const early = st[i] === 'warn'; st[i] = 'cut'; draw(); sound.play('done'); tip(early ? '잠기기 전에 떼어 냈어요!' : '감염 서버를 떼어 냈어요', 'good'); });
+      const tm = timer(R.time + extraT + T0, () => finish(!active() && locked < N / 2 + 1, '시간 안에 다 떼어 내지 못했어요'));
+      $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHint(); sound.play('notify'); els.forEach((e, i) => { if (st[i] === 'warn' || st[i] === 'inf') { e.classList.add('hl'); after(2, () => e.classList.remove('hl')); } }); };
+      function finish(ok, why) { if (done) return; done = true; tm.stop(); if (!ok && why) tip(why, 'bad'); res({ ok: ok && lives > 0, stat: `잠긴 서버 ${locked}/${N} · 잘못 끊은 서버 ${cutOk}` }); }
+    });
+  }
+
+  /* ---------- ② 2라운드: 백업 고르기 ---------- */
+  function playBackup() {
+    return new Promise(res => {
+      const ICON = {
+        ext: '<svg viewBox="0 0 48 40"><rect x="6" y="6" width="36" height="28" rx="5" fill="#2a3d55" stroke="#7fb4ff" stroke-width="2.5"/><circle cx="34" cy="27" r="2.5" fill="#7fb4ff"/><rect x="12" y="12" width="18" height="4" rx="2" fill="#7fb4ff"/></svg>',
+        tape: '<svg viewBox="0 0 48 40"><rect x="5" y="8" width="38" height="24" rx="4" fill="#3a3550" stroke="#c9a6ff" stroke-width="2.5"/><circle cx="17" cy="20" r="5" fill="none" stroke="#c9a6ff" stroke-width="2.5"/><circle cx="31" cy="20" r="5" fill="none" stroke="#c9a6ff" stroke-width="2.5"/></svg>',
+        nas: '<svg viewBox="0 0 48 40"><rect x="10" y="4" width="28" height="32" rx="4" fill="#2b2d43" stroke="#ffb84d" stroke-width="2.5"/><path d="M15 12h18M15 19h18M15 26h18" stroke="#ffb84d" stroke-width="2.5" stroke-linecap="round"/></svg>',
+        cloud: '<svg viewBox="0 0 48 40"><path d="M14 30h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-1 13z" fill="#2b2d43" stroke="#ffb84d" stroke-width="2.5"/><path d="M20 22l4-4 4 4M24 18v9" stroke="#ffb84d" stroke-width="2.3" fill="none" stroke-linecap="round"/></svg>' };
+      const OFF = [['ext', '외장 드라이브', '분리 보관 · 금고'], ['tape', '백업 테이프', '분리 보관 · 별도 건물']], ON = [['nas', '공유 폴더(NAS)', '망에 연결됨'], ['cloud', '자동 동기화 폴더', '실시간 연결됨']];
+      const LINK = '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>', UNLINK = '<svg viewBox="0 0 24 24"><path d="M9 15l-2 2a3 3 0 0 1-4-4l2-2M15 9l2-2a3 3 0 0 1 4 4l-2 2M4 4l16 16"/></svg>';
+      const fm = m => `${Math.floor(m / 60) % 24}`.padStart(2, '0') + ':' + `${m % 60}`.padStart(2, '0');
+      let stage = 0, done = false; const NS = 3;
+      const tm = timer(R.time + extraT + T0, () => finish(false));
+      function show() {
+        const inf = 60 + Math.floor(Math.random() * 180), gap = diff === 'hard' ? 25 : 70; /* 감염 시각(새벽, 분) */
+        const day = 16 + stage, mk = (kind, before) => { const [ic, nm, where] = pick(kind === 'off' ? OFF : ON); const t = before ? inf - gap - Math.floor(Math.random() * 300) : inf + 20 + Math.floor(Math.random() * 200);
+          return { ic, nm, where, on: kind === 'on', before, t: t < 0 ? `${day - 1}일 ${fm(t + 1440)}` : `${day}일 ${fm(t)}` }; };
+        const cards = shuffle([mk('off', true), mk('on', true), mk('off', false), mk(Math.random() < 0.5 ? 'on' : 'off', Math.random() < 0.5 ? false : true)]);
+        /* 정답은 하나만: 넷째 카드가 또 정답이 되면 바꿔요 */
+        let goods = cards.filter(c => !c.on && c.before); if (goods.length > 1) { const g = goods[1]; g.on = true; const o = pick(ON); g.ic = o[0]; g.nm = o[1]; g.where = o[2]; }
+        B.innerHTML = `<div class="bk"><div class="bkHead"><b>감염 시작 ${day}일 ${fm(inf)}</b>이 시각 전에 만든 · 망과 떨어진 백업을 골라요<span>${stage + 1} / ${NS}</span></div>
+          <div class="bkGrid">${cards.map((c, i) => `<button type="button" class="bkc" data-i="${i}"><span class="ic">${ICON[c.ic]}</span><b>${c.nm}</b><span class="tm">${c.t}</span><span class="st${c.on ? ' on' : ''}">${c.on ? LINK : UNLINK}${c.where}</span></button>`).join('')}</div></div>`;
+        B.querySelectorAll('.bkc').forEach(b => b.onclick = () => { if (done) return; const c = cards[+b.dataset.i]; sound.play('click');
+          if (!c.on && c.before) { b.classList.add('good'); sound.play('done'); stage++; pop(stage >= NS ? '복구할 백업을 모두 찾았어요!' : '깨끗한 백업이에요!', '감염 전 · 분리 보관', '#7fb4ff');
+            if (stage >= NS) after(0.9, () => finish(true)); else after(0.9, () => { if (!done) show(); }); return; }
+          if (b.classList.contains('bad')) return; b.classList.add('bad');
+          hurt(c.on && !c.before ? '감염 뒤에 만들었고, 망에도 연결돼 있어요' : c.on ? '망에 연결돼 있어 함께 잠겼어요' : '감염된 뒤에 만든 백업이에요'); if (lives <= 0) finish(false); });
+        $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHint(); sound.play('notify'); const g = cards.findIndex(c => !c.on && c.before); const e = B.querySelectorAll('.bkc')[g]; e.classList.add('hl'); after(1.6, () => e.classList.remove('hl')); };
+      }
+      show();
+      function finish(ok) { if (done) return; done = true; tm.stop(); res({ ok: ok && lives > 0, stat: `고른 백업 ${stage}/${NS}` }); }
+    });
+  }
+
+  /* ---------- ② 3라운드: 대응 순서 ---------- */
+  function playOrder() {
+    return new Promise(res => {
+      const I = {
+        cut: '<path d="M4 12h6M14 12h6M10 8v8M14 8v8"/>', call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+        log: '<path d="M7 3h8l4 4v14H7zM10 11h6M10 15h6M10 7h3"/>', bak: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M12 9v6M9 12l3 3 3-3"/>',
+        tell: '<path d="M4 10l13-5v14L4 14zM8 14l1 5h3l-1-4"/>', money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+        power: '<path d="M12 3v8M7 6a7 7 0 1 0 10 0"/>', plug: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/>', hide: '<path d="M3 3l18 18M10.5 10.5a2 2 0 0 0 3 3M7 7C4.5 8.5 3 12 3 12s3 6 9 6c1.7 0 3-.4 4.2-1M12 6c6 0 9 6 9 6a15 15 0 0 1-2 2.6"/>',
+        boot: '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>' };
+      const STEPS = [['cut', '감염 서버 떼어 내기'], ['call', '대응팀에 신고하기'], ['log', '로그·증거 남기기'], ['bak', '분리 백업으로 복구'], ['tell', '고객에게 알리기']];
+      const TRAPS = shuffle([['money', '몸값 보내기', '돈을 보내도 풀어 준다는 보장이 없어요'], ['power', '전원부터 끄기', '전원을 끄면 기록이 사라져 원인을 못 찾아요'], ['plug', '백업 드라이브 바로 꽂기', '감염된 망에 꽂으면 백업도 같이 잠겨요'],
+        ['hide', '모르는 척 계속 일하기', '숨기면 피해가 더 커져요'], ['boot', '감염 PC 재부팅하기', '재부팅하면 잠금이 더 퍼질 수 있어요']]).slice(0, 3);
+      const cards = shuffle([...STEPS.map((s, i) => ({ ic: s[0], t: s[1], at: i })), ...TRAPS.map(s => ({ ic: s[0], t: s[1], why: s[2] }))]);
+      B.innerHTML = `<div class="od"><div class="odSlots">${STEPS.map((_, i) => `<div><u>${i + 1}</u><span></span></div>`).join('')}</div>
+        <div class="odGrid">${cards.map((c, i) => `<button type="button" class="odc" data-i="${i}"><svg viewBox="0 0 24 24">${I[c.ic]}</svg><b>${c.t}</b></button>`).join('')}</div></div>`;
+      const slots = [...B.querySelectorAll('.odSlots div')]; let next = 0, done = false;
+      const tm = timer(R.time + extraT + T0, () => finish(false));
+      B.querySelectorAll('.odc').forEach(b => b.onclick = () => { if (done) return; const c = cards[+b.dataset.i]; sound.play('click');
+        if (c.at === next) { b.classList.add('used'); slots[next].classList.add('on'); slots[next].querySelector('span').textContent = c.t; next++; sound.play('done');
+          if (next >= STEPS.length) { pop('대응 순서를 모두 맞혔어요!', '분리 → 신고 → 증거 → 복구 → 알리기', '#c9a6ff'); after(0.9, () => finish(true)); } return; }
+        b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        hurt(c.why || `아직이에요. 먼저 "${STEPS[next][1]}"부터`); if (lives <= 0) finish(false); });
+      $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHint(); sound.play('notify'); const i = cards.findIndex(c => c.at === next); const e = B.querySelectorAll('.odc')[i]; e.classList.add('hl'); after(1.6, () => e.classList.remove('hl')); };
+      function finish(ok) { if (done) return; done = true; tm.stop(); res({ ok: ok && lives > 0, stat: `맞힌 순서 ${next}/${STEPS.length}` }); }
+    });
+  }
+
   /* 게임 판을 깔아 두고 3·2·1 (그동안 시간은 멈춰요) */
   function countdown() {
     return new Promise(res => {
@@ -507,7 +659,7 @@ export function runRound(idx, o) {
     });
   }
   const start = async () => { hold = true; const pr = PLAY[idx](); await countdown(); hold = false; return pr; };
-  const PLAY = [playPostit, playMail, playMfa];
+  const PLAY = SET ? [playCable, playBackup, playOrder] : [playPostit, playMail, playMfa];
   return (async () => {
     await prep();
     B.innerHTML = '';
