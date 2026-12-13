@@ -673,11 +673,13 @@ function shell(W,D,col,o={}){floorRect(-W-.2,W+.2,-D-.2,D+.2,o.floor);
  {const top=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.07,40),mat(0x7a5a3e,{r:0.55}));top.scale.set(1.5,1,0.8);top.position.set(0,0.72,0.9);top.castShadow=top.receiveShadow=true;world.add(top);
   cyl(0.18,0.32,0.72,0x3a3f4b,0,0,0.9);solid(-1.45,1.45,0.15,1.65);
   [[-1.0,0.0,0],[1.0,0.0,0],[-1.0,1.8,Math.PI],[1.0,1.8,Math.PI]].forEach(([x,z,rot])=>chair(x,z,rot,0x5a4a6e));
-  board(0,1.95,-1.0,0,2.6,1.15,(g,w,h)=>{g.fillStyle='#e9e2d0';g.fillRect(0,0,w,h);
+  /* 증거판: 탁자 왼쪽, 탁자를 보도록 비스듬히 (캐릭터를 덜 가려요) */
+  const EB=board(-2.6,1.85,0.9,1.15,2.1,0.95,(g,w,h)=>{g.fillStyle='#e9e2d0';g.fillRect(0,0,w,h);
     const notes=[['#ffe58a',30,30,'T.로이?'],['#a8e6ff',190,40,'피싱 메일'],['#ffc2d1',340,30,'딥페이크'],['#c9f2b5',90,150,'USB'],['#ffe58a',260,150,'랜섬웨어']];
     g.strokeStyle='#c0392b';g.lineWidth=3;g.beginPath();g.moveTo(80,60);g.lineTo(240,70);g.lineTo(390,60);g.moveTo(240,70);g.lineTo(140,180);g.lineTo(310,180);g.stroke();
     notes.forEach(([c,x,y,t])=>{g.fillStyle=c;g.fillRect(x,y,120,70);g.fillStyle='#2c2733';g.font='bold 22px "Noto Sans KR",sans-serif';g.fillText(t,x+10,y+42);g.fillStyle='#c0392b';g.beginPath();g.arc(x+60,y+6,6,0,7);g.fill();});});
-  [-1.2,1.2].forEach(x=>box(0.06,1.35,0.06,0x3a3f4b,x,0,-1.05));solid(-1.35,1.35,-1.15,-0.95);
+  [-0.95,0.95].forEach(x=>box(0.06,1.3,0.06,0x3a3f4b,x,-1.85,-0.02,{parent:EB}));
+  [[-2.95,1.75],[-2.6,0.9],[-2.2,0.05]].forEach(([x,z])=>solid(x-0.22,x+0.22,z-0.22,z+0.22));
   pool(0,0.9,2.6,0xffe3b0,0.2);const p=new THREE.PointLight(0xffe0b8,8,9,1.4);p.position.set(0,2.4,0.9);world.add(p);}
  /* 앞 왼쪽: 계단(장식) */
  {box(1.1,0.6,0.8,0x5b6b45,-7.3,0,4.75,{solid:true,round:0.03});box(1.1,0.05,0.8,0x3e4a2e,-7.3,0.6,4.75,{cast:false});
