@@ -12,6 +12,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CAST, GEAR, CONCEPT, glyph, iconCanvas, rr, fetchGLB, sound, bgm, store } from './common.js';
 import { DAY1, VERDICT, STAT_NAME, START, USE, pick, shuffle } from './day1.js';
 import { DAY2 } from './day2.js';
+import { DAY3 } from './day3.js';
 import { runRound } from './mg-account.js';
 
 (function(){const m=/[?&]sa=([\d,]+)/.exec(location.search);if(!m)return;const v=m[1].split(',').map(n=>n+'px'),r=document.documentElement.style;
@@ -883,14 +884,16 @@ $('pHome').onclick=()=>{if($('pHome').dataset.sure){location.href='index.html';r
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(started||running)&&!paused)setPause(true);});
 
 /* ================= 1일차: 지하 벙커 · NPC · 대화 · 선택 · 결과 ================= */
-let phase='prep',talking=false,alarm=false,focus=null,nearNPC=null,DAYN=1,D=null;const DAYS={1:DAY1,2:DAY2},MG={};
+let phase='prep',talking=false,alarm=false,focus=null,nearNPC=null,DAYN=1,D=null;const DAYS={1:DAY1,2:DAY2,3:DAY3},MG={};
 const needLobby=()=>phase==='day'&&D&&D.events.some(e=>e.room==='lobby'&&!e.done);
 const ST={...START},FL={},LOG=[],USED={},NPCS={};let AI=0,patted=false;
 /* ---- 얼굴 그림 ---- */
 const EXPR={intern:['neutral','happy','focused','surprised','panicked','sad'],hr:['neutral','happy','focused','surprised','panicked','sad'],facility:['neutral','happy','focused','surprised','sad'],fix:['neutral','happy','focused','surprised','worried'],patch:['neutral','happy'],
+  ceo:['neutral','happy','focused','sad','angry'],lead:['neutral','focused','sad','angry','panicked','exhausted'],
   chaerin:['neutral','happy','focused','panicked','sad','surprised'],boan:['neutral','happy','focused','panicked','sad','surprised']};
-const COL={intern:'#e8892f',hr:'#8a93a8',facility:'#1f9e94',fix:'#7a5af5',patch:'#e3a35b',chaerin:'#d9473a',boan:'#3d7fe0'};
-const faceSrc=(ck,ex)=>`assets/npc/${ck}_${(EXPR[ck]||[]).includes(ex)?ex:'neutral'}.jpg`;
+const COL={ceo:'#c9a27a',lead:'#6f8fe0',intern:'#e8892f',hr:'#8a93a8',facility:'#1f9e94',fix:'#7a5af5',patch:'#e3a35b',chaerin:'#d9473a',boan:'#3d7fe0'};
+const EXALT={surprised:'focused',panicked:'focused',worried:'sad',exhausted:'sad',angry:'focused'};
+const faceSrc=(ck,ex)=>{const L=EXPR[ck]||[];const e=L.includes(ex)?ex:L.includes(EXALT[ex])?EXALT[ex]:'neutral';return `assets/npc/${ck}_${e}.jpg`;};
 for(const ck in EXPR)for(const ex of EXPR[ck]){const im=new Image();im.src=faceSrc(ck,ex);} // 미리 불러 두기
 /* ---- 머리 위 이름표 · 느낌표 ---- */
 function tagSprite(text,col){const t=canvasTex(320,80,(g,w,h)=>{g.font='bold 34px "Noto Sans KR",sans-serif';const tw=Math.min(w-8,g.measureText(text).width+44),x=(w-tw)/2;
@@ -1009,13 +1012,15 @@ const whyHTML=arr=>`<p class="why">${arr.map(x=>`<span>${x}</span>`).join('')}</
 const tk={next:null,typing:null};
 function setPor(side,src){const el=$('p'+side);if(!src){el.classList.remove('show','on');return;}if(el.dataset.src!==src){el.src=src;el.dataset.src=src;}el.classList.add('show');
   el.style.objectPosition=/fix_|patch_/.test(src)?'50% 30%':'50% 18%';}
-function talkOpen(npc){talking=true;document.body.classList.add('talk');$('talk').classList.add('on');bagOpen(false);popClose();joy.on=false;joy.dx=joy.dy=0;$('joy').classList.remove('on');
+function callMark(v,fake){const p=$('pL'),c=$('callTag');p.classList.toggle('vcall',!!v);p.classList.toggle('ph',v==='phone');p.classList.toggle('vm',v==='voice');p.classList.toggle('fake',!!fake);
+  c.className=v?'on '+v:'';c.innerHTML=v==='video'?'<i></i>영상통화':v==='voice'?'<b>▶</b>음성 메시지':v==='phone'?'<b>☎</b>전화 통화':'';}
+function talkOpen(npc){talking=true;callMark(null);document.body.classList.add('talk');$('talk').classList.add('on');bagOpen(false);popClose();joy.on=false;joy.dx=joy.dy=0;$('joy').classList.remove('on');
   setPor('L',npc?faceSrc(npc,'neutral'):null);setPor('R',faceSrc(player.info.ck,'neutral'));$('pL').classList.remove('on');$('pR').classList.remove('on');}
 function talkClose(){talking=false;document.body.classList.remove('talk');$('talk').classList.remove('on');focus=null;}
 function who(l){if(l.who==='sys')return null;if(l.who==='chaerin'||l.who==='boan'){const h=chars.juho.info.ck===l.who?chars.juho:chars.harin;return{ck:l.who,name:h.info.name,side:h===player?'R':'L'};}if(l.who==='me')return{ck:player.info.ck,name:player.info.name,side:'R'};if(l.who==='mate')return{ck:partner.info.ck,name:partner.info.name,side:'R'};return{ck:l.who,name:CAST[l.who].call,side:'L'};}
 function sayOne(l){return new Promise(res=>{const sp=who(l);let t=l.t;if(t&&typeof t==='object'&&!Array.isArray(t))t=t[sp?sp.ck:'chaerin'];t=pick(t);
   const box=$('dbox');box.classList.toggle('sys',!sp);$('dName').textContent=sp?sp.name:'안내';$('dName').style.setProperty('--c',sp?COL[sp.ck]:'#1fbfa9');
-  if(sp)setPor(sp.side,faceSrc(sp.ck,l.ex));$('pL').classList.toggle('on',!!sp&&sp.side==='L');$('pR').classList.toggle('on',!!sp&&sp.side==='R');
+  if(sp)setPor(sp.side,faceSrc(sp.ck,l.ex));if(sp&&sp.side==='L')callMark(l.vid,l.fake);$('pL').classList.toggle('on',!!sp&&sp.side==='L');$('pR').classList.toggle('on',!!sp&&sp.side==='R');
   if(l.bag)$('bBag').classList.add('pulse');
   if(sp&&NPCS[sp.ck]===NPCS.fix&&NPCS.fix)NPCS.fix.body.position.y=0.04;
   let i=0;$('dText').textContent='';clearInterval(tk.typing);sound.play('click');
@@ -1050,8 +1055,8 @@ async function runEvent(ev){if(ev.running)return;ev.running=true;const hero=ev.a
   await resultCard({v:o.v,concept:ev.concept,choice:o.t,why:o.why,fx:o.fx,ai:o.ai});
   if(ev.mg!=null){if(ev.mgLead){if(n)lookAtTalk(n);talkOpen(hero?partner.info.ck:ev.npc);await say(ev.mgLead);talkClose();}await playRound(ev.mg);}
   if(ev.npc==='facility'&&n)walkTo(n,[[-4.3,-1.0]]);
-  if(ev.npc==='hr'&&n)walkTo(n,[[0,4.4]]).then(()=>{if(n.room===cur.id)n.root.visible=false;});
-  setQuest();refreshMarks();started=true;
+  const lv=ev.leave!==undefined?ev.leave:ev.npc==='hr'?[0,4.4]:null;if(lv&&n&&n!==partner)walkTo(n,[lv]).then(()=>{if(n.room===cur.id)n.root.visible=false;});
+  setQuest();refreshMarks();started=true;lastEvEnd=performance.now()/1000;
   if(D.events.every(e=>e.done))setTimeout(endOfDay,900);}
 function setQuest(){let q;
   if(phase==='night')q='<b>밤</b> 공격을 지켜봐요';
@@ -1059,11 +1064,12 @@ function setQuest(){let q;
   else{const d=D.events.filter(e=>e.done).length;q=d<D.events.length?`<b>할 일</b> 유 기사님, 픽스와 이야기해요 (${d}/${D.events.length})`:'<b>할 일</b> 하루를 정리해요';}
   $('quest').innerHTML=q;}
 /* ---- 자동으로 시작되는 사건 (걸어와 말 걸기 · 방에 들어오면) ---- */
-let autoRoom=null,autoT=0;
+let autoRoom=null,autoT=0,lastEvEnd=0;
 function checkAuto(t){if(phase!=='day'||!started||talking||fading)return;
   if(cur.id!==autoRoom){autoRoom=cur.id;autoT=t;return;}if(t-autoT<0.8)return;
   for(const ev of D.events){if(!ev.auto&&RIGFAIL[ev.npc]&&evReady(ev)&&!ev.running&&ev.room===player.room){runEvent(ev);return;}
     if(!ev.auto||!evReady(ev)||ev.running||ev.walking||ev.room!==player.room)continue;
+    if(ev.auto.call){if(performance.now()/1000-lastEvEnd<(ev.auto.wait||0))continue;sound.play('notify');if(navigator.vibrate)navigator.vibrate([60,80,60]);runEvent(ev);return;}
     if(ev.auto.hero){if(partner.room===player.room)runEvent(ev);else{partner.room=player.room;const p=player.root.position;partner.root.position.set(p.x+0.9,0,p.z+0.6);partner.root.visible=true;runEvent(ev);}return;}
     if(ev.auto.from){const n=NPCS[ev.npc];if(!n){runEvent(ev);return;}ev.walking=true;started=false;player.moving=0;
       n.root.visible=true;n.root.position.set(ev.auto.from[0],0,ev.auto.from[1]);const p=player.root.position,dx=n.root.position.x-p.x,dz=n.root.position.z-p.z,d=Math.hypot(dx,dz)||1;
@@ -1090,8 +1096,9 @@ function preloadDay2(){if(!rigP.intern)rigP.intern=loadRig('intern','lobby',[-1.
 let NOVR={};
 /* 사건마다 상황이 여러 개 · 지난 판과 다른 상황을 골라요 */
 function pickVariants(){let last={};try{last=JSON.parse(localStorage.getItem('looplab.mobile.vars')||'{}');}catch(e){}NOVR={};
-  for(const ev of D.events){const F=['pre','q','opts','tail','mgLead','night'];if(!ev._base){ev._base={};F.forEach(k=>ev._base[k]=ev[k]);}
-    const vs=[ev._base,...(ev.alt||[])];let i=Math.floor(Math.random()*vs.length);const key=D.n+'.'+ev.id;if(vs.length>1&&i===last[key])i=(i+1+Math.floor(Math.random()*(vs.length-1)))%vs.length;last[key]=i;
+  for(const ev of D.events){const F=['pre','q','opts','tail','mgLead','night','npc','auto','leave'];if(!ev._base){ev._base={};F.forEach(k=>ev._base[k]=ev[k]);}
+    const vs=[ev._base,...(ev.alt||[])];let i=Math.floor(Math.random()*vs.length);const key=D.n+'.'+ev.id;if(vs.length>1&&i===last[key])i=(i+1+Math.floor(Math.random()*(vs.length-1)))%vs.length;
+    if(ev.link&&last[D.n+'.'+ev.link]!=null)i=Math.min(vs.length-1,last[D.n+'.'+ev.link]);last[key]=i;
     const v=vs[i];F.forEach(k=>ev[k]=v[k]!==undefined?v[k]:ev._base[k]);if(v===ev._base&&ev.alt)ev.tail=ev._base.tail;Object.assign(NOVR,v.night||{});}
   try{localStorage.setItem('looplab.mobile.vars',JSON.stringify(last));}catch(e){}}
 function dayReset(n){DAYN=n;D=DAYS[n];phase='day';started=false;patted=false;alarm=false;RESTED={};
@@ -1101,13 +1108,16 @@ function dayCard(n){return new Promise(res=>{const el=document.createElement('di
   el.innerHTML=`<b style="font:400 64px/1 Jua,sans-serif;color:#fff;letter-spacing:.04em;opacity:0;transform:translateY(10px);transition:opacity .6s .3s,transform .6s .3s">${n}일차</b>`;document.body.appendChild(el);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='1';el.firstChild.style.opacity='1';el.firstChild.style.transform='none';}));sound.play('door');
   setTimeout(()=>res(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),500);}),2000);});}
+function moveRigs(){if(!D)return;for(const ev of D.events){const r=NPCS[ev.npc];if(!r||r.room===ev.room||!ROOMS[ev.room]||r===NPCS.fix)continue;
+  ROOMS[ev.room].g.add(r.root);r.room=ev.room;r.path=[];const f=ev.auto&&ev.auto.from;if(f){r.root.visible=false;r.root.position.set(f[0],0,f[1]);}}}
 async function startDay(n){dayReset(n);
   if(n===1)return startDay1();
   const closeCard=await dayCard(n);
   /* 2일차부터: 벙커 아침 → 픽스와 이야기 */
   await new Promise(r=>fadeDo(()=>{for(const ch of [player,partner])placeAt(ch,'bunker','lobby');
     player.root.position.set(1.0,0,-2.35);partner.root.position.set(2.5,0,-2.0);showRoom('bunker');
-    const f=NPCS.facility;if(f){f.path=[];f.root.position.set(-4.3,0,-1.0);}placeCat();},r));
+    const f=NPCS.facility;if(f){f.path=[];f.root.position.set(-4.3,0,-1.0);}moveRigs();placeCat();},r));
+  Promise.all(Object.values(rigP)).then(()=>{if(D&&D.n===n)moveRigs();});
   closeCard();await new Promise(r=>setTimeout(r,450));
   $('roomName').textContent='지하 벙커 · '+n+'일차';setQuest();
   const x=NPCS.fix;lookAtTalk(x);faceTo(partner,x.root.position.x,x.root.position.z);talkOpen('fix');
