@@ -286,6 +286,13 @@ export const sound = {
       // 점수 효과음: 높음(팡파르) · 보통(밝은 3음) · 낮음(내려가는 소리)
       case 'land': this.tone(196, 0.09, 'sine', 0.16); this.tone(294, 0.07, 'triangle', 0.08, 0.02); break;
       case 'get': [587, 740, 880, 1175].forEach((f, i) => this.tone(f, 0.15, 'triangle', 0.2, i * 0.11)); this.tone(1175, 0.75, 'sine', 0.15, 0.44); this.tone(1480, 0.75, 'sine', 0.11, 0.44); this.tone(1760, 0.8, 'sine', 0.08, 0.5); break;
+      // 미니게임 성공: 밝게 올라가는 팡파르 + 반짝
+      case 'win': [523, 659, 784].forEach((f, i) => { this.tone(f, 0.13, 'square', 0.05, i * 0.1); this.tone(f, 0.15, 'triangle', 0.18, i * 0.1); });
+        [1047, 1319, 1568].forEach(f => { this.tone(f, 0.75, 'triangle', 0.13, 0.32); this.tone(f / 2, 0.75, 'sine', 0.07, 0.32); });
+        [2093, 2349, 2637, 3136].forEach((f, i) => this.tone(f, 0.16, 'sine', 0.06, 0.5 + i * 0.07)); break;
+      // 미니게임 실패: 힘 빠지게 내려가는 '빠-빠-빠-빠아~'
+      case 'lose': [[392, 0], [370, 0.32], [349, 0.64]].forEach(([f, t]) => { this.tone(f, 0.28, 'sawtooth', 0.05, t); this.tone(f, 0.28, 'triangle', 0.16, t); });
+        this.tone(330, 1.0, 'sawtooth', 0.05, 0.96, 262); this.tone(330, 1.0, 'triangle', 0.17, 0.96, 262); this.tone(165, 1.0, 'sine', 0.09, 0.96, 131); break;
       case 'scoreHi': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.2, i * 0.09)); this.tone(1047, 0.5, 'sine', 0.16, 0.36); this.tone(1319, 0.5, 'sine', 0.12, 0.36); this.tone(1568, 0.6, 'sine', 0.1, 0.42); break;
       // 보안 카메라 전환: 부드러운 '슉' + 딸깍 + 작은 삑
       case 'cctv': { const a = this.ctx(); if (!a) break; const len = Math.floor(a.sampleRate * 0.3), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);

@@ -182,8 +182,19 @@ const CSS = `
 .lap2 .lid::after{content:"";position:absolute;inset:10px 10px 12px;border-radius:5px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.18) 0 24%,transparent 24%)}
 .lap2 .scr{width:100%;height:100%;border-radius:5px;background:linear-gradient(160deg,#eef1fb,#dfe4f6);color:#26222f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:8px}
 .lap2 .scr .logo{font:400 15px var(--display);color:#5c40dc}
+.lap2 .lgrid{width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px}
+.lap2 .lgrid>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.lap2 .lgrid>div+div{border-left:1px dashed #c8cbe0}
+.lap2 .lgrid em{font:700 9.5px var(--body);font-style:normal;color:#8a84a0;letter-spacing:.04em}
+.lap2 .wmap{width:94%;max-width:150px;height:auto}
+.lap2 .wmap .land{fill:#c9cde3}.lap2 .scr.wait .wmap .land{fill:#cfc6f4}
+.lap2 .wmap .br{fill:#a7a2c2}.lap2 .wmap .pin{fill:#5c40dc}.lap2 .scr.okk .wmap .pin{fill:#1fa98f}.lap2 .scr.bad .wmap .pin{fill:#d9472f}
+.lap2 .wmap .ring{fill:none;stroke:#5c40dc;stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:pring 1.4s ease-out infinite}
+@keyframes pring{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
+.lap2 .pl{font:700 12px var(--body);color:#3a2f7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lap2 .scr.idle .pl{color:#b0abc6}
 .lap2 .scr small{font:700 11px var(--body);color:#6f6680}
-.lap2 .scr .num{font:400 46px/1 var(--display);color:#5c40dc;letter-spacing:.06em;text-shadow:0 0 18px rgba(124,92,255,.35)}
+.lap2 .scr .num{font:400 44px/1 var(--display);color:#5c40dc;letter-spacing:.06em;text-shadow:0 0 18px rgba(124,92,255,.35)}
 .lap2 .scr .num.idle{color:#c3bfd3;text-shadow:none}
 .lap2 .scr .st{font:600 11.5px/1.45 var(--body);color:#6f6680;word-break:keep-all}
 .lap2 .lbar{width:58%;height:5px;border-radius:3px;background:#d5d9ea;overflow:hidden;visibility:hidden}.lap2 .lbar i{display:block;height:100%;background:#5c40dc;transform-origin:0 50%}
@@ -215,7 +226,11 @@ const CSS = `
 .nt .life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffb347;transform-origin:0 50%}
 .nt.out{animation:nout .3s forwards}@keyframes nout{to{opacity:0;transform:translateX(40px)}}
 .nt.okk{background:#d6f5e8}.nt.bad{background:#ffd9d4}
-@media (max-height:430px){.mgArt h2{font-size:23px}.mgArt .ill{width:120px;height:100px}.mapp{grid-template-columns:40px 140px 1fr}.mview2{padding:9px 13px 0}.msub{font-size:14.5px;margin:6px 0 4px}.mbd{font-size:12.5px;line-height:1.7}.lap2 .scr .num{font-size:38px}}
+.mgCd{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(10,8,24,.55);backdrop-filter:blur(2px)}
+.mgCd span{font:400 96px/1 var(--display);color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 30px var(--ac);animation:cdp .8s ease-out both}
+.mgCd span.go{font-size:72px;color:var(--ac)}
+@keyframes cdp{0%{opacity:0;transform:scale(1.8)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.85)}}
+@media (max-height:430px){.mgArt h2{font-size:23px}.mgArt .ill{width:120px;height:100px}.mapp{grid-template-columns:40px 140px 1fr}.mview2{padding:9px 13px 0}.msub{font-size:14.5px;margin:6px 0 4px}.mbd{font-size:12.5px;line-height:1.7}.lap2 .scr .num{font-size:34px}.lap2 .scr{gap:2px;padding:6px}.lap2 .wmap{max-width:118px}.lap2 .scr .st{font-size:10.5px}}
 `;
 
 const SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="#5ef2b0" stroke="#1e8f6a" stroke-width="1.5"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#0f4d39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -233,8 +248,8 @@ export const ROUNDS = [
     rule: '메일에서 <b>수상한 곳을 눌러</b> 찾아요. 보낸 주소, 연결 주소, 재촉하는 말투를 살펴봐요. <b>진짜 메일</b>이면 아래 초록 버튼을 눌러요.',
     lesson: '메일은 보낸 주소와 연결 주소부터 확인해요. 겁을 주며 서두르게 하거나 비밀번호를 묻는 메일은 의심해요.' },
   { ac: '#5fe0c8', ill: `<svg class="ill" viewBox="0 0 120 100"><rect x="2" y="16" width="58" height="38" rx="4" fill="#2a2742" stroke="#8f88aa" stroke-width="2.5"/><rect x="-4" y="54" width="70" height="6" rx="3" fill="#8f88aa"/><text x="31" y="44" text-anchor="middle" font-family="Jua,sans-serif" font-size="20" fill="#5fe0c8">37</text><rect x="74" y="6" width="40" height="80" rx="9" fill="#232036" stroke="#5fe0c8" stroke-width="2.5"/><rect x="79" y="22" width="30" height="14" rx="4" fill="#5fe0c8"/><text x="94" y="33" text-anchor="middle" font-family="Jua,sans-serif" font-size="10" fill="#10302a">37</text><rect x="79" y="40" width="30" height="14" rx="4" fill="#3a3555"/><rect x="79" y="58" width="30" height="14" rx="4" fill="#3a3555"/></svg>`, name: '승인 요청 폭탄', match: 'otp', time: 30,
-    rule: '노트북 화면에 뜬 <b>번호와 같고, 한국 서울 지점에서 온</b> 요청만 승인해요. 번호가 다르거나, 없거나, 낯선 곳에서 온 요청은 모두 거절해요.',
-    lesson: '내가 하지 않은 로그인 요청은 절대 승인하지 않아요. 번호 맞추기 방식이면 번호를 모르는 공격자는 통과하지 못해요.' },
+    rule: '노트북 화면의 <b>번호와 위치가 둘 다 같은</b> 요청만 승인해요. 서울뿐 아니라 해외 지점에서 로그인할 때도 있어요. 하나라도 다르면 거절해요.',
+    lesson: '내가 하지 않은 로그인 요청은 절대 승인하지 않아요. 번호와 로그인 위치를 함께 확인하면, 번호를 몰래 알아낸 공격자도 걸러 낼 수 있어요.' },
 ];
 
 export function runRound(idx, o) {
@@ -252,7 +267,7 @@ export function runRound(idx, o) {
   const hideHud = on => ['mgTb', 'mgTn', 'mgLv'].forEach(id => $(id).style.visibility = on ? 'hidden' : '');
   hideHud(true);
 
-  let lives = 3 + (diff === 'easy' ? 1 : 0), lost = 0, hints = 0, bak = 0, extraT = 0, otpBoost = false; const used = [];
+  let hold = false, lives = 3 + (diff === 'easy' ? 1 : 0), lost = 0, hints = 0, bak = 0, extraT = 0, otpBoost = false; const used = [];
   const drawLives = () => { $('mgLv').innerHTML = Array.from({ length: lives + lost }, (_, i) => SHIELD.replace('<svg', `<svg class="${i < lives ? '' : 'gone'}"`)).join(''); };
   const cnt = t => { const c = $('mgCnt'); c.textContent = t || ''; c.classList.toggle('on', !!t); };
   const tip = (t, kind) => { let el = root.querySelector('.mgTip'); if (!el) { el = document.createElement('div'); B.appendChild(el); } el.textContent = t; el.className = 'mgTip on ' + (kind || ''); clearTimeout(tip.t); tip.t = setTimeout(() => el.classList.remove('on'), 1700); };
@@ -266,7 +281,7 @@ export function runRound(idx, o) {
 
   /* 일시정지를 반영하는 시계 · 타이머 */
   const clock = { t: 0, last: performance.now() };
-  (function ck(now) { if (!root.isConnected) return; const dt = Math.min(0.1, (now - clock.last) / 1000); clock.last = now; if (!isPaused()) clock.t += dt; requestAnimationFrame(ck); })(performance.now());
+  (function ck(now) { if (!root.isConnected) return; const dt = Math.min(0.1, (now - clock.last) / 1000); clock.last = now; if (!isPaused() && !hold) clock.t += dt; requestAnimationFrame(ck); })(performance.now());
   const after = (sec, fn) => { const at = clock.t + sec; const w = () => { if (!root.isConnected) return; if (clock.t >= at) fn(); else requestAnimationFrame(w); }; requestAnimationFrame(w); };
   function timer(sec, onEnd) {
     const start = clock.t; let dead = false; const tb = $('mgTb').querySelector('i'), tn = $('mgTn'); hideHud(false);
@@ -314,13 +329,16 @@ export function runRound(idx, o) {
       /* 보이는 자리 / 들춰야 보이는 자리 [자리, left%, top%, 회전, 압정] */
       const OPEN = [['cork', 4, 8, -5, 1], ['cork', 14, 15, 6, 1], ['mon', 34, 5, -8], ['mon', 57, 28, 7], ['desk', 68, 37, -4], ['desk', 20, 44, 5]];
       const HID = [['kbd', 46, 61, 4], ['pad', 72.5, 62, -6], ['books', 86, 12, 5], ['cal', 72, 10, -3], ['note', 6, 56, 6], ['phone', 87, 60, -5]];
-      const PW = shuffle(['PW: Loop!2026', '비번 kim0315', 'admin / 1234', 'VPN shin#0907', '인트라넷 qwer!', '메일 sky77!!', '와이파이 loop5G', '서버 root99']);
-      const DEC = shuffle(['점심 김밥', '3시 회의', '택배 수령', '우유 사기', '보고서 금요일까지', '화이팅 ☺', '회의실 B', '케이크 주문']);
+      const PW = shuffle(['PW: Loop!2026', '비번 kim0315', 'admin / 1234', 'VPN shin#0907', '인트라넷 qwer!', '메일 sky77!!', '와이파이 loop5G', '서버 root99', '결재 PW 0000', 'ID shin / Pw 1q2w', '공유폴더 loop@@', 'NAS 비번 7788', '메신저 pw: haru2!', '프린터 admin1', '그룹웨어 Zx!23', '백업 pass99']);
+      const DEC = shuffle(['점심 김밥', '3시 회의', '택배 수령', '우유 사기', '보고서 금요일까지', '화이팅 ☺', '회의실 B', '케이크 주문', '내선 2041', '화분 물 주기', '명함 신청', '월요일 주간회의', '토너 교체', '복사지 2박스', '생일 축하해요!', '오늘도 수고 ☺']);
       const nPw = 5 + (flags.share ? 1 : 0);
       const hidSpots = shuffle(HID), openSpots = shuffle(OPEN), notes = [];
       /* 비밀번호 메모 3개는 물건 밑에, 나머지는 보이는 곳에 · 다른 메모 2개도 물건 밑에 섞어요 */
-      PW.slice(0, nPw).forEach((t, i) => notes.push({ t: flags.share && i === 0 ? '팀장님 계정 Hong!77' : t, pw: true, spot: i < 3 ? hidSpots.pop() : openSpots.pop() }));
-      DEC.slice(0, 4).forEach((t, i) => notes.push({ t, pw: false, spot: i < 2 ? hidSpots.pop() : openSpots.pop() }));
+      const hp = 2 + (Math.random() < 0.5 ? 1 : 0), hd = 2 + (Math.random() < 0.5 ? 1 : 0);
+      const jit = sp => { const [k, x, y, r, pin] = sp, j = ['cork', 'mon', 'desk'].includes(k) ? 2.5 : 1.2;
+        return [k, Math.max(1, Math.min(90, x + (Math.random() * 2 - 1) * j)), Math.max(2, Math.min(70, y + (Math.random() * 2 - 1) * j)), r + Math.round((Math.random() * 2 - 1) * 5), pin]; };
+      PW.slice(0, nPw).forEach((t, i) => notes.push({ t: flags.share && i === 0 ? '팀장님 계정 Hong!77' : t, pw: true, spot: jit(i < hp ? hidSpots.pop() : openSpots.pop()) }));
+      DEC.slice(0, 4).forEach((t, i) => notes.push({ t, pw: false, spot: jit(i < hd ? hidSpots.pop() : openSpots.pop()) }));
       const colors = ['y', 'p', 'm', 'b'];
       let found = 0, done = false;
       notes.forEach(n => { const [k, x, y, r, pin] = n.spot; const el = document.createElement('button'); el.type = 'button';
@@ -344,25 +362,50 @@ export function runRound(idx, o) {
   }
 
   /* ---------- 2라운드: 가짜 메일 ---------- */
-  const MAILS = {
-    fake1: { av: '인', avc: '#e05a4a', name: '인사팀', addr: diff === 'hard' ? 'hr@1ooplab.co.kr' : 'hr@looplab-hr.net', addrWhy: diff === 'hard' ? '회사 이름의 l이 숫자 1로 바뀌었어요 (1ooplab)' : '@looplab.co.kr로 끝나지 않아요', time: '오전 9:41', tag: '긴급', sub: '12월 급여 명세서 확인',
-      body: [['안녕하세요, 인사팀입니다.'], ['12월 급여 명세서가 발송되었습니다.'], ['오늘 18시까지 확인하지 않으면 급여 지급이 보류됩니다.', '겁을 주며 서두르게 만들어요'],
-        ['<span class="lcard"><i><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></i><span><b>급여 명세서 보기</b><small>누르면 이동해요 · <u>looplab-pay.xyz/login</u></small></span></span>', '회사 주소가 아닌 곳으로 연결돼요'], ['인사팀 강차단 드림']] },
-    fake2: { av: 'IT', avc: '#3d7fe0', name: 'IT 지원팀', addr: 'it-help@looplab-support.com', addrWhy: '@looplab.co.kr로 끝나지 않아요', time: '오전 10:05', sub: '계정 보안 점검 안내',
-      body: [['안녕하세요, IT 지원팀입니다.'], ['보안 점검을 위해 현재 비밀번호를 적어 회신해 주세요.', '비밀번호를 묻는 회사 메일은 없어요'],
-        ['<span class="att"><i>EXE</i>점검양식.pdf.exe</span>', '문서처럼 보이는 실행 파일이에요'], ['IT 지원팀 드림']] },
-    real: { av: '인', avc: '#2fa36b', name: '인사팀', addr: 'hr@looplab.co.kr', time: '오전 10:12', sub: '12월 급여 명세서 안내',
+  const LINK = (t, u) => `<span class="lcard"><i><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></i><span><b>${t}</b><small>누르면 이동해요 · <u>${u}</u></small></span></span>`;
+  const ATT = (t, ext) => `<span class="att"><i>${ext}</i>${t}</span>`;
+  const NOT_CO = '@looplab.co.kr로 끝나지 않아요', GO_OUT = '회사 주소가 아닌 곳으로 연결돼요';
+  /* 가짜 메일 (수상한 곳 2~3군데) · hard: 어려움에서 바뀌는 닮은 주소 */
+  const FAKES = [
+    { av: '인', avc: '#e05a4a', name: '인사팀', addr: 'hr@looplab-hr.net', addrWhy: NOT_CO, hard: ['hr@1ooplab.co.kr', '회사 이름의 l이 숫자 1로 바뀌었어요 (1ooplab)'], tag: '긴급', sub: '12월 급여 명세서 확인',
+      body: [['안녕하세요, 인사팀입니다.'], ['12월 급여 명세서가 발송되었습니다.'], ['오늘 18시까지 확인하지 않으면 급여 지급이 보류됩니다.', '겁을 주며 서두르게 만들어요'], [LINK('급여 명세서 보기', 'looplab-pay.xyz/login'), GO_OUT], ['인사팀 강차단 드림']] },
+    { av: 'IT', avc: '#3d7fe0', name: 'IT 지원팀', addr: 'it-help@looplab-support.com', addrWhy: NOT_CO, sub: '계정 보안 점검 안내',
+      body: [['안녕하세요, IT 지원팀입니다.'], ['보안 점검을 위해 현재 비밀번호를 적어 회신해 주세요.', '비밀번호를 묻는 회사 메일은 없어요'], [ATT('점검양식.pdf.exe', 'EXE'), '문서처럼 보이는 실행 파일이에요'], ['IT 지원팀 드림']] },
+    { av: '총', avc: '#c98a2b', name: '총무팀', addr: 'parcel@looplab-mail.net', addrWhy: NOT_CO, hard: ['parcel@looplab.co', '끝이 .co.kr이 아니라 .co로 끝나요'], tag: '알림', sub: '사내 택배 보관 기간 만료',
+      body: [['안녕하세요, 총무팀입니다.'], ['보관 중인 택배가 오늘 반송될 예정입니다.', '오늘 안에 하라고 재촉해요'], ['받으시려면 아래에서 회사 계정으로 로그인해 주세요.', '택배를 받는 데 로그인은 필요 없어요'], [LINK('택배 받기 신청', 'looplab-parcel.top/check'), GO_OUT], ['총무팀 드림']] },
+    { av: '대', avc: '#6b5bd6', name: '대표이사', addr: 'ceo.looplab@gmail.com', addrWhy: '회사 메일이 아니라 개인 메일 주소예요', sub: '급히 부탁할 일이 있어요',
+      body: [['회의 중이라 전화가 어려워요.'], ['거래처 선물용 문화상품권 10장을 사서 번호를 보내 주세요.', '돈이나 상품권 번호를 메일로 달라고 해요'], ['다른 사람에게는 아직 말하지 말아 주세요.', '비밀로 하라고 해요'], ['대표 드림']] },
+    { av: 'IT', avc: '#2f7fb8', name: '메일 관리자', addr: 'mail-admin@looplab-support.com', addrWhy: NOT_CO, hard: ['mail-admin@looplab.co.kr.help', '.co.kr 뒤에 다른 주소가 더 붙어 있어요'], tag: '경고', sub: '메일함 용량 초과',
+      body: [['메일함이 가득 차 새 메일을 받을 수 없습니다.'], ['24시간 안에 인증하지 않으면 모든 메일이 삭제됩니다.', '겁을 주며 서두르게 만들어요'], [LINK('메일함 용량 늘리기', 'looplab-mail.help/verify'), GO_OUT], ['메일 관리자 드림']] },
+    { av: '공', avc: '#2aa198', name: '문서 공유', addr: 'share@looplab-drive.net', addrWhy: NOT_CO, sub: '[공유] 2027 사업계획.xlsx',
+      body: [['문서가 공유되었습니다.'], ['문서를 열려면 회사 계정으로 다시 로그인하세요.', '문서를 보는데 로그인을 또 하라고 해요'], [ATT('2027_사업계획.xlsx.html', 'HTML'), '문서처럼 보이지만 웹페이지 파일이에요'], ['문서 공유 알림']] },
+  ];
+  /* 진짜 메일 (수상한 곳 없음) */
+  const REALS = [
+    { av: '인', avc: '#2fa36b', name: '인사팀', addr: 'hr@looplab.co.kr', sub: '12월 급여 명세서 안내',
       body: [['안녕하세요, 인사팀입니다.'], ['12월 급여 명세서는 사내 인트라넷 [급여] 메뉴에서 확인할 수 있어요.'], ['메일로 링크는 따로 보내지 않아요.'], ['인사팀 강차단 드림']] },
-  };
+    { av: '총', avc: '#2fa36b', name: '총무팀', addr: 'general@looplab.co.kr', sub: '12월 소방 훈련 안내',
+      body: [['안녕하세요, 총무팀입니다.'], ['다음 주 목요일 오후 3시에 소방 훈련이 있어요.'], ['안내 방송이 나오면 가까운 계단으로 이동해 주세요.'], ['총무팀 드림']] },
+    { av: 'IT', avc: '#2fa36b', name: 'IT 지원팀', addr: 'it@looplab.co.kr', sub: '보안 교육 일정 안내',
+      body: [['안녕하세요, IT 지원팀입니다.'], ['다음 주 화요일에 전 직원 보안 교육이 있어요.'], ['교육 자료는 사내 인트라넷 [공지]에 올려 둘게요.'], ['비밀번호는 누구에게도 알려 주지 마세요.']] },
+    { av: '디', avc: '#2fa36b', name: '디자인팀', addr: 'design@looplab.co.kr', sub: '새 명함 시안 확인',
+      body: [['안녕하세요, 디자인팀입니다.'], ['새 명함 시안이 나왔어요.'], ['사내 메신저 디자인 채널에 올려 뒀으니 의견 주세요.'], ['디자인팀 드림']] },
+  ];
+  const FILL = [['기', '#8a8199', '주간 회의록 공유', '기획팀'], ['총', '#e3a35b', '사내 동호회 안내', '총무팀'], ['개', '#7a8db0', '배포 일정 변경', '개발팀'], ['인', '#9a86c4', '신규 입사자 소개', '인사팀'], ['마', '#c47a9a', '12월 뉴스레터', '마케팅팀']];
   function playMail() {
     return new Promise(res => {
-      const order = ['fake1', Math.random() < 0.5 ? 'real' : 'fake2']; let idxM = 0, done = false, ok = 0, showId = 0;
+      /* 첫 메일은 가짜, 둘째는 진짜 또는 다른 가짜 · 시간은 오전 9~11시 사이에서 차례로 */
+      const fk = shuffle(FAKES), mk = m => { const h = diff === 'hard' && m.hard; return { ...m, real: false, addr: h ? m.hard[0] : m.addr, addrWhy: h ? m.hard[1] : m.addrWhy }; };
+      const MAILS = [mk(fk[0]), Math.random() < 0.5 ? { ...pick(REALS), real: true } : mk(fk[1])];
+      let mins = 9 * 60 + 5 + Math.floor(Math.random() * 50); MAILS.forEach(m => { mins += 4 + Math.floor(Math.random() * 25); m.time = `오전 ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`; });
+      const fill = shuffle(FILL).slice(0, 2);
+      const order = [0, 1]; let idxM = 0, done = false, ok = 0, showId = 0;
       const tm = timer(R.time + extraT + T0, () => finish(false));
       function show() {
-        const k = order[idxM], M = MAILS[k], segs = [];
+        const M = MAILS[order[idxM]], segs = [];
         const seg = (html, why) => { segs.push({ why }); return `<span class="seg" data-i="${segs.length - 1}">${html}</span>`; };
         const list = order.map((kk, j) => { const m = MAILS[kk]; return `<div class="mi${j === idxM ? ' cur' : ''}"><span class="av" style="background:${m.avc}">${m.av}</span><div><b>${m.tag ? '[' + m.tag + '] ' : ''}${m.sub}</b><span>${m.name} · ${m.time}</span></div></div>`; }).join('')
-          + `<div class="mi dim"><span class="av" style="background:#8a8199">기</span><div><b>주간 회의록 공유</b><span>기획팀 · 어제</span></div></div><div class="mi dim"><span class="av" style="background:#e3a35b">총</span><div><b>사내 동호회 안내</b><span>총무팀 · 어제</span></div></div>`;
+          + fill.map(([a, c, t, n]) => `<div class="mi dim"><span class="av" style="background:${c}">${a}</span><div><b>${t}</b><span>${n} · 어제</span></div></div>`).join('');
         B.innerHTML = `<div class="mframe"><div class="mapp"><div class="mrail"><i class="on">📥</i><i>⭐</i><i>📤</i><i>🗑️</i></div><div class="mlist"><div class="hd">받은편지함</div>${list}<div class="memo"><b>📌 기억하기</b>회사 메일은 항상<br><u>@looplab.co.kr</u><br>로 끝나요</div></div>
           <div class="mview2"><div class="mh"><span class="av" style="background:${M.avc}">${M.av}</span><div class="who"><b>${M.name}</b>${seg('&lt;' + esc(M.addr) + '&gt;', M.addrWhy)}<br>받는 사람: 전 직원</div><time>${M.time}</time></div>
           <div class="msub">${M.tag ? `<span class="tag">${M.tag}</span>` : ''}${seg(M.sub)}</div>
@@ -371,19 +414,19 @@ export function runRound(idx, o) {
         const need = segs.filter(s => s.why).length; let got = 0, lastHit = clock.t, my = ++showId;
         /* 7초 동안 못 찾으면 남은 곳 하나가 옅은 빨강으로 깜빡여요 (진짜 메일이면 초록 버튼) */
         (function nudge() { if (done || my !== showId || !root.isConnected) return;
-          if (clock.t - lastHit > 7) { lastHit = clock.t; const v = B.querySelector('.mview2'); if (v) { const t = k === 'real' ? v.querySelector('.realBtn') : [...v.querySelectorAll('.seg')].find(el => segs[+el.dataset.i].why && !el.classList.contains('found'));
+          if (clock.t - lastHit > 7) { lastHit = clock.t; const v = B.querySelector('.mview2'); if (v) { const t = M.real ? v.querySelector('.realBtn') : [...v.querySelectorAll('.seg')].find(el => segs[+el.dataset.i].why && !el.classList.contains('found'));
             if (t) { t.classList.remove('nudge'); void t.offsetWidth; t.classList.add('nudge'); } } }
           requestAnimationFrame(nudge); })(); cnt(`✉️ 메일 ${idxM + 1} / 2${need ? ` · 수상한 곳 0/${need}` : ''}`);
         const view = B.querySelector('.mview2');
         view.onclick = e => { if (done) return; const el = e.target.closest('.seg'); if (!el || el.classList.contains('found')) return; const s = segs[+el.dataset.i];
           if (s.why) { el.classList.add('found'); el.classList.remove('nudge'); got++; lastHit = clock.t; sound.play('store'); el.insertAdjacentHTML('beforeend', `<span class="num">${got}</span>`); view.querySelector('.whyList').insertAdjacentHTML('beforeend', `<span><i>${got}</i>${s.why}</span>`);
             cnt(`✉️ 메일 ${idxM + 1} / 2 · 수상한 곳 ${got}/${need}`); if (got >= need) { ok++; sound.play('done'); pop('가짜 메일 걸러 냄!', `수상한 곳 ${need}군데를 모두 찾았어요`); next(); } }
-          else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); hurt(k === 'real' ? '이 부분은 정상이에요' : '여기는 수상한 곳이 아니에요'); if (lives <= 0) finish(false); } };
+          else { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); hurt(M.real ? '이 부분은 정상이에요' : '여기는 수상한 곳이 아니에요'); if (lives <= 0) finish(false); } };
         view.querySelector('.realBtn').onclick = e => { e.stopPropagation(); if (done) return;
-          if (k === 'real') { sound.play('done'); ok++; pop('진짜 메일 맞아요!', '수상한 곳이 없는 회사 메일이에요'); view.querySelectorAll('.seg').forEach(s => s.classList.add('okk')); next(); }
+          if (M.real) { sound.play('done'); ok++; pop('진짜 메일 맞아요!', '수상한 곳이 없는 회사 메일이에요'); view.querySelectorAll('.seg').forEach(s => s.classList.add('okk')); next(); }
           else { hurt('수상한 곳이 아직 남아 있어요'); if (lives <= 0) finish(false); } };
         $('mgHint').onclick = () => { if (hints <= 0 || done) return; hints--; setHint(); sound.play('notify');
-          const tgt = k === 'real' ? view.querySelector('.realBtn') : [...view.querySelectorAll('.seg')].find(el => segs[+el.dataset.i].why && !el.classList.contains('found'));
+          const tgt = M.real ? view.querySelector('.realBtn') : [...view.querySelectorAll('.seg')].find(el => segs[+el.dataset.i].why && !el.classList.contains('found'));
           if (tgt) { tgt.classList.remove('glow'); void tgt.offsetWidth; tgt.classList.add('glow'); } };
       }
       function next() { idxM++; showId++; if (idxM >= order.length) { tm.stop(); return after(1.1, () => finish(true)); } after(1.3, () => { if (!done) show(); }); }
@@ -395,27 +438,34 @@ export function runRound(idx, o) {
   /* ---------- 3라운드: 승인 요청 폭탄 ---------- */
   function playMfa() {
     return new Promise(res => {
-      B.innerHTML = `<div class="mfa2"><div class="lap2"><div class="lid"><div class="scr"><span class="logo">LOOPLAB 로그인</span><small>홍 팀장 노트북 · 한국 서울 지점</small><div class="num idle" id="mgNum">—</div><div class="st" id="mgSt">지금은 로그인하지 않았어요.<br>지금 오는 요청은 내 것이 아니에요.</div><div class="lbar" id="mgLb"><i></i></div></div></div><div class="base"></div>
-        <div class="rule">노트북 번호와 같고 · 한국 서울 지점에서 온 요청만 승인</div></div>
-        <div class="ph2"><div class="wall"></div><div class="notch"></div><div class="clock">03:12</div><div class="stack" id="mgPh"></div></div></div>`;
+      const BR = { '한국 서울 지점': [97, 19], '미국 실리콘밸리 지점': [15, 20], '싱가포르 지점': [87, 36] };
+      const MAP = `<svg class="wmap" viewBox="0 0 120 60"><path class="land" d="M6 14Q20 5 38 10Q42 16 33 22Q28 29 21 30Q14 26 10 21Z"/><path class="land" d="M28 32Q35 32 35 40Q33 50 28 55Q25 46 26 38Z"/><path class="land" d="M53 12Q70 5 92 7Q109 9 113 17Q107 26 99 28Q93 34 85 31Q77 28 70 26Q60 24 55 20Z"/><path class="land" d="M55 28Q66 26 68 34Q66 45 60 51Q56 42 54 34Z"/><path class="land" d="M95 43Q106 40 109 46Q103 53 96 49Z"/>`
+        + Object.values(BR).map(([x, y]) => `<circle class="br" cx="${x}" cy="${y}" r="1.8"/>`).join('') + `<g id="mgPin" style="display:none"><circle class="ring" r="4"/><path class="pin" d="M0 0c-3-4-4.5-6-4.5-8a4.5 4.5 0 0 1 9 0c0 2-1.5 4-4.5 8z"/><circle r="1.6" cy="-8" fill="#fff"/></g></svg>`;
+      B.innerHTML = `<div class="mfa2"><div class="lap2"><div class="lid"><div class="scr idle"><span class="logo">LOOPLAB 로그인 · 홍 팀장 노트북</span>
+        <div class="lgrid"><div><em>확인 번호</em><div class="num idle" id="mgNum">—</div></div><div><em>로그인 위치</em>${MAP}<span class="pl" id="mgPl">로그인 안 함</span></div></div>
+        <div class="st" id="mgSt">지금은 로그인하지 않았어요. 지금 오는 요청은 내 것이 아니에요.</div><div class="lbar" id="mgLb"><i></i></div></div></div><div class="base"></div>
+        <div class="rule">노트북의 번호와 위치가 둘 다 같은 요청만 승인</div></div>
+        <div class="ph2"><div class="wall"></div><div class="notch"></div><div class="clock">0${1 + Math.floor(Math.random() * 6)}:${String(Math.floor(Math.random() * 60)).padStart(2, "0")}</div><div class="stack" id="mgPh"></div></div></div>`;
       const ph = $('mgPh'), dur = R.time + extraT + T0, fast = flags.approve ? 0.8 : 1;
-      let curNum = null, done = false, okReal = 0, wrong = 0;
+      let curNum = null, curPlace = null, done = false, okReal = 0, wrong = 0;
       const tm = timer(dur, () => finish());
-      const FAR = ['러시아 모스크바', '브라질 상파울루', '미국 오하이오', '베트남 하노이'], NEAR = ['한국 서울 지점', '미국 실리콘밸리 지점'];
+      const FAR = ['러시아 모스크바', '브라질 상파울루', '미국 오하이오', '베트남 하노이', '나이지리아 라고스'], NEAR = Object.keys(BR);
       const rnd2 = () => String(10 + Math.floor(Math.random() * 90));
       cnt('✅ 진짜 로그인 0 / 3');
       function spawn(real, onRes) {
         if (done || !ph.isConnected) return;
         let num, place, kind = 'num';
-        if (real) { num = curNum; place = '한국 서울 지점'; }
+        if (real) { num = curNum; place = curPlace; }
         else { const r = Math.random();
-          if (r < 0.35) { num = curNum && Math.random() < 0.35 ? curNum : rnd2(); place = pick(FAR); }
-          else if (r < 0.72) { do num = rnd2(); while (num === curNum); place = pick(NEAR); }
+          if (r < 0.3) { num = curNum && Math.random() < 0.4 ? curNum : rnd2(); place = pick(FAR); }
+          else if (r < 0.52 && curNum) { num = curNum; place = pick(NEAR.filter(p => p !== curPlace)); } /* 번호는 같은데 다른 지점 */
+          else if (r < 0.8) { do num = rnd2(); while (num === curNum); place = curPlace && Math.random() < 0.6 ? curPlace : pick(NEAR); }
           else { kind = 'none'; place = pick([...NEAR, ...FAR]); } }
+        const why = kind === 'none' ? '번호가 없는 요청이었어요' : !curNum ? '지금은 로그인 중이 아니었어요' : num !== curNum ? '번호가 달랐어요' : '위치가 달랐어요';
         const el = document.createElement('div'); el.className = 'nt' + (otpBoost ? ' otp' : '');
         el.innerHTML = `<div class="h"><i>🔐</i>루프랩 · 지금</div><div class="b">${kind === 'none' ? '로그인을 승인할까요? <u>번호 없음</u>' : `번호 <u>${num}</u> · ${place}`}</div>
           <div class="bt"><button type="button" class="no">거절</button><button type="button" class="yes">승인</button></div><i class="life"></i>`;
-        if (otpBoost && kind === 'num' && num === curNum && place === '한국 서울 지점') el.querySelector('u').classList.add('hit');
+        if (otpBoost && kind === 'num' && num === curNum && place === curPlace) el.querySelector('u').classList.add('hit');
         if (real) el.dataset.real = '1'; ph.prepend(el);
         /* 화면에 다 들어가지 않으면 오래된 가짜부터 치워요 (진짜 로그인 요청은 답할 때까지 남겨요) */
         while (ph.children.length > 1 && ph.scrollHeight > ph.clientHeight + 1) { const old = [...ph.children].reverse().find(c => c !== el && !c.dataset.real); if (!old) break; old.remove(); }
@@ -425,31 +475,47 @@ export function runRound(idx, o) {
           if (k <= 0) { handled = true; if (real) { tip('진짜 로그인을 놓쳤어요', 'bad'); onRes(false); } el.classList.add('out'); setTimeout(() => el.remove(), 300); return; } requestAnimationFrame(an); })();
         const close = () => setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 300);
         el.querySelector('.yes').onclick = () => { if (handled || done) return; handled = true; delete el.dataset.real;
-          if (real) { okReal++; el.classList.add('okk'); sound.play('done'); cnt(`✅ 진짜 로그인 ${okReal} / 3`); onRes(true); if (okReal >= 3) after(0.9, () => finish()); } else { wrong++; el.classList.add('bad'); hurt('공격자 요청을 승인했어요!'); if (lives <= 0) finish(); } close(); };
+          if (real) { okReal++; el.classList.add('okk'); sound.play('done'); cnt(`✅ 진짜 로그인 ${okReal} / 3`); onRes(true); if (okReal >= 3) after(0.9, () => finish()); } else { wrong++; el.classList.add('bad'); hurt('공격자 요청이었어요 · ' + why); if (lives <= 0) finish(); } close(); };
         el.querySelector('.no').onclick = () => { if (handled || done) return; handled = true; delete el.dataset.real;
-          if (real) { tip('내 로그인이었어요. 번호가 같았어요', 'bad'); sound.play('page'); onRes(false); } else { sound.play('click'); el.classList.add('okk'); } close(); };
+          if (real) { tip('내 로그인이었어요. 번호와 위치가 같았어요', 'bad'); sound.play('page'); onRes(false); } else { sound.play('click'); el.classList.add('okk'); } close(); };
       }
       after(1.2, function loopFake() { if (done) return; spawn(false); const k = 1 - Math.max(0, tm.left) / dur; after(Math.max(1.35, (2.4 - k * 0.9) * fast), loopFake); });
-      const scr = B.querySelector('.lap2 .scr'), setLap = (st, num, txt) => { scr.className = 'scr ' + st; $('mgNum').textContent = num; $('mgNum').classList.toggle('idle', st === 'idle'); $('mgSt').innerHTML = txt; };
-      const IDLE = () => setLap('idle', '—', '지금은 로그인하지 않았어요.<br>지금 오는 요청은 내 것이 아니에요.');
-      [0.14, 0.46, 0.76].forEach(f => after(f * dur, () => { if (done) return; curNum = rnd2();
-        setLap('wait', curNum, '로그인 중… 휴대폰에서 <b>이 번호</b>를 승인하세요'); sound.play('notify');
-        after(0.6, () => spawn(true, ok => { curNum = null;
+      const scr = B.querySelector('.lap2 .scr'), pin = $('mgPin'), setLap = (st, num, txt, place) => { scr.className = 'scr ' + st; $('mgNum').textContent = num; $('mgNum').classList.toggle('idle', st === 'idle'); $('mgSt').innerHTML = txt;
+        if (place !== undefined) { $('mgPl').textContent = place || '로그인 안 함'; if (place) { const [x, y] = BR[place]; pin.setAttribute('transform', `translate(${x} ${y})`); pin.style.display = ''; } else pin.style.display = 'none'; } };
+      const IDLE = () => setLap('idle', '—', '지금은 로그인하지 않았어요. 지금 오는 요청은 내 것이 아니에요.', null);
+      /* 세 번 중 적어도 한 번은 해외 지점에서 로그인해요 */
+      const plan = shuffle(['한국 서울 지점', pick(['미국 실리콘밸리 지점', '싱가포르 지점']), pick(NEAR)]);
+      [0.14, 0.46, 0.76].forEach((f, j) => after(f * dur, () => { if (done) return; curNum = rnd2(); curPlace = plan[j];
+        setLap('wait', curNum, '로그인 중… 휴대폰에서 <b>번호와 위치가 같은</b> 요청을 승인하세요', curPlace); sound.play('notify');
+        after(0.6, () => spawn(true, ok => { curNum = null; curPlace = null;
           setLap(ok ? 'okk' : 'bad', ok ? '✓' : '✗', ok ? '로그인 성공! 내 요청을 잘 골랐어요.' : '로그인 실패. 내 요청을 놓쳤어요.');
           after(1.6, () => { if (!done && !curNum) IDLE(); }); })); }));
       function finish() { if (done) return; done = true; tm.stop(); res({ ok: lives > 0 && okReal >= 2, stat: `진짜 로그인 승인 ${okReal}/3 · 잘못 승인 ${wrong}` }); }
     });
   }
 
+  /* 게임 판을 깔아 두고 3·2·1 (그동안 시간은 멈춰요) */
+  function countdown() {
+    return new Promise(res => {
+      const ov = document.createElement('div'); ov.className = 'mgCd'; root.appendChild(ov);
+      const steps = ['3', '2', '1', '시작!']; let i = 0, acc = 0, last = performance.now();
+      const show = () => { ov.innerHTML = `<span class="${i === 3 ? 'go' : ''}">${steps[i]}</span>`; sound.play(i === 3 ? 'go' : 'tick'); if (navigator.vibrate) navigator.vibrate(i === 3 ? [30, 30, 60] : 15); };
+      show();
+      (function f(now) { if (!root.isConnected) return; const dt = (now - last) / 1000; last = now; if (!isPaused()) acc += dt;
+        if (acc >= (i === 3 ? 0.55 : 0.75)) { acc = 0; i++; if (i > 3) { ov.remove(); const t = root.querySelector('.mgTip'); if (t) { t.classList.add('on'); clearTimeout(tip.t); tip.t = setTimeout(() => t.classList.remove('on'), 1700); } return res(); } show(); }
+        requestAnimationFrame(f); })(last);
+    });
+  }
+  const start = async () => { hold = true; const pr = PLAY[idx](); await countdown(); hold = false; return pr; };
   const PLAY = [playPostit, playMail, playMfa];
   return (async () => {
     await prep();
     B.innerHTML = '';
-    let r = await PLAY[idx](), retried = false;
-    if (!r.ok && bak > 0) { bak--; retried = true; sound.play('notify'); await wait(900); lives = Math.max(lives, 3 + (diff === 'easy' ? 1 : 0)); lost = 0; drawLives(); cnt(''); B.innerHTML = ''; tip('분리 백업으로 처음부터 다시!', 'good'); r = await PLAY[idx](); }
+    let r = await start(), retried = false;
+    if (!r.ok && bak > 0) { bak--; retried = true; sound.play('notify'); await wait(900); lives = Math.max(lives, 3 + (diff === 'easy' ? 1 : 0)); lost = 0; drawLives(); cnt(''); B.innerHTML = ''; tip('분리 백업으로 처음부터 다시!', 'good'); await wait(900); r = await start(); }
     hideHud(true); cnt(''); $('mgHint').style.display = 'none';
     const ok = r.ok, G = ok ? '#5ef2b0' : '#ff8a7a';
-    sound.play(ok ? 'done' : 'page');
+    sound.play(ok ? 'win' : 'lose'); if (navigator.vibrate) navigator.vibrate(ok ? [30, 40, 30, 40, 80] : [120, 80, 200]);
     await new Promise(res => {
       B.innerHTML = `<div class="mgCard mgRes"><div class="mgArt">${R.ill}<small>ROUND ${idx + 1} / 3 · 결과</small>
           <div class="row" style="margin-top:4px"><div class="badge" style="--g:${G}">${ok ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</div><h2>${ok ? '성공!' : lives <= 0 ? '기회를 다 썼어요' : '시간 초과'}</h2></div>
