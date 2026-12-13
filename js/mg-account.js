@@ -327,7 +327,7 @@ export function runRound(idx, o) {
         <div class="o lift phone2" data-k="phone">${TAG}</div></div></div>`;
       const desk = B.querySelector('.desk2');
       /* 보이는 자리 / 들춰야 보이는 자리 [자리, left%, top%, 회전, 압정] */
-      const OPEN = [['cork', 4, 8, -5, 1], ['cork', 14, 15, 6, 1], ['mon', 34, 5, -8], ['mon', 57, 28, 7], ['desk', 68, 37, -4], ['desk', 20, 44, 5]];
+      const OPEN = [['cork', 3.5, 6, -5, 1], ['cork', 14.5, 8, 6, 1], ['cork', 8.5, 17, -3, 1], ['mon', 34.5, 5, -8], ['mon', 57.5, 5, 6], ['mon', 46, 26, -4]];
       const HID = [['kbd', 46, 61, 4], ['pad', 72.5, 62, -6], ['books', 86, 12, 5], ['cal', 72, 10, -3], ['note', 6, 56, 6], ['phone', 87, 60, -5]];
       const PW = shuffle(['PW: Loop!2026', '비번 kim0315', 'admin / 1234', 'VPN shin#0907', '인트라넷 qwer!', '메일 sky77!!', '와이파이 loop5G', '서버 root99', '결재 PW 0000', 'ID shin / Pw 1q2w', '공유폴더 loop@@', 'NAS 비번 7788', '메신저 pw: haru2!', '프린터 admin1', '그룹웨어 Zx!23', '백업 pass99']);
       const DEC = shuffle(['점심 김밥', '3시 회의', '택배 수령', '우유 사기', '보고서 금요일까지', '화이팅 ☺', '회의실 B', '케이크 주문', '내선 2041', '화분 물 주기', '명함 신청', '월요일 주간회의', '토너 교체', '복사지 2박스', '생일 축하해요!', '오늘도 수고 ☺']);
@@ -335,8 +335,8 @@ export function runRound(idx, o) {
       const hidSpots = shuffle(HID), openSpots = shuffle(OPEN), notes = [];
       /* 비밀번호 메모 3개는 물건 밑에, 나머지는 보이는 곳에 · 다른 메모 2개도 물건 밑에 섞어요 */
       const hp = 2 + (Math.random() < 0.5 ? 1 : 0), hd = 2 + (Math.random() < 0.5 ? 1 : 0);
-      const jit = sp => { const [k, x, y, r, pin] = sp, j = ['cork', 'mon', 'desk'].includes(k) ? 2.5 : 1.2;
-        return [k, Math.max(1, Math.min(90, x + (Math.random() * 2 - 1) * j)), Math.max(2, Math.min(70, y + (Math.random() * 2 - 1) * j)), r + Math.round((Math.random() * 2 - 1) * 5), pin]; };
+      const jit = sp => { const [k, x, y, r, pin] = sp, j = k === 'cork' ? 1.5 : k === 'mon' ? 2 : 1.2;
+        return [k, Math.max(1, Math.min(90, x + (Math.random() * 2 - 1) * j)), Math.max(2, Math.min(k === 'desk' ? 80 : 70, y + (Math.random() * 2 - 1) * j)), r + Math.round((Math.random() * 2 - 1) * 5), pin]; };
       PW.slice(0, nPw).forEach((t, i) => notes.push({ t: flags.share && i === 0 ? '팀장님 계정 Hong!77' : t, pw: true, spot: jit(i < hp ? hidSpots.pop() : openSpots.pop()) }));
       DEC.slice(0, 4).forEach((t, i) => notes.push({ t, pw: false, spot: jit(i < hd ? hidSpots.pop() : openSpots.pop()) }));
       const colors = ['y', 'p', 'm', 'b'];
