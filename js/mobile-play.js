@@ -684,20 +684,22 @@ function shell(W,D,col,o={}){floorRect(-W-.2,W+.2,-D-.2,D+.2,o.floor);
  /* 앞 오른쪽: 휴게실 */
  /* 가로로 넓힌 휴게실: 왼쪽 위 커피 · 가운데 아래 소파 · 오른쪽 침상 */
  inlay(1.4,W-0.3,2.4,D-0.3,0x3b3024);
- wall(1.2,2.2,3.4,2.2,0.95,{color:BC.wall,strips:[2.3]});wall(4.8,2.2,W,2.2,0.95,{color:BC.wall,strips:[6.4]});wall(1.2,2.2,1.2,3.3,0.95,{color:BC.wall});
- const bunk=(x,z)=>{box(2.0,0.08,0.95,0x5a5f6b,x,0.4,z,{solid:true});box(1.9,0.14,0.85,0xd9d2c4,x,0.48,z,{round:0.05});
-   box(2.0,0.08,0.95,0x5a5f6b,x,1.45,z);box(1.9,0.14,0.85,0xd9d2c4,x,1.53,z,{round:0.05});
-   [[-0.97,-0.44],[0.97,-0.44],[-0.97,0.44],[0.97,0.44]].forEach(([dx,dz])=>box(0.06,1.75,0.06,0x3a3f4b,x+dx,0,z+dz));box(0.45,0.12,0.35,0xf2efe8,x+0.65,0.62,z,{round:0.05});};
- bunk(7.0,3.4);
- box(2.0,0.42,0.8,0x6a4a8a,3.9,0,4.15,{solid:true,round:0.08,r:0.55});box(2.0,0.5,0.25,0x6a4a8a,3.9,0.42,4.45,{round:0.1,r:0.55});
- box(1.1,0.9,0.6,0xd9d2c4,2.2,0,2.75,{solid:true,round:0.02});box(0.3,0.38,0.28,0x23262f,2.0,0.9,2.75,{round:0.03});cyl(0.05,0.045,0.12,0xf4efe6,2.45,0.9,2.8);
+ wall(4.8,2.2,W,2.2,0.95,{color:BC.wall,strips:[6.4]});
+ /* 쉴 수 있는 물건: 물건 바깥 테두리가 은은한 노란빛 (그날 쓰면 흐려져요) */
+ const OUT={};const outline=(id,ms)=>{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(0xffd23f).multiplyScalar(1.6),side:THREE.BackSide,transparent:true,depthWrite:false});OUT[id]=m;
+   for(const o of ms){o.geometry.computeBoundingBox();const sz=new THREE.Vector3();o.geometry.boundingBox.getSize(sz);const t=0.035;
+     const h=new THREE.Mesh(o.geometry,m);h.position.copy(o.position);h.rotation.copy(o.rotation);h.scale.set((sz.x+2*t)/sz.x,(sz.y+2*t)/sz.y,(sz.z+2*t)/sz.z);h.renderOrder=1;o.parent.add(h);}};
+ {const ms=[],B=(...a)=>{const m=box(...a);ms.push(m);return m;},x=7.0,z=3.4;
+  B(2.0,0.08,0.95,0x5a5f6b,x,0.4,z,{solid:true});B(1.9,0.14,0.85,0xd9d2c4,x,0.48,z,{round:0.05});
+  B(2.0,0.08,0.95,0x5a5f6b,x,1.45,z);B(1.9,0.14,0.85,0xd9d2c4,x,1.53,z,{round:0.05});
+  [[-0.97,-0.44],[0.97,-0.44],[-0.97,0.44],[0.97,0.44]].forEach(([dx,dz])=>B(0.06,1.75,0.06,0x3a3f4b,x+dx,0,z+dz));B(0.45,0.12,0.35,0xf2efe8,x+0.65,0.62,z,{round:0.05});
+  outline('bunk',ms);}
+ outline('sofa',[box(2.0,0.42,0.8,0x6a4a8a,3.9,0,4.15,{solid:true,round:0.08,r:0.55}),box(2.0,0.5,0.25,0x6a4a8a,3.9,0.42,4.45,{round:0.1,r:0.55})]);
+ /* 커피 테이블: 벙커 오른쪽 벽 가운데 */
+ outline('coffee',[box(0.6,0.9,1.2,0xd9d2c4,7.5,0,0.2,{solid:true,round:0.02}),box(0.3,0.38,0.28,0x23262f,7.6,0.9,0.0,{round:0.03}),cyl(0.05,0.045,0.12,0xf4efe6,7.5,0.9,0.5)]);
+ {const p=new THREE.PointLight(0xffd9a0,4,4,1.6);p.position.set(7.0,1.9,0.2);world.add(p);}
  signSprite('휴게실','교대로 쉬어요','#e7a868',4.4,2.15,2.5,0.75);
- /* 쉴 수 있는 곳: 노란 테두리 (그날 쓰면 흐려져요) */
- {const spots=[['coffee',1.5,2.95,2.42,3.3],['sofa',2.75,5.05,3.6,4.68],['bunk',5.85,7.98,2.8,4.0]];
-  spots.forEach(([id,x0,x1,z0,z1])=>{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(0xffd23f).multiplyScalar(2.6),transparent:true,depthWrite:false});
-    const e=(w,d,x,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,0.03,d),m);b.position.set(x,0.03,z);world.add(b);};
-    e(x1-x0,0.05,(x0+x1)/2,z0);e(x1-x0,0.05,(x0+x1)/2,z1);e(0.05,z1-z0,x0,(z0+z1)/2);e(0.05,z1-z0,x1,(z0+z1)/2);
-    r.tick.push((dt,t)=>{const used=typeof RESTED!=='undefined'&&RESTED[id];m.opacity=used?0.18:0.5+0.45*Math.pow(0.5+0.5*Math.sin(t*2.8),2);});});}
+ r.tick.push((dt,t)=>{const k=0.35+0.3*Math.pow(0.5+0.5*Math.sin(t*2.4),2);for(const id in OUT)OUT[id].opacity=RESTED[id]?0.06:k;});
  [-6.0,-2.0,2.0,6.0].forEach(x=>pool(x,D-0.25,0.7,0xffb04d,0.35));
  stripe(-2.5,2.5,2.2);
  siren(-2.6,2.73,-D-0.05);siren(2.6,2.73,-D-0.05);
@@ -971,7 +973,7 @@ void main(){float A=-dot(vP,vP);if(A<-4.)discard;float al=exp(A)*vK.a;if(al<.02)
     for(const k in at)at[k].needsUpdate=true;};
   return mesh;}
 const CAT_POSE={sit:{file:'models/patch_sit.wasm',h:0.5},loaf:{file:'models/patch_loaf.wasm',h:0.34}};
-const CAT_SPOTS=[[-3.4,3.6],[-1.3,3.9],[-4.6,-0.9],[5.8,-0.7],[2.7,-1.7],[-2.6,-1.6],[0.2,3.5]];
+const CAT_SPOTS=[[-3.4,3.6],[-1.3,3.9],[-4.6,-0.9],[5.3,-1.2],[2.7,-1.7],[-2.6,-1.6],[0.2,3.5]];
 function placeCat(){if(NPCS.patch){NPCS.patch.root.parent&&NPCS.patch.root.parent.remove(NPCS.patch.root);delete NPCS.patch;}const far=CAT_SPOTS.filter(([x,z])=>Object.values(chars).every(c=>!c||!c.root||c.room!=='bunker'||Math.hypot(c.root.position.x-x,c.root.position.z-z)>1.6)),sp=(far.length?far:CAT_SPOTS)[Math.floor(Math.random()*(far.length||CAT_SPOTS.length))],pose=Math.random()<0.5?'sit':'loaf';
   const root=new THREE.Group();root.position.set(sp[0],0,sp[1]);root.rotation.y=Math.atan2(-sp[0],-sp[1])+(Math.random()-0.5)*1.2;ROOMS.bunker.g.add(root);
   const h=CAT_POSE[pose].h,tag=tagSprite('패치',COL.patch);tag.scale.set(0.92,0.23,1);tag.position.y=h+0.24;root.add(tag);
@@ -1070,7 +1072,7 @@ function checkAuto(t){if(phase!=='day'||!started||talking||fading)return;
 /* ---- 휴게실에서 쉬기 (하루에 자리마다 한 번) ---- */
 const REST=[{id:'bunk',x:5.5,z:3.4,label:'눕기',fx:{E:12},ok:['침상에 누워 잠깐 눈을 붙였어요.','이층 침대 아래 칸에서 20분 쪽잠을 잤어요.']},
   {id:'sofa',x:3.9,z:3.3,label:'쉬기',fx:{E:6},ok:['소파에 기대 숨을 골랐어요.','소파에 앉아 스트레칭을 했어요.']},
-  {id:'coffee',x:2.2,z:3.65,label:'커피',fx:{E:5},ok:['커피 머신에서 따뜻한 커피를 내려 마셨어요.','진한 커피 한 잔으로 정신을 깨웠어요.']}];
+  {id:'coffee',x:6.8,z:0.2,label:'커피',fx:{E:5},ok:['커피 머신에서 따뜻한 커피를 내려 마셨어요.','진한 커피 한 잔으로 정신을 깨웠어요.']}];
 let RESTED={},nearRest=null;
 function doRest(r){if(RESTED[r.id]){sound.play('page');return toast('오늘은 이미 여기서 쉬었어요');}
   if(ST.E>=100){sound.play('page');return toast('지금은 기운이 넘쳐요');}
