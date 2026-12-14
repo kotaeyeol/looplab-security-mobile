@@ -983,8 +983,10 @@ void main(){float A=-dot(vP,vP);if(A<-4.)discard;float al=exp(A)*vK.a;if(al<.02)
     for(const k in at)at[k].needsUpdate=true;};
   return mesh;}
 const CAT_POSE={sit:{file:'models/patch_sit.wasm',h:0.5},loaf:{file:'models/patch_loaf.wasm',h:0.34}};
-const CAT_SPOTS=[[-3.4,3.6],[-1.3,3.9],[-4.6,-0.9],[5.3,-1.2],[2.7,-1.7],[-2.6,-1.6],[0.2,3.5]];
-function placeCat(){if(NPCS.patch){NPCS.patch.root.parent&&NPCS.patch.root.parent.remove(NPCS.patch.root);delete NPCS.patch;}const far=CAT_SPOTS.filter(([x,z])=>Object.values(chars).every(c=>!c||!c.root||c.room!=='bunker'||Math.hypot(c.root.position.x-x,c.root.position.z-z)>1.6)),sp=(far.length?far:CAT_SPOTS)[Math.floor(Math.random()*(far.length||CAT_SPOTS.length))],pose=Math.random()<0.5?'sit':'loaf';
+const CAT_SPOTS=[[-3.4,3.6],[-1.3,3.9],[-5.6,3.4],[5.6,-1.0],[-2.6,-1.6],[0.2,3.5],[6.2,1.6]];
+function placeCat(){if(NPCS.patch){NPCS.patch.root.parent&&NPCS.patch.root.parent.remove(NPCS.patch.root);delete NPCS.patch;}const avoid=[...Object.values(chars),...Object.values(NPCS)].filter(c=>c&&c.root&&c.room==='bunker'&&c.root.visible).map(c=>[c.root.position.x,c.root.position.z]);
+  avoid.push([-4.3,-1.0]);if(D){for(const e of D.events)if(e.stay&&e.room==='bunker')avoid.push(e.stay);for(const r of (D.rigs||[]))if(r[1]==='bunker'&&!(r[3]&&r[3].hidden))avoid.push(r[2]);}
+  const far=CAT_SPOTS.filter(([x,z])=>avoid.every(([ax,az])=>Math.hypot(ax-x,az-z)>1.8)),sp=(far.length?far:CAT_SPOTS)[Math.floor(Math.random()*(far.length||CAT_SPOTS.length))],pose=Math.random()<0.5?'sit':'loaf';
   const root=new THREE.Group();root.position.set(sp[0],0,sp[1]);root.rotation.y=Math.atan2(-sp[0],-sp[1])+(Math.random()-0.5)*1.2;ROOMS.bunker.g.add(root);
   const h=CAT_POSE[pose].h,tag=tagSprite('패치',COL.patch);tag.scale.set(0.92,0.23,1);tag.position.y=h+0.24;root.add(tag);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:canvasTex(128,128,(g,w)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(6,4,10,.9)');r.addColorStop(.5,'rgba(6,4,10,.7)');r.addColorStop(.78,'rgba(6,4,10,.25)');r.addColorStop(1,'rgba(8,6,14,0)');g.fillStyle=r;g.fillRect(0,0,w,w);}),transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
@@ -1064,7 +1066,7 @@ async function runEvent(ev){if(ev.running)return;ev.running=true;const hero=ev.a
   if(ev.mg!=null){if(ev.mgLead){if(n)lookAtTalk(n);talkOpen(hero?partner.info.ck:ev.npc);await say(ev.mgLead);talkClose();}for(const k of [].concat(ev.mg))await playRound(k,ev.mgSet);}
   if(ev.npc==='facility'&&n)walkTo(n,[[-4.3,-1.0]]);
   if(ev.stay&&n&&n!==partner)walkTo(n,[ev.stay]);
-  const lv=ev.leave!==undefined?ev.leave:ev.npc==='hr'?[0,4.4]:null;if(lv&&n&&n!==partner)walkTo(n,[lv]).then(()=>{if(n.room===cur.id)n.root.visible=false;});
+  const lv=ev.leave!==undefined?ev.leave:ev.npc==='hr'?[0,4.4]:null;if(lv&&n&&n!==partner)walkTo(n,[lv]).then(()=>{n.root.visible=false;});
   setQuest();refreshMarks();started=true;lastEvEnd=performance.now()/1000;
   if(D.events.every(e=>e.done))setTimeout(endOfDay,900);}
 function setQuest(){let q;
@@ -1117,7 +1119,8 @@ function dayCard(n){return new Promise(res=>{const el=document.createElement('di
   el.innerHTML=`<b style="font:400 64px/1 Jua,sans-serif;color:#fff;letter-spacing:.04em;opacity:0;transform:translateY(10px);transition:opacity .6s .3s,transform .6s .3s">${n}일차</b>`;document.body.appendChild(el);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='1';el.firstChild.style.opacity='1';el.firstChild.style.transform='none';}));sound.play('door');
   setTimeout(()=>res(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),500);}),2000);});}
-function moveRigs(){if(!D)return;for(const ev of D.events){const r=NPCS[ev.npc];if(!r||r.room===ev.room||!ROOMS[ev.room]||r===NPCS.fix)continue;
+function moveRigs(){if(!D)return;for(const k of ['hr','courier']){const r=NPCS[k];if(r&&!D.events.some(e=>e.npc===k)&&!(D.rigs||[]).some(x=>x[0]===k))r.root.visible=false;}
+  for(const ev of D.events){const r=NPCS[ev.npc];if(!r||r.room===ev.room||!ROOMS[ev.room]||r===NPCS.fix)continue;
   ROOMS[ev.room].g.add(r.root);r.room=ev.room;r.path=[];const f=ev.auto&&ev.auto.from;if(f){r.root.visible=false;r.root.position.set(f[0],0,f[1]);}}}
 function loadDayRigs(){for(const [k,room,pos,o] of (D.rigs||[])){if(NPCS[k]&&!rigP[k])rigP[k]=Promise.resolve(NPCS[k]);if(!rigP[k])rigP[k]=loadRig(k,room,pos,o||{}).catch(()=>null).then(rigDone(k));
   else rigP[k].then(r=>{if(!r)return;if(r.room!==room){ROOMS[room].g.add(r.root);r.room=room;}r.path=[];r.root.position.set(pos[0],0,pos[1]);r.root.visible=!(o&&o.hidden);});}}

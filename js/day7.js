@@ -19,7 +19,7 @@ export const DAY7 = {
   title: '7일차 · 마지막 방어',
   start: 'bunker',
   final: true,
-  rigs: [['intern', 'bunker', [-1.1, -0.75]], ['facility', 'bunker', [1.1, -0.75]], ['analyst', 'bunker', [2.15, 0.35]], ['hr', 'bunker', [2.15, 1.55]]],
+  rigs: [['intern', 'bunker', [-1.1, -0.75]], ['facility', 'bunker', [1.1, -0.75]], ['analyst', 'bunker', [2.3, 0.4]], ['hr', 'bunker', [-1.3, 2.6]]],
   arrive: (FL) => {
     const got = CLUES.filter(([f]) => FL[f]).map(c => c[1]), n = got.length;
     return [
