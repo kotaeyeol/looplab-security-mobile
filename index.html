@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#120f26">
+<script>
+/* 카카오톡 안에서 열리면 휴대폰 기본 브라우저(사파리·크롬)로 넘겨요. 안 넘어가면 직접 여는 방법을 안내해요. */
+(function(){var ua=navigator.userAgent||'';if(!/KAKAOTALK/i.test(ua))return;
+  var url=location.href,ios=/iPhone|iPad|iPod/i.test(ua),and=/Android/i.test(ua);
+  function go(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);}
+  function chrome(){location.href='intent://'+url.replace(/^https?:\/\//i,'')+'#Intent;scheme=https;package=com.android.chrome;end';}
+  go();if(and)setTimeout(function(){if(!document.hidden)chrome();},1200);
+  function card(){if(document.getElementById('kkOut'))return;var d=document.createElement('div');d.id='kkOut';
+    d.innerHTML='<div class="kk"><b>브라우저에서 열어 주세요</b><p>카카오톡 안에서는 전체 화면과 홈 화면 추가가 잘&nbsp;안&nbsp;돼요.'+(ios?'<br>사파리에서 열린 뒤 <u>공유 → 홈 화면에 추가</u>를 누르면 앱처럼 쓸 수 있어요.':'')+'</p>'
+      +'<p class="how">자동으로 안 넘어가면<br>'+(ios?'오른쪽 아래 <u>공유 버튼</u> → <u>Safari로 열기</u>':'오른쪽 아래 <u>⋮</u> → <u>다른 브라우저로 열기</u>')+'</p>'
+      +'<button type="button" id="kkGo">'+(ios?'Safari로 열기':'브라우저로 열기')+'</button><button type="button" id="kkStay">그냥 여기서 할게요</button></div>';
+    var st=document.createElement('style');st.textContent='#kkOut{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:rgba(10,8,24,.92);font-family:"Noto Sans KR",sans-serif}#kkOut .kk{width:min(420px,100%);padding:22px 20px 16px;border-radius:20px;background:#1d1a33;border:1px solid #3d3766;color:#e8e4f5;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}#kkOut b{display:block;font:400 22px Jua,sans-serif;color:#fff;margin-bottom:8px}#kkOut p{margin:0 0 10px;font-size:13.5px;line-height:1.6;word-break:keep-all}#kkOut p.how{padding:10px;border-radius:12px;background:#2a2744;color:#c9c4e4}#kkOut u{text-decoration:none;color:#ffd66e;font-weight:700}#kkOut button{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;font:700 15px "Noto Sans KR",sans-serif}#kkGo{background:#7b5cff;color:#fff}#kkStay{background:transparent;color:#9a96b8}';
+    document.head.appendChild(st);document.body.appendChild(d);
+    document.getElementById('kkGo').onclick=function(){go();if(and)setTimeout(chrome,800);};
+    document.getElementById('kkStay').onclick=function(){d.remove();};}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(card,600);});else setTimeout(card,600);
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
