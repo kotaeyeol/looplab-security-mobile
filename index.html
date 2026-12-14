@@ -459,6 +459,7 @@ window.goPlay=goPlay;
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600);};
 document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(12);
   if(b.id==='bNew'){goFull();if(window.playIntro)window.playIntro();else goPlay();return;}
+  if(b.id==='bCont'){goFull();location.href='play.html?cont=1';return;}
   if(b.id==='bEnd'||b.id==='bSet')return;
   toast(b.textContent.trim().split(/\s+/)[0]+' — 곧 연결할게요');}));
 </script>
@@ -466,6 +467,8 @@ document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()
 import { sound, bgm, face, CAST, store, mountSettings } from './js/common.js';
 import { ENDINGS } from './js/endings.js';
 const $=id=>document.getElementById(id);
+/* 이어하기: 저장된 날이 있으면 켜요 */
+{const sv=store.load(),b=$('bCont');if(sv&&sv.mobile&&sv.day>=2){b.disabled=false;b.innerHTML=b.querySelector('i').outerHTML+`<span>이어하기<small>${sv.day}일차 아침부터</small></span>`;}}
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 /* ---- 설정 · 엔딩 도감 ---- */
 const P=$('panel'),pOpen=(t,sub)=>{$('pTitle').textContent=t;$('pSub').textContent=sub||'';$('pBody').scrollTop=0;P.classList.add('on');sound.play('page');};
@@ -484,7 +487,7 @@ function openSettings(){const b=$('pBody');b.innerHTML='<div class="sgrid"><div 
   if(rows[1])mk(rows[1],()=>bgm.on,v=>{bgm.set(v);if(v)bgm.mode('menu');sound.play('click');});
   $('wipe').onclick=()=>{$('wipeAsk').classList.add('on');sound.play('page');};
   $('waNo').onclick=()=>{$('wipeAsk').classList.remove('on');sound.play('click');};
-  $('waYes').onclick=()=>{try{localStorage.removeItem('looplab.mobile.endings.v1');localStorage.removeItem('looplab.mobile.introSeen');}catch(e){}
+  $('waYes').onclick=()=>{try{localStorage.removeItem('looplab.mobile.endings.v1');localStorage.removeItem('looplab.mobile.save.v1');localStorage.removeItem('looplab.mobile.introSeen');}catch(e){}
     $('wipeAsk').classList.remove('on');$('wipe').textContent='기록을 지웠어요';$('wipe').disabled=true;sound.play('done');};
   pOpen('설정','소리 · 난이도');}
 function openEndings(){const seen=new Set(store.endings()),n=ENDINGS.filter(e=>seen.has(e.id)).length;

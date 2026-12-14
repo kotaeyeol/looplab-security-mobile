@@ -873,15 +873,6 @@ function syncPauseBtns(){const st=store.settings(),v=Math.round((st.vol??0.8)*10
   [['pSnd',sound.on],['pMus',bgm.on]].forEach(([id,on])=>{const b=$(id);b.innerHTML=on?SPK_ON:SPK_OFF;b.classList.toggle('off',!on);b.closest('.vrow').classList.toggle('muted',!on);b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');});}
 $('bPause').onclick=()=>setPause(true);
 $('pResume').onclick=()=>setPause(false);
-/* 운영자용 (나중에 지울 것): 60초 건너뛰기 · 다음 날로 · 미니게임 다시 하기 */
-document.querySelectorAll('[data-opmg]').forEach(b=>b.onclick=async()=>{setPause(false);const was=started;started=false;const v=b.dataset.opmg;
-  await runRound(+v.replace('r',''),{set:v[0]==='r'?'ransom':undefined,bag:BAG.filter(id=>GEAR[id].kind==='gear'),flags:FL,diff:store.settings().diff||'normal',isPaused:()=>paused,onPause:()=>setPause(true),sound,GEAR,gearIcon});
-  $('bBag').querySelector('.n').textContent=BAG.length;started=was;});
-$('opSkip').onclick=()=>{if(phase!=='prep'){toast('60초 준비 때만 쓸 수 있어요');return;}setPause(false);$('ready').classList.add('off');if(!running){started=true;startTimer();}left=0.1;};
-$('opNext').onclick=()=>{const n=(phase==='prep'?0:DAYN)+1;if(!DAYS[n]){toast(n+'일차는 아직 없어요');return;}setPause(false);
-  if(phase==='prep'){$('ready').classList.add('off');left=0.1;if(!running){started=true;startTimer();}return;}
-  document.querySelectorAll('#mg').forEach(e=>e.remove());['result','report'].forEach(id=>$(id).classList.remove('on'));talkClose();tk.next=null;$('choices').classList.remove('on');
-  alarm=false;$('night').classList.remove('on');phase='end';startDay(n);};
 $('pSnd').onclick=()=>{sound.set(!sound.on);if(sound.on){lastMus=null;sound.play('click');}syncPauseBtns();};
 $('pMus').onclick=()=>{bgm.set(!bgm.on);lastMus=null;syncPauseBtns();};
 $('pVol').addEventListener('input',e=>{const v=+e.target.value/100;if(!sound.on&&v>0)sound.set(true);sound.setVol(v);syncPauseBtns();});
@@ -1124,7 +1115,9 @@ function moveRigs(){if(!D)return;for(const k of ['hr','courier']){const r=NPCS[k
   ROOMS[ev.room].g.add(r.root);r.room=ev.room;r.path=[];const f=ev.auto&&ev.auto.from;if(f){r.root.visible=false;r.root.position.set(f[0],0,f[1]);}}}
 function loadDayRigs(){for(const [k,room,pos,o] of (D.rigs||[])){if(NPCS[k]&&!rigP[k])rigP[k]=Promise.resolve(NPCS[k]);if(!rigP[k])rigP[k]=loadRig(k,room,pos,o||{}).catch(()=>null).then(rigDone(k));
   else rigP[k].then(r=>{if(!r)return;if(r.room!==room){ROOMS[room].g.add(r.root);r.room=room;}r.path=[];r.root.position.set(pos[0],0,pos[1]);r.root.visible=!(o&&o.hidden);});}}
-async function startDay(n){dayReset(n);
+/* 이어하기: 2일차부터 그날 아침 상태를 저장해요 (엔딩을 보면 지워요) */
+function saveCheckpoint(n){try{store.save({mobile:1,day:n,ST:{...ST},FL:{...FL},LOG:LOG.slice(),BAG:BAG.slice(),USED:{...USED},AI,MG:JSON.parse(JSON.stringify(MG)),who:player===chars.harin?'harin':'juho'});}catch(e){}}
+async function startDay(n){if(n>=2)saveCheckpoint(n);dayReset(n);
   if(n===1)return startDay1();
   preloadDay2();const closeCard=await dayCard(n);
   /* 2일차부터: 벙커 아침 → 픽스와 이야기 */
@@ -1197,7 +1190,7 @@ function pickEnding(){const S=ST.S,T=ST.T,E=ST.E,ctrl=['scold','ignore','fire'].
   if((FL.share||FL.allaccess)&&(FL.plug||BAG.includes('memo'))&&S<70)return 'E7';
   if(E<20)return 'E9';if(AI>=5)return 'E3';if(ctrl>=3&&T<55)return 'E8';
   if(S>=75&&T>=70&&E>=30)return 'E1';if(T>=65)return 'E2';return 'E4';}
-function showEnding(id){phase='end';started=false;const e=ENDINGS.find(x=>x.id===id)||ENDINGS[3];store.seeEnding(id);
+function showEnding(id){phase='end';started=false;store.clear();const e=ENDINGS.find(x=>x.id===id)||ENDINGS[3];store.seeEnding(id);
   const n=store.endings().length;sound.play(['E1','E2','E4'].includes(id)?'win':'lose');
   const bars=[['S','보안','#5aa8ff'],['T','신뢰','#ffcf6a'],['E','체력','#5ef2b0']].map(([k,nm,c])=>`<div style="--c:${c}">${nm}<u>${ST[k]}</u><em><i style="width:${ST[k]}%"></i></em></div>`).join('');
   card('report',`<div class="endv"><img src="${e.img}" alt=""><div><div class="vtop"><span class="vb" style="--v:#ffd66e">엔딩</span><span class="vc">${id==='E0'?D.n+'일차에서 멈췄어요':'7일 동안의 선택'} · 도감 ${n}/10</span></div>
@@ -1287,7 +1280,16 @@ placeAt(player,'lobby');partner.room='lobby';{const s=ROOMS.lobby.partner;partne
 partner.ring.visible=false;$('swapImg').src='assets/face/chaerin.webp';
 showRoom('lobby');refreshBadges();
 makeFix();placeCat();facilityP=loadFacility().catch(e=>{console.warn('facility',e);return null;});
-$('load').classList.add('off');$('ready').classList.remove('off');
+$('load').classList.add('off');
+const CONT=new URLSearchParams(location.search).has('cont')?store.load():null;
+if(CONT&&CONT.mobile&&DAYS[CONT.day]){
+  /* 저장한 날 아침부터 이어서 해요 */
+  Object.assign(ST,CONT.ST||{});Object.assign(FL,CONT.FL||{});LOG.push(...(CONT.LOG||[]));BAG.push(...(CONT.BAG||[]));Object.assign(USED,CONT.USED||{});AI=CONT.AI||0;
+  for(const k in (CONT.MG||{}))MG[k]=CONT.MG[k];
+  if(CONT.who==='harin'){player=chars.harin;partner=chars.juho;$('swapImg').src='assets/face/boan.webp';player.ring.visible=true;partner.ring.visible=false;}
+  reviewed=true;openStairs();for(const r of Object.values(ROOMS))r.gear.forEach(g=>{g.taken=true;g.g.visible=false;});left=0;tEl.textContent='0.0';
+  renderStats();refreshBadges();$('bBag').querySelector('.n').textContent=BAG.length;renderBag();wakeAudio();startDay(CONT.day);
+}else $('ready').classList.remove('off');
 /* 준비 완료 → 3·2·1 → 시작! → 60초 */
 $('readyGo').onclick=()=>{wakeAudio();sound.play('click');$('ready').classList.add('off');
   const el=$('count');const show=(t,go)=>{el.innerHTML='<span'+(go?' class="go"':'')+'>'+t+'</span>';};
