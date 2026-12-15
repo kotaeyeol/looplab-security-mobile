@@ -441,6 +441,15 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 #crEnd.on{opacity:1;animation:crb 2s ease-in-out infinite}
 @keyframes crb{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){#ovCredit,.cast em,.vname *,.finale .fimg img,.finale .end{transition:none!important;animation:none!important}}
+/* ---------- 하단 한 줄: 개인정보처리방침 · 저작권 ---------- */
+#legal{position:fixed;right:calc(var(--sar,0px) + 10px);bottom:calc(var(--sab,0px) + 5px);z-index:5;padding:2px 9px;border-radius:999px;background:rgba(10,8,24,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font:500 9.5px/1.4 var(--body);color:rgba(232,226,248,.66);white-space:nowrap;letter-spacing:.01em}
+#legal button{border:0;padding:4px 2px;margin:-4px 0;background:none;font:inherit;color:rgba(232,226,248,.72);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.pp{font:500 13px/1.7 var(--body);color:#e4def2}
+.pp h3{margin:14px 0 4px;font:700 13.5px var(--body);color:#fff}
+.pp h3:first-child{margin-top:4px}
+.pp p,.pp ul{margin:0}
+.pp ul{padding-left:18px}
+.pp .note{margin-top:14px;font-size:11.5px;color:#a9a1c2}
 </style>
 </head>
 <body>
@@ -462,6 +471,7 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
   </nav>
   <div class="foot">새로 시작을 누르면 이야기가 시작돼요</div>
 </main>
+<div id="legal"><button type="button" id="bPrivacy">개인정보처리방침</button> · © 2026 공학하는 기술쌤 · 무단 복제·재배포 금지</div>
 <button id="fsBtn" type="button" aria-label="전체 화면으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체 화면</button>
 <div id="panel" role="dialog" aria-modal="true"><div class="pcard"><header><h2 id="pTitle"></h2><small id="pSub"></small><button type="button" id="pX">닫기</button></header><div id="pBody"></div></div></div>
 <div id="ios" role="dialog" aria-labelledby="iosT"><div class="sheet">
@@ -644,6 +654,16 @@ $('bSet').addEventListener('click',openSettings);$('bEnd').addEventListener('cli
 function wake(){const a=sound.ctx();if(!a)return;if(a.state!=='running'){try{a.resume();}catch(e){}try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,{capture:true,passive:true}));
 window.menuMusic=()=>{wake();bgm.mode('menu');};
+/* ---- 개인정보처리방침 ---- */
+$('bPrivacy').onclick=()=>{$('pBody').innerHTML=`<div class="pp">
+<h3>1. 수집하는 개인정보</h3><p>이 게임은 회원가입이나 로그인이 없으며, 이름·연락처 등 개인을 알아볼 수 있는 정보를 수집하지 않습니다.</p>
+<h3>2. 기기에만 저장되는 정보</h3><p>게임을 이어 하기 위해 아래 정보를 이 브라우저 안에만 저장합니다. 제작자나 다른 곳으로 보내지 않습니다.</p>
+<ul><li>엔딩 도감, 이어하기 기록(날짜, 수치, 고른 선택, 가방)</li><li>소리·난이도 같은 설정, 인트로를 본 기록, 지난 판에 나온 대화 종류</li></ul>
+<p>설정의 '기록 지우기'로 엔딩 도감과 이어하기 기록을 지울 수 있고, 브라우저에서 이 사이트의 데이터를 지우면 모두 사라집니다.</p>
+<h3>3. 방문 분석·광고</h3><p>방문 통계, 광고, 추적용 쿠키를 쓰지 않습니다.</p>
+<h3>4. 외부 서비스</h3><p>게임은 GitHub Pages에서 제공되고, 글꼴은 Google Fonts, 3D 엔진(three.js)은 jsDelivr에서 불러옵니다. 이때 각 서비스가 접속 IP 주소 같은 기술 정보를 자체 방침에 따라 처리할 수 있습니다.</p>
+<h3>5. 저작권</h3><p>게임의 그림, 3D 모델, 글, 코드를 허락 없이 복제하거나 다시 배포할 수 없습니다. three.js와 웹 글꼴 등 오픈소스는 각자의 라이선스를 따릅니다.</p>
+<p class="note">게임 속 인물, 회사, 사건은 모두 가상입니다.<br>시행일 2026년 12월 15일</p></div>`;pOpen('개인정보처리방침','');};
 /* ---- 엔딩 크레딧: 엔딩을 하나라도 보면 열림. 엔딩 화면에서 넘어오면(?credits=1) 바로 상영 ---- */
 const CR={on:false,fast:false,raf:0,last:0,acc:0,done:false,vil:0,fin:false};
 const crView=$('crView'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
