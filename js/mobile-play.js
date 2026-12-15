@@ -1194,8 +1194,8 @@ function showEnding(id){phase='end';started=false;store.clear();const e=ENDINGS.
   const n=store.endings().length;sound.play(['E1','E2','E4'].includes(id)?'win':'lose');
   const bars=[['S','보안','#5aa8ff'],['T','신뢰','#ffcf6a'],['E','체력','#5ef2b0']].map(([k,nm,c])=>`<div style="--c:${c}">${nm}<u>${ST[k]}</u><em><i style="width:${ST[k]}%"></i></em></div>`).join('');
   card('report',`<div class="endv"><img src="${e.img}" alt=""><div><div class="vtop"><span class="vb" style="--v:#ffd66e">엔딩</span><span class="vc">${id==='E0'?D.n+'일차에서 멈췄어요':'7일 동안의 선택'} · 도감 ${n}/10</span></div>
-    <h3>${e.title}</h3><p class="etx">${e.text}</p><div class="sbars">${bars}</div>${AI?`<p class="next">AI에 맡긴 결정 ${AI}번</p>`:''}</div></div>`,'#ffd66e',['처음 화면','처음부터 다시'])
-  .then(i=>{if(i===0)location.href='index.html';else location.reload();});}
+    <h3>${e.title}</h3><p class="etx">${e.text}</p><div class="sbars">${bars}</div>${AI?`<p class="next">AI에 맡긴 결정 ${AI}번</p>`:''}</div></div>`,'#ffd66e',['처음 화면','처음부터 다시','엔딩 크레딧'])
+  .then(i=>{if(i===0)location.href='index.html';else if(i===2)location.href='index.html?credits=1';else location.reload();});}
 /* ---- 가방에서 바로 쓰기 ---- */
 function popClose(){$('itemPop').classList.remove('on');}
 function nearSpot(kind){const p=player.root.position;if(player.room!=='bunker')return null;

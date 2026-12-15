@@ -54,7 +54,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "루프랩 보안팀, 7일의 방어 (모바일판)", "alternateName": "LoopLab Security Team: 7 Days of Defense — Mobile", "url": "https://kotaeyeol.github.io/looplab-security-mobile/", "description": "휴대폰 가로 화면으로 즐기는 교육용 3D 웹 게임. 60초 동안 보안 장비를 챙기고 7일간의 해킹 공격을 막으며 암호화·사용자 인증·접근 제어와 AI 윤리·리터러시를 배워요.", "image": "https://kotaeyeol.github.io/looplab-security-mobile/assets/icons/og-image.jpg", "inLanguage": "ko", "genre": ["Educational", "Simulation"], "gamePlatform": ["Mobile web browser", "Android", "iOS"], "playMode": "SinglePlayer", "applicationCategory": "Game", "operatingSystem": "Android, iOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "educationalUse": "정보보안·AI 윤리 수업", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "author": {"@type": "Person", "name": "고태열", "alternateName": "공학하는 기술쌤"}, "sameAs": ["https://kotaeyeol.github.io/looplab-security/"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Orbit&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jua&family=Orbit&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --display:'Jua','Noto Sans KR',sans-serif;--body:'Noto Sans KR',system-ui,sans-serif;
@@ -370,6 +370,77 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
 
 .ecard img.scene{object-fit:cover;object-position:50% 30%}
 .edet.sc{grid-template-columns:calc(min(64vh,330px)*.8) 1fr;align-items:center}.edet.sc img{aspect-ratio:4/5;object-fit:cover;background:none}
+/* ---------- 엔딩 크레딧 (제작 노트) ---------- */
+#ovCredit{position:fixed;inset:0;z-index:48;background:radial-gradient(ellipse at 50% 40%,#17142a 0%,#0a0912 70%);color:#ece6f6;opacity:0;transition:opacity .5s;-webkit-user-select:none;user-select:none}
+#ovCredit[hidden]{display:none}
+#ovCredit.on{opacity:1}
+#crView{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;-webkit-mask:linear-gradient(180deg,transparent 0,#000 13%,#000 85%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 13%,#000 85%,transparent 100%)}
+#crView::-webkit-scrollbar{display:none}
+.roll{width:min(600px,calc(100vw - var(--sal) - var(--sar) - 120px));margin:0 auto;padding:100vh 0 0;text-align:center;font:500 14.5px/1.85 var(--body)}
+.roll section{margin-bottom:34vh}
+.roll .lbl{display:inline-block;font:400 19px var(--display);letter-spacing:.14em;color:#d6cdea;border-bottom:1.5px solid rgba(214,205,234,.35);padding:0 6px 6px;margin-bottom:22px}
+.roll h2{margin:0;font:400 clamp(34px,8vh,48px)/1.1 var(--display);color:#fff;text-shadow:0 0 30px rgba(255,170,80,.3)}
+.roll h2 span{display:block;color:#ffcf7a}
+.roll .sub2{font:400 17px var(--display);color:#b9afd2;margin-top:10px;letter-spacing:.08em}
+.roll .maker{margin-top:40px;color:#cfc6e3;line-height:1.7}
+.roll .maker small{display:block;font:700 11.5px var(--body);letter-spacing:.3em;color:#9d93b8;margin-bottom:10px}
+.roll .maker b{display:block;font:400 28px/1.2 var(--display);color:#fff}
+.roll .maker span{display:block;margin-top:6px;font:500 14.5px var(--body);color:#d6cdea}
+.roll p{color:#ddd5ec;max-width:30em;margin:14px auto 0;text-wrap:balance;word-break:keep-all}
+.roll p.lead{font:400 19px var(--display);color:#fff;margin-top:0;max-width:none}
+.roll .three{margin:18px auto 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.roll .three div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 10px;font-size:13px;line-height:1.55;word-break:keep-all}
+.roll .three b{display:block;font:400 17px var(--display);color:#ffcf7a;margin-bottom:2px}
+.roll .tool{font-family:var(--display);color:#ffcf7a}
+.roll figure{margin:18px auto 26px}
+.roll figure img{display:block;width:auto;max-width:100%;max-height:58vh;margin:0 auto;border-radius:12px;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.roll figure.w80 img{max-width:82%}
+.roll .pair,.roll .trio{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.roll .trio{grid-template-columns:repeat(3,1fr);gap:8px}
+.roll .pair img,.roll .trio img{width:100%;max-height:none}
+.roll figcaption{font:700 11px var(--body);letter-spacing:.1em;color:#9d93b8;margin-top:6px}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;max-width:560px;margin:0 auto}
+.cast .p{display:grid;grid-template-columns:50px 1fr;gap:12px;align-items:center;text-align:left}
+.cast img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:2px solid rgba(255,255,255,.18);background:#2a2740}
+.cast .n{font:400 20px/1.15 var(--display);color:#fff}
+.cast .r{font-size:12px;color:#a79fbd;line-height:1.3}
+.cast em{font-style:normal;color:inherit;transition:color 1s ease,text-shadow 1s ease}
+.cast .lit em.a{color:#7db3ff;text-shadow:0 0 14px rgba(61,127,224,.8)}
+.cast .lit em.c{color:#4fe0cd;text-shadow:0 0 14px rgba(23,169,154,.8)}
+.cast .lit em.x{color:#ffb357;text-shadow:0 0 14px rgba(224,138,30,.8)}
+.cast .lit em{animation:egg .9s ease}
+@keyframes egg{0%{filter:brightness(1)}35%{filter:brightness(2.2)}100%{filter:brightness(1)}}
+.vil{display:flex;flex-direction:column;align-items:center}
+.vil img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,77,94,0);transition:border-color .6s,box-shadow .6s}
+.vil.s2 img{border-color:rgba(255,77,94,.7);box-shadow:0 0 40px rgba(255,60,80,.45)}
+.vname{position:relative;height:56px;margin-top:12px;font:400 42px/56px 'DotGothic16',var(--display);color:#5ef0a0;text-shadow:0 0 18px rgba(94,240,160,.6);white-space:nowrap}
+.vname .q,.vname .tr{transition:opacity .35s}
+.vname .tr{position:absolute;left:50%;top:0;transform:translateX(-50%);opacity:0;font:400 48px/56px var(--display);color:#ff4d5e;text-shadow:0 0 22px rgba(255,60,80,.8);transition:opacity .35s,filter .35s,letter-spacing .6s}
+.vil.s2 .q{opacity:0}.vil.s2 .tr{opacity:1}
+.vil .tr.swap{opacity:0!important;filter:blur(6px);letter-spacing:.3em}
+.vil.glitch .vname{animation:gl .5s steps(2) 2}
+@keyframes gl{0%{transform:translate(0)}25%{transform:translate(-4px,2px);filter:hue-rotate(90deg)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px);filter:hue-rotate(-90deg)}100%{transform:none}}
+.vil .vr{font-size:13.5px;color:#a79fbd;margin-top:8px}
+.roll .quote{font:400 20px/1.7 var(--display);color:#fff;max-width:none}
+.finale{min-height:100vh;padding-bottom:6vh;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:0!important}
+.finale .fimg{position:relative;margin:0;width:min(94vw,calc(70vh * 1.777))}
+.finale .fimg::before{content:"";position:absolute;inset:8% 10%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,80,.28),rgba(124,92,255,.14) 55%,transparent 75%);filter:blur(40px);opacity:0;transition:opacity 2.4s .6s}
+.finale.go .fimg::before{opacity:1}
+.finale .fimg img{position:relative;display:block;width:100%;max-height:none;aspect-ratio:1672/941;object-fit:cover;border:0;border-radius:0;box-shadow:none;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);mask-composite:intersect;
+  opacity:0;transform:scale(1.06);filter:brightness(.35) saturate(.6);transition:opacity 2s,transform 7s cubic-bezier(.2,.7,.2,1),filter 2.6s}
+.finale.go .fimg img{opacity:1;transform:none;filter:none}
+.finale .end{position:relative;margin-top:-10px;font:400 clamp(30px,8vh,46px) var(--display);color:#ffcf7a;letter-spacing:.12em;
+  text-shadow:0 4px 0 #0d0b18,0 0 30px rgba(255,170,80,.65);opacity:0;transform:translateY(14px);transition:opacity 1.4s 1.8s,transform 1.4s 1.8s}
+.finale.go .end{opacity:1;transform:none}
+#crClose{position:absolute;right:calc(var(--sar) + 14px);top:calc(var(--sat) + 12px);padding:7px 14px;border-radius:999px;font:700 12.5px var(--body);color:#ece6f6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+#crHint{position:absolute;right:calc(var(--sar) + 14px);bottom:calc(var(--sab) + 12px);font:500 11.5px var(--body);color:#b9afd2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;transition:opacity .4s;pointer-events:none}
+#crHint.fast{color:#ffcf7a;border-color:rgba(255,207,122,.4)}
+#crEnd{position:absolute;left:50%;bottom:calc(var(--sab) + 14px);transform:translateX(-50%);font:500 13px var(--body);color:#d9d2ea;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap}
+#crEnd.on{opacity:1;animation:crb 2s ease-in-out infinite}
+@keyframes crb{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#ovCredit,.cast em,.vname *,.finale .fimg img,.finale .end{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -428,6 +499,76 @@ h1 b{font-weight:400;color:#ffcf7a;display:block}
   <div id="icap"><div id="inm"></div><div id="itx"></div><div id="inext"></div></div>
 </div>
 <div id="rotate" aria-live="polite"><div class="ph" aria-hidden="true"></div><b>휴대폰을 가로로 돌려 주세요</b>이 게임은 가로 화면에 맞춰져 있어요.</div>
+<div id="ovCredit" hidden role="dialog" aria-label="엔딩 크레딧">
+  <div id="crView"><div class="roll">
+    <section>
+      <h2>루프랩 보안팀,<span>7일의 방어</span></h2>
+      <div class="sub2">엔딩 크레딧</div>
+      <div class="maker"><small>제작</small><b>공학하는 기술쌤</b><span>경기도교육청 기술 교사 고태열</span></div>
+    </section>
+
+    <section>
+      <div class="lbl">제작 의도</div>
+      <p class="lead">학생들에게 알려 주고 싶었던 건 세 가지였습니다.</p>
+      <div class="three">
+        <div><b>보안</b>어려운 기술이 아니라<br>매일 내리는 작은 선택이라는 것</div>
+        <div><b>AI 리터러시</b>보이고 들리는 것도<br>한 번 더 확인하는 습관</div>
+        <div><b>AI 윤리</b>기술을 어떤 마음으로 쓸지는<br>사람이 정한다는 것</div>
+      </div>
+      <p>이것들을 말로 설명하기보다 직접 겪어 보게 하면 좋겠다고 생각했습니다.</p>
+      <p>보안 기술은 60초 안에 방을 돌며 장비를 챙기는 준비와, 계정 지키기 · 랜섬웨어 대응 · 암호 해독 미니게임으로 손에 익히도록 했습니다.</p>
+      <p>사람을 노리는 속임수는 모니터에 붙은 비밀번호 쪽지, 진짜 같은 가짜 메일, 쉴 새 없이 울리는 승인 요청, 택배 기사님 뒤로 따라 들어오는 사람, 상자 속 USB 같은 장면으로 만들었습니다.</p>
+      <p>AI 리터러시는 다급하게 걸려 온 대표님의 영상통화가 진짜인지 가려내고, AI가 정리한 자료와 홍보 영상을 그대로 믿어도 되는지 확인하는 장면에 담았습니다.</p>
+      <p>AI 윤리는 정답이 없는 선택으로 녹였습니다. 회사 자료를 AI에 넣어도 될지, 픽스에게 얼마나 맡길지, 의심 가는 동료를 어디까지 막을지 스스로 정하게 했습니다.</p>
+      <p>그 선택들이 쌓여 열 가지 엔딩으로 이어지도록 해서, 결과를 통해 자기 판단을 돌아볼 수 있게 했습니다.</p>
+      <p>그리고 이 게임 역시 AI와 함께 만들었습니다. AI를 두려워하거나 전부 맡겨 버리지 않고, 사람이 방향을 정하고 AI를 잘 쓰는 모습을 직접 보여 주고 싶었습니다.</p>
+    </section>
+
+    <section>
+      <div class="lbl">만든 과정</div>
+      <p>가장 먼저 60초의 준비와 일주일의 방어라는 이야기의 뼈대를 세우고, 선택에 따라 달라지는 엔딩들을 정했습니다.</p>
+      <p>다음으로 <span class="tool">GPT</span>를 통해 캐릭터와 사무실, 숨겨진 벙커의 모습을 그림으로 먼저 그려 보았습니다.</p>
+      <figure><img src="assets/credits/art.jpg" alt="주인공 홍채린과 서보안 그림" loading="lazy"></figure>
+      <p>그 그림을 <span class="tool">Tripo</span>에 넣어 3D 모델로 세웠고, <span class="tool">Mixamo</span>로 뼈대를 넣어 걷고 숨 쉬는 움직임을 입혔습니다.</p>
+      <figure class="w80"><img src="assets/credits/model.jpg" alt="주인공 홍채린과 서보안 3D 모델" loading="lazy"></figure>
+      <p>마지막으로 <span class="tool">Claude</span>와 함께 게임 전체의 코드를 짜고 장면과 미니게임을 하나로 엮었습니다.</p>
+      <p>처음에는 컴퓨터에서 키보드로 하는 게임이었습니다. 휴대폰으로도 할 수 있도록 가로 화면에 맞춰 다시 만들면서, 한 화면에 담던 사무실을 로비와 방, 지하로 나누고 엄지로 움직이는 조이스틱을 넣었습니다.</p>
+      <figure class="pair"><div><img src="assets/credits/pc.jpg" alt="컴퓨터판 화면" loading="lazy"><figcaption>컴퓨터판</figcaption></div><div><img src="assets/credits/mobile.jpg" alt="휴대폰판 화면" loading="lazy"><figcaption>휴대폰판</figcaption></div></figure>
+      <p>날마다 대화와 선택지를 더 늘리고, 같은 날도 할 때마다 조금씩 다른 이야기가 나오게 했습니다.</p>
+      <figure class="w80"><img src="assets/credits/talk.jpg" alt="대표님 영상통화 장면의 선택지" loading="lazy"></figure>
+      <p>미니게임은 손가락으로 하기 좋게 처음부터 새로 만들었습니다.</p>
+      <figure class="trio"><div><img src="assets/credits/mg1.jpg" alt="계정 지키기 미니게임" loading="lazy"><figcaption>계정 지키기</figcaption></div><div><img src="assets/credits/mg2.jpg" alt="랜섬웨어 대응 미니게임" loading="lazy"><figcaption>랜섬웨어 대응</figcaption></div><div><img src="assets/credits/mg3.jpg" alt="암호 해독 미니게임" loading="lazy"><figcaption>암호 해독</figcaption></div></figure>
+      <p>그 뒤로는 직접 플레이하며 고치고 또 고쳤습니다. 어려운 곳은 쉽게, 헷갈리는 곳은 분명하게 다듬어 지금의 모습이 되었습니다.</p>
+    </section>
+
+    <section>
+      <div class="lbl">등장인물</div>
+      <div class="cast"><div class="p"><img src="assets/npc/boan_neutral.jpg" alt="" loading="lazy"><div><div class="n">서<em class="a">보안</em></div><div class="r">보안팀 대리</div></div></div><div class="p"><img src="assets/npc/chaerin_neutral.jpg" alt="" loading="lazy"><div><div class="n"><em class="a">홍채</em>린</div><div class="r">보안팀 팀장</div></div></div><div class="p"><img src="assets/npc/intern_neutral.jpg" alt="" loading="lazy"><div><div class="n">신<em class="c">무결</em></div><div class="r">신입 개발자</div></div></div><div class="p"><img src="assets/npc/hr_neutral.jpg" alt="" loading="lazy"><div><div class="n">강<em class="x">차단</em></div><div class="r">인사·업무 담당 과장</div></div></div><div class="p"><img src="assets/npc/facility_neutral.jpg" alt="" loading="lazy"><div><div class="n">유<em class="x">복구</em></div><div class="r">시설 엔지니어</div></div></div><div class="p"><img src="assets/npc/analyst_neutral.jpg" alt="" loading="lazy"><div><div class="n"><em class="c">암호</em>정</div><div class="r">외부 보안 분석가</div></div></div><div class="p"><img src="assets/npc/lead_neutral.jpg" alt="" loading="lazy"><div><div class="n"><em class="x">백신</em>우</div><div class="r">외부 대응팀 실장</div></div></div><div class="p"><img src="assets/npc/ceo_neutral.jpg" alt="" loading="lazy"><div><div class="n">안<em class="c">기밀</em></div><div class="r">루프랩 대표</div></div></div><div class="p"><img src="assets/npc/courier_neutral.jpg" alt="" loading="lazy"><div><div class="n">배송 기사님</div><div class="r">시설 물품 배송</div></div></div><div class="p"><img src="assets/npc/fix_neutral.jpg" alt="" loading="lazy"><div><div class="n">픽스</div><div class="r">탁상 상태 표시 로봇</div></div></div><div class="p"><img src="assets/npc/patch_neutral.jpg" alt="" loading="lazy"><div><div class="n">패치</div><div class="r">시설 구역 고양이</div></div></div></div>
+    </section>
+
+    <section>
+      <div class="vil" id="crVil">
+        <img src="assets/npc/unknown_neutral.jpg" alt="">
+        <div class="vname"><span class="q">???</span><span class="tr" id="vTxt">T.로이</span></div>
+        <div class="vr">끝내 얼굴을 드러내지 않은 공격자</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="lbl">제작자의 말</div>
+      <p class="quote">이 게임에서 고른 선택들이<br>언젠가 진짜 화면 앞에서<br>여러분을 지켜 주길 바랍니다.</p>
+      <p class="quote" style="margin-top:18px">끝까지 함께해 줘서 고마워요.</p>
+    </section>
+
+    <section class="finale" id="crFin">
+      <figure class="fimg"><picture><source srcset="assets/credits/finale.webp" type="image/webp"><img src="assets/credits/finale.jpg" alt="7일을 버텨 낸 새벽, 홍채린과 서보안이 하이파이브를 하고 고양이가 기지개를 켜요" loading="lazy"></picture></figure>
+      <div class="end">THE END</div>
+    </section>
+  </div></div>
+  <button id="crClose" type="button">닫기</button>
+  <div id="crHint">누르고 있으면 빨리 감기</div>
+  <div id="crEnd">화면을 누르면 처음 화면으로 돌아가요</div>
+</div>
 <div id="toast" role="status"></div>
 <script>
 /* 미리보기 틀이 넘겨 주는 안전 영역(?sa=위,오른쪽,아래,왼쪽)을 적용 */
@@ -460,7 +601,7 @@ const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.class
 document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(12);
   if(b.id==='bNew'){goFull();if(window.playIntro)window.playIntro();else goPlay();return;}
   if(b.id==='bCont'){goFull();location.href='play.html?cont=1';return;}
-  if(b.id==='bEnd'||b.id==='bSet')return;
+  if(b.id==='bEnd'||b.id==='bSet'||b.id==='bCredit')return;
   toast(b.textContent.trim().split(/\s+/)[0]+' — 곧 연결할게요');}));
 </script>
 <script type="module">
@@ -503,6 +644,39 @@ $('bSet').addEventListener('click',openSettings);$('bEnd').addEventListener('cli
 function wake(){const a=sound.ctx();if(!a)return;if(a.state!=='running'){try{a.resume();}catch(e){}try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,{capture:true,passive:true}));
 window.menuMusic=()=>{wake();bgm.mode('menu');};
+/* ---- 엔딩 크레딧: 엔딩을 하나라도 보면 열림. 엔딩 화면에서 넘어오면(?credits=1) 바로 상영 ---- */
+const CR={on:false,fast:false,raf:0,last:0,acc:0,done:false,vil:0,fin:false};
+const crView=$('crView'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function openCredit(){sound.play('click');bgm.mode('credits');const ov=$('ovCredit');ov.hidden=false;crView.scrollTop=0;
+  ov.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));$('crVil').className='vil';$('vTxt').textContent='T.로이';$('vTxt').classList.remove('swap');$('crFin').classList.remove('go');$('crEnd').classList.remove('on');$('crHint').style.opacity='';
+  Object.assign(CR,{on:true,fast:false,last:performance.now(),acc:0,done:false,vil:0,fin:false});
+  requestAnimationFrame(()=>ov.classList.add('on'));cancelAnimationFrame(CR.raf);CR.raf=requestAnimationFrame(crTick);}
+function closeCredit(){if(!CR.on)return;CR.on=false;CR.fast=false;sound.play('click');bgm.mode('menu');cancelAnimationFrame(CR.raf);const ov=$('ovCredit');ov.classList.remove('on');setTimeout(()=>{if(!CR.on)ov.hidden=true;},450);}
+function crTick(now){if(!CR.on)return;const dt=Math.min(0.05,(now-CR.last)/1000);CR.last=now;
+  const max=crView.scrollHeight-crView.clientHeight,H=innerHeight;
+  if(!RM&&crView.scrollTop<max-1){CR.acc+=dt*(CR.fast?190:46);const n=Math.floor(CR.acc);if(n){crView.scrollTop+=n;CR.acc-=n;}}
+  $('crHint').classList.toggle('fast',CR.fast);
+  crView.querySelectorAll('.cast .p:not(.lit)').forEach(el=>{if(el.getBoundingClientRect().top<H*0.66)setTimeout(()=>el.classList.add('lit'),CR.fast?80:700);});
+  const v=$('crVil');if(!CR.vil&&v.getBoundingClientRect().top<H*0.45){CR.vil=1;const k=CR.fast?0.35:1;
+    setTimeout(()=>{v.classList.add('glitch');sound.play('page');if(navigator.vibrate)navigator.vibrate(40);},600*k);
+    setTimeout(()=>{v.classList.remove('glitch');v.classList.add('s2');sound.play('alert');},1500*k);
+    setTimeout(()=>{const t=$('vTxt');t.classList.add('swap');setTimeout(()=>{t.textContent='트로이';t.classList.remove('swap');},380);},3200*k);}
+  const f=$('crFin');if(!CR.fin&&f.getBoundingClientRect().top<H*0.7){CR.fin=true;setTimeout(()=>f.classList.add('go'),200);}
+  if(!CR.done&&crView.scrollTop>=max-2){CR.done=true;$('crHint').style.opacity='0';setTimeout(()=>CR.on&&$('crEnd').classList.add('on'),1800);}
+  CR.raf=requestAnimationFrame(crTick);}
+{const ov=$('ovCredit'),slow=()=>{CR.fast=false;};
+ ov.addEventListener('pointerdown',e=>{if(!CR.on||e.target.id==='crClose')return;if(!(CR.done&&$('crEnd').classList.contains('on')))CR.fast=true;});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>ov.addEventListener(t,slow));
+ ov.addEventListener('click',e=>{if(e.target.id!=='crClose'&&CR.done&&$('crEnd').classList.contains('on'))closeCredit();});
+ $('crClose').addEventListener('click',e=>{e.stopPropagation();closeCredit();});
+ addEventListener('keydown',e=>{if(!CR.on)return;if(e.key==='Escape'||e.key==='x'||e.key==='X'){closeCredit();return;}if(e.code==='Space'){e.preventDefault();if(CR.done&&$('crEnd').classList.contains('on'))closeCredit();else CR.fast=true;}},true);
+ addEventListener('keyup',e=>{if(CR.on&&e.code==='Space')CR.fast=false;},true);}
+if(store.endings().length){const b=$('bCredit');b.disabled=false;b.querySelector('img').src='assets/menu/ic_credit.webp';}
+$('bCredit').addEventListener('click',()=>{if(!$('bCredit').disabled)openCredit();});
+{const QS=new URLSearchParams(location.search);if(QS.get('credits')==='1'){QS.delete('credits');history.replaceState(null,'',location.pathname+(QS.toString()?'?'+QS:''));
+  $('gate').classList.add('gone');try{sessionStorage.setItem('ll_logo','1');}catch(e){}setTimeout(openCredit,150);
+  /* 페이지를 옮기면 소리가 다시 잠겨요 → 첫 터치 때 크레딧 음악을 다시 틀어요 */
+  const re=()=>{wake();setTimeout(()=>{if(CR.on&&bgm.cur!=='credits')bgm.mode('credits');},60);};['touchend','pointerup','keydown'].forEach(t=>addEventListener(t,re,{once:true,capture:true}));}}
 /* ===== 앱 시작: 로고 → 게임 로고 → 사원증 출근 → 문 열림 ===== */
 {const G=$('gate');let stage=0,T=[];const later=(f,ms)=>T.push(setTimeout(f,ms));
  const seen=(()=>{try{return sessionStorage.getItem('ll_logo')==='1';}catch(e){return false;}})();
