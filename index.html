@@ -589,10 +589,13 @@ const standalone=matchMedia('(display-mode: fullscreen), (display-mode: standalo
 const isIPhone=/iPhone|iPod/.test(navigator.userAgent);
 const root=document.documentElement,canFs=!!(root.requestFullscreen||root.webkitRequestFullscreen)&&!isIPhone;
 const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const wantFs=v=>{try{sessionStorage.setItem('ll_fs',v?'1':'0');}catch(_){}};
 async function goFull(){
-  if(standalone||isFs())return true;
+  if(standalone)return true;
+  if(isFs()){wantFs(1);return true;}
   if(!canFs)return false;
   try{await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen());}catch(_){return false;}
+  wantFs(1); /* 게임 화면으로 넘어가면 브라우저가 전체 화면을 풀어요 → play.html이 첫 터치 때 다시 켜요 */
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(_){}
   return true;
 }

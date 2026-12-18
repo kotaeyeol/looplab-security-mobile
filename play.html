@@ -358,6 +358,28 @@ body.talk #joyZone,body.talk #joyHint,body.talk .br,body.talk #quest{opacity:0;p
 <div id="load"><div>루프랩 사무실로 출근 중…</div><div class="bar"><i id="loadBar"></i></div><small>처음 한 번은 캐릭터를 내려받느라 조금 걸려요</small></div>
 <div id="rotate">휴대폰을 가로로 돌려 주세요</div>
 
+<script>
+/* 첫 화면에서 켠 전체 화면은 페이지를 옮기면 브라우저가 풀어 버려요.
+   첫 화면에서 전체 화면을 썼다면 이 화면의 첫 터치 때 다시 켜요. 사용자가 직접 끄면 다시 켜지 않아요. */
+(()=>{const R=document.documentElement,D=document;
+ const sa=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+ const can=!!(R.requestFullscreen||R.webkitRequestFullscreen)&&!/iPhone|iPod/.test(navigator.userAgent);
+ const isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+ const set=v=>{try{sessionStorage.setItem('ll_fs',v);}catch(_){}};
+ let want=false;try{want=sessionStorage.getItem('ll_fs')==='1';}catch(_){}
+ if(sa||!can||!want)return;
+ const ev=['pointerup','touchend','click','keydown'];
+ const off=()=>ev.forEach(t=>D.removeEventListener(t,go,true));
+ const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(_){}};
+ function go(){if(isFs()){off();return;}
+   try{if(R.requestFullscreen){R.requestFullscreen({navigationUI:'hide'}).then(()=>{off();lock();}).catch(()=>{});}
+       else{R.webkitRequestFullscreen();off();}}catch(_){}}
+ ev.forEach(t=>D.addEventListener(t,go,true));
+ let was=false,leaving=false;addEventListener('pagehide',()=>{leaving=true;});
+ const sync=()=>{if(isFs())was=true;else if(was&&!leaving){set('0');off();}};
+ D.addEventListener('fullscreenchange',sync);D.addEventListener('webkitfullscreenchange',sync);
+})();
+</script>
 <script type="module" src="js/mobile-play.js"></script>
 </body>
 </html>
