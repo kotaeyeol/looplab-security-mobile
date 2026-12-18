@@ -367,7 +367,7 @@ body.talk #joyZone,body.talk #joyHint,body.talk .br,body.talk #quest{opacity:0;p
  const isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
  const set=v=>{try{sessionStorage.setItem('ll_fs',v);}catch(_){}};
  let want=false;try{want=sessionStorage.getItem('ll_fs')==='1';}catch(_){}
- if(sa||!can||!want)return;
+ if(sa||!can||!want||new URLSearchParams(location.search).has('shell'))return; /* 첫 화면 안(iframe)에서 열리면 전체 화면이 이미 유지돼요 */
  const ev=['pointerup','touchend','click','keydown'];
  const off=()=>ev.forEach(t=>D.removeEventListener(t,go,true));
  const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(_){}};

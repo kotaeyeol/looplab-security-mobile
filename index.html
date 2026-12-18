@@ -608,12 +608,28 @@ let asked=false;try{asked=sessionStorage.getItem('ll_ios_hint')==='1';}catch(_){
 
 const closeIos=()=>{document.getElementById('ios').classList.remove('on');try{sessionStorage.setItem('ll_ios_hint','1');}catch(_){}};
 document.getElementById('iosOk').onclick=closeIos;document.getElementById('iosNo').onclick=closeIos;
-function goPlay(){const sa=/[?&]sa=[\d,]+/.exec(location.search);location.href='play.html'+(sa?'?'+sa[0].slice(1):'');}
+/* 전체 화면일 때는 페이지를 옮기지 않고 게임을 이 화면 안(iframe)에 띄워요.
+   페이지를 옮기면 브라우저가 전체 화면을 풀어서 화면이 커졌다 작아졌다 하기 때문이에요. (아이폰은 전체 화면 기능이 없어서 예전처럼 이동) */
+let fsP=null,shell=null,shellQ=null;
+async function goPlay(q){const sa=/[?&]sa=[\d,]+/.exec(location.search);
+  if(fsP){try{await fsP;}catch(_){}}
+  const inShell=canFs&&!standalone&&isFs();
+  const qs=[q,sa&&sa[0].slice(1),inShell&&'shell=1'].filter(Boolean).join('&'),url='play.html'+(qs?'?'+qs:'');
+  if(!inShell){location.href=url;return;}
+  const f=document.createElement('iframe');f.id='shell';f.src=url;f.title='루프랩 보안팀 게임 화면';f.setAttribute('allow','autoplay; fullscreen; screen-wake-lock');
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:90;background:#05040c';
+  f.addEventListener('load',()=>{try{f.contentWindow.focus();}catch(_){}});
+  document.body.appendChild(f);shell=f;history.pushState({ll:'play'},'');if(window.onShellOpen)window.onShellOpen();}
+function closeShell(){if(!shell)return;const q=shellQ;shellQ=null;shell.remove();shell=null;if(window.onShellClose)window.onShellClose(q);}
+/* 게임 화면의 '처음 화면'·엔딩 버튼 → 뒤로 가기 기록까지 정리하고 닫아요. 휴대폰 뒤로 가기도 게임을 닫고 메뉴로 와요 */
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.ll!=='home'||!shell)return;shellQ=e.data.q||'';
+  if(history.state&&history.state.ll==='play')history.back();else closeShell();});
+addEventListener('popstate',()=>{if(shell)closeShell();});
 window.goPlay=goPlay;
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600);};
 document.querySelectorAll('.menu .btn').forEach(b=>b.addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(12);
-  if(b.id==='bNew'){goFull();if(window.playIntro)window.playIntro();else goPlay();return;}
-  if(b.id==='bCont'){goFull();location.href='play.html?cont=1';return;}
+  if(b.id==='bNew'){fsP=goFull();if(window.playIntro)window.playIntro();else goPlay();return;}
+  if(b.id==='bCont'){fsP=goFull();goPlay('cont=1');return;}
   if(b.id==='bEnd'||b.id==='bSet'||b.id==='bCredit')return;
   toast(b.textContent.trim().split(/\s+/)[0]+' — 곧 연결할게요');}));
 </script>
@@ -622,7 +638,11 @@ import { sound, bgm, face, CAST, store, mountSettings } from './js/common.js';
 import { ENDINGS } from './js/endings.js';
 const $=id=>document.getElementById(id);
 /* 이어하기: 저장된 날이 있으면 켜요 */
-{const sv=store.load(),b=$('bCont');if(sv&&sv.mobile&&sv.day>=2){b.disabled=false;b.innerHTML=b.querySelector('i').outerHTML+`<span>이어하기<small>${sv.day}일차 아침부터</small></span>`;}}
+const CONT0=$('bCont').innerHTML;
+function refreshMenu(){const sv=store.load(),b=$('bCont');
+  if(sv&&sv.mobile&&sv.day>=2){b.disabled=false;b.innerHTML=b.querySelector('i').outerHTML+`<span>이어하기<small>${sv.day}일차 아침부터</small></span>`;}else{b.disabled=true;b.innerHTML=CONT0;}
+  if(store.endings().length){const c=$('bCredit');c.disabled=false;c.querySelector('img').src='assets/menu/ic_credit.webp';}}
+refreshMenu();
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 /* ---- 설정 · 엔딩 도감 ---- */
 const P=$('panel'),pOpen=(t,sub)=>{$('pTitle').textContent=t;$('pSub').textContent=sub||'';$('pBody').scrollTop=0;P.classList.add('on');sound.play('page');};
@@ -657,6 +677,9 @@ $('bSet').addEventListener('click',openSettings);$('bEnd').addEventListener('cli
 function wake(){const a=sound.ctx();if(!a)return;if(a.state!=='running'){try{a.resume();}catch(e){}try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,{capture:true,passive:true}));
 window.menuMusic=()=>{wake();bgm.mode('menu');};
+window.onShellOpen=()=>{bgm.mode(null);};
+window.onShellClose=q=>{const ic=$('introCover');if(ic)ic.remove();$('intro').classList.remove('on');refreshMenu();
+  if(q==='credits=1')openCredit();else{wake();bgm.mode('menu');}};
 /* ---- 개인정보처리방침 ---- */
 $('bPrivacy').onclick=()=>{$('pBody').innerHTML=`<div class="pp">
 <h3>1. 수집하는 개인정보</h3><p>이 게임은 회원가입이나 로그인이 없으며, 이름·연락처 등 개인을 알아볼 수 있는 정보를 수집하지 않습니다.</p>
@@ -765,7 +788,7 @@ function show(){const st=OPEN[i],bg=$('ibg');$('iprog').style.width=(i/(OPEN.len
 function next(){if(ended)return;if(finishType){finishType();return;}i++;if(i>=OPEN.length)return end();sound.play('page');show();}
 function end(){if(ended)return;ended=true;clearInterval(typing);sound.play('click');try{localStorage.setItem('looplab.mobile.introSeen','1');}catch(e){}
   /* 메뉴가 다시 비치지 않도록 인트로 위를 까맣게 덮은 채로 게임 화면으로 이동 */
-  const cv=document.createElement('div');cv.style.cssText='position:fixed;inset:0;z-index:60;background:#120f26;opacity:0;transition:opacity .35s';document.body.appendChild(cv);
+  const cv=document.createElement('div');cv.id='introCover';cv.style.cssText='position:fixed;inset:0;z-index:60;background:#120f26;opacity:0;transition:opacity .35s';document.body.appendChild(cv);
   requestAnimationFrame(()=>{cv.style.opacity='1';});setTimeout(()=>window.goPlay(),380);}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 window.playIntro=()=>{wake();i=0;ended=false;$('intro').classList.add('on');show();};

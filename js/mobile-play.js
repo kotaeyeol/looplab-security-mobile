@@ -19,6 +19,9 @@ import { DAY6 } from './day6.js';
 import { DAY7 } from './day7.js';
 import { ENDINGS } from './endings.js';
 import { runRound } from './mg-account.js';
+/* 처음 화면으로: 첫 화면 안(iframe)에서 열렸으면 첫 화면에 닫아 달라고 하고, 아니면 페이지를 옮겨요 */
+const SHELL=new URLSearchParams(location.search).has('shell')&&window.parent!==window;
+function goHome(q){if(SHELL){try{window.parent.postMessage({ll:'home',q:q||''},location.origin);return;}catch(_){}}location.href='index.html'+(q?'?'+q:'');}
 
 (function(){const m=/[?&]sa=([\d,]+)/.exec(location.search);if(!m)return;const v=m[1].split(',').map(n=>n+'px'),r=document.documentElement.style;
   r.setProperty('--sat',v[0]||'0px');r.setProperty('--sar',v[1]||'0px');r.setProperty('--sab',v[2]||'0px');r.setProperty('--sal',v[3]||'0px');})();
@@ -878,7 +881,7 @@ $('pMus').onclick=()=>{bgm.set(!bgm.on);lastMus=null;syncPauseBtns();};
 $('pVol').addEventListener('input',e=>{const v=+e.target.value/100;if(!sound.on&&v>0)sound.set(true);sound.setVol(v);syncPauseBtns();});
 $('pMv').addEventListener('input',e=>{const v=+e.target.value/100;if(!bgm.on&&v>0){bgm.set(true);lastMus=null;}bgm.setVol(v);syncPauseBtns();});
 $('pVol').addEventListener('change',()=>sound.play('notify'));
-$('pHome').onclick=()=>{if($('pHome').dataset.sure){location.href='index.html';return;}$('pHome').dataset.sure='1';$('pHome').textContent='한 번 더 누르면 처음 화면으로';setTimeout(()=>{delete $('pHome').dataset.sure;$('pHome').textContent='처음 화면으로';},2500);};
+$('pHome').onclick=()=>{if($('pHome').dataset.sure){goHome();return;}$('pHome').dataset.sure='1';$('pHome').textContent='한 번 더 누르면 처음 화면으로';setTimeout(()=>{delete $('pHome').dataset.sure;$('pHome').textContent='처음 화면으로';},2500);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(started||running)&&!paused)setPause(true);});
 
 /* ================= 1일차: 지하 벙커 · NPC · 대화 · 선택 · 결과 ================= */
@@ -1183,7 +1186,7 @@ function report(){phase='end';const L=LOG.filter(l=>l.day===D.n);
     <h3><small>오늘의 보고</small>${good===L.length?(first?'첫날을 깔끔하게 지켜 냈어요':'오늘도 깔끔하게 지켜 냈어요'):good?(first?'첫날을 무사히 넘겼어요':'오늘도 무사히 넘겼어요'):(first?'첫날부터 아슬아슬했어요':'아슬아슬한 하루였어요')}</h3>
     <div class="sbars">${bars}</div><div class="slist">${list}</div>
     <p class="next">${fin?'7일 동안의 선택으로 엔딩이 정해졌어요.':hasNext?(D.n+1)+'일차 「'+DAYS[D.n+1].title.split('·')[1].trim()+'」로 이어져요.':(D.next||'')+' 다시 하면 대사와 선택지 순서, 패치가 있는 자리가 바뀌어요.'}</p>`,'#b39cff',fin?['처음 화면','엔딩 보기']:hasNext?['처음 화면',(D.n+1)+'일차로']:['처음 화면','다시 하기'],{0:'한 번 더 누르면 처음 화면'})
-  .then(i=>{if(i===0)location.href='index.html';else if(fin)showEnding(pickEnding());else if(hasNext)startDay(D.n+1);else location.reload();});}
+  .then(i=>{if(i===0)goHome();else if(fin)showEnding(pickEnding());else if(hasNext)startDay(D.n+1);else location.reload();});}
 /* ---- 엔딩: 위에서부터 먼저 맞는 조건 ---- */
 function pickEnding(){const S=ST.S,T=ST.T,E=ST.E,ctrl=['scold','ignore','fire'].filter(f=>FL[f]).length;
   if(S<=0||E<=0)return 'E0';if(S<35)return 'E5';if(FL.wire||FL.pay)return 'E6';
@@ -1195,7 +1198,7 @@ function showEnding(id){phase='end';started=false;store.clear();const e=ENDINGS.
   const bars=[['S','보안','#5aa8ff'],['T','신뢰','#ffcf6a'],['E','체력','#5ef2b0']].map(([k,nm,c])=>`<div style="--c:${c}">${nm}<u>${ST[k]}</u><em><i style="width:${ST[k]}%"></i></em></div>`).join('');
   card('report',`<div class="endv"><img src="${e.img}" alt=""><div><div class="vtop"><span class="vb" style="--v:#ffd66e">엔딩</span><span class="vc">${id==='E0'?D.n+'일차에서 멈췄어요':'7일 동안의 선택'} · 도감 ${n}/10</span></div>
     <h3>${e.title}</h3><p class="etx">${e.text}</p><div class="sbars">${bars}</div>${AI?`<p class="next">AI에 맡긴 결정 ${AI}번</p>`:''}</div></div>`,'#ffd66e',['처음 화면','처음부터 다시','엔딩 크레딧'])
-  .then(i=>{if(i===0)location.href='index.html';else if(i===2)location.href='index.html?credits=1';else location.reload();});}
+  .then(i=>{if(i===0)goHome();else if(i===2)goHome('credits=1');else location.reload();});}
 /* ---- 가방에서 바로 쓰기 ---- */
 function popClose(){$('itemPop').classList.remove('on');}
 function nearSpot(kind){const p=player.root.position;if(player.room!=='bunker')return null;
